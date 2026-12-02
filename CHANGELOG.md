@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.0 — Unpublished release candidate
+
+Based on trusted merge `87725a73bf2f1c7b575dd812b44c9e2410f7a415`.
+This candidate freezes the reviewed Core v1 contract without adding package-root
+exports. It hardens structural plan admission, atomic capability registration,
+bounded governed-value capture, cooperative cancellation and capacity tracking,
+terminal persistence ordering, storage failure containment, and MCP stdio
+integrity. Execution still requires a valid plan, registered capability, and an
+explicit well-formed authorization allow before capability entry.
+
+Compatibility changes are deliberate: malformed plan structures reject before
+Job creation; failed batch registration leaves no partial registry state; value
+budgets count UTF-16 strings and aggregate edges precisely; and terminal storage
+failure rejects without retrying effects or publishing a contradictory terminal
+event. V1 remains the default ExecutionPlan format; V2 remains trusted-host
+opt-in. Package version `1.0.0`, ExecutionPlan formats `1.0`/`2.0`, and capability
+versions are independent.
+
+Core does not provide tenant or hostile-plugin isolation, hard termination,
+retries, recovery/resume, a durable event outbox, idempotency enforcement, or
+exactly-once external effects. See the
+[v1 candidate release notes](docs/getting-started/v1.0.0.md) for migration and
+qualification limits. This entry records a candidate, not publication.
+
 ## 0.6.0 — Published 2026-11-03
 
 [GitHub release](https://github.com/veil-runtime/veil/releases/tag/v0.6.0)
