@@ -1,0 +1,24 @@
+
+> @veil-runtime/core@0.6.0 test:quality
+> node --test tools/quality.test.mjs tools/quality-governance.test.mjs
+
+✖ tools/quality-governance.test.mjs (384.412975ms)
+✖ tools/quality.test.mjs (4766.123973ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4778.921583
+
+✖ failing tests:
+
+test at tools/quality-governance.test.mjs:1:1
+✖ tools/quality-governance.test.mjs (384.412975ms)
+  'test failed'
+
+test at tools/quality.test.mjs:1:1
+✖ tools/quality.test.mjs (4766.123973ms)
+  'test failed'

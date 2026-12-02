@@ -23,48 +23,6 @@
       "reason": "ADR-0013 implementation review R1: exact wrapper recognition inspects the own $ref descriptor to reject accessors and non-enumerable properties without invoking an ordinary-object getter. Proxy descriptor traps remain explicitly possible. The site cannot dispatch capabilities or access authorization, providers, registries, or result-path values."
     },
     {
-      "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "f1d32dd14560fcf9883e25c30c3663dc0078ebd49de915f920ec6abb1aca5849",
-      "kind": "job-manager",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "v0.6.0 final governance adoption G1 approved under the maintainer’s Final Governance Adoption instruction: Dispatch captured, version-admitted, structurally validated steps only after Job creation. Supervision and private work tracking retain the same per-step gate. See docs/release/v0.6.0-governance-adoption.md. PR #89 remediation re-review G1: Dispatch uses the same single captured array and validated numeric length when bounded; no fallback read. Structural validation and Job creation still precede dispatch."
-    },
-    {
-      "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "1de7ac2827640d7ab79d276299f619e963f329668ec66628268887da6fc4c44e",
-      "kind": "execute",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "v0.6.0 final governance adoption G3 approved under the maintainer’s Final Governance Adoption instruction: Invoke only after reference resolution, resolved-input validation, well-formed explicit allow, V2 detached entry copy and supervision checkpoint. Tracking observes the same callback once; late settlement has no scheduling continuation. See docs/release/v0.6.0-governance-adoption.md. PR #89 remediation re-review G3: The enclosing JobManager declaration changed. Registry resolution, reference/input validation, explicit well-formed allow, V2 copy and supervision checkpoint still guard the unchanged capability invocation."
-    },
-    {
-      "path": "src/runtime/operator-runtime.ts",
-      "anchor": "f77cd0abb36b9b5030798b0bf36a75810ed3567c11336fe22d9a03efcbd42855",
-      "kind": "job-manager",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "v0.6.0 final governance adoption G4 approved under the maintainer’s Final Governance Adoption instruction: Delegate through the same admission entrance with captured host policy, copied caller and configured authorizer. Synchronous per-instance reservation is rejecting policy; tracking only retains capacity until submission and actual work settle. See docs/release/v0.6.0-governance-adoption.md."
-    },
-    {
-      "path": "src/runtime/operator-runtime.ts",
-      "anchor": "fc5e6e062ae4f33959c02e83b0b03b9e4fffd1bcc00166a369a3a9b4c167a6b4",
-      "kind": "execute",
-      "classification": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
-      "reason": "v0.6.0 final governance adoption G5 approved under the maintainer’s Final Governance Adoption instruction: Reasoning returns an ExecutionPlan to this.executePlan. Planning stays outside capacity reservation; neither returned plan fields nor planner selection grants capability authority. See docs/release/v0.6.0-governance-adoption.md."
-    },
-    {
-      "path": "src/runtime/execution/governed-value.ts",
-      "anchor": "8dd63a8040d329c82382bc4ae292a642e8a44479de63b274242748bbd7c8e0d1",
-      "kind": "dynamic",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "Post-ADR-0011 review: passive own length-descriptor inspection for arrays. It reads a descriptor without invoking accessors, iterators, coercion, methods or serialization, and reaches no execution, authorization, provider or registry path."
-    },
-    {
-      "path": "src/runtime/execution/governed-value.ts",
-      "anchor": "bea564db8bd711e6fc0e2b17e6ab2e34929980c9cd32d31ee32b3434924b65bb",
-      "kind": "dynamic",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "Post-ADR-0011 review: passive own-property data-descriptor inspection for governed records/arrays. It rejects accessors and copies descriptor values only; it has no execution, authorization, provider or registry reachability."
-    },
-    {
       "path": "src/sdk/capability/create-capability.ts",
       "anchor": "0e58f16e6c26e79279fe0a35302a8c6c2f0194e689fda296fd424bbae98cc6b4",
       "kind": "execute",
@@ -168,13 +126,6 @@
       "kind": "dynamic",
       "classification": "TEST_OR_FIXTURE",
       "reason": "Experiment II inventory review E3 approved: computed CLI option key writes only into a local runner-options record after a fixed allowlist check; model output cannot reach argv parsing, and this launcher owns no Veil execution, authorization, provider or registry entrance."
-    },
-    {
-      "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "86079973f34a21759ce6f2d9e713ba8bf8a7b3741f0adefe90ec08671ab0749e",
-      "kind": "dynamic",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "v0.6.0 final governance adoption G2 approved under the maintainer’s Final Governance Adoption instruction: Fixed Symbol.dispose closes only this execution’s logger. Defer cleanup to actual capability settlement after logical stop; catch cleanup failure. No capability dispatch or shared-service disposal. See docs/release/v0.6.0-governance-adoption.md. PR #89 remediation re-review G2: The enclosing JobManager declaration changed. This fixed disposal call, local logger owner, deferred settlement cleanup and containment are unchanged."
     },
     {
       "path": "src/runtime/logging/job-log-sink.ts",

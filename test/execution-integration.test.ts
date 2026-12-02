@@ -171,7 +171,9 @@ for (const version of ['1.0', '2.0'] as const) {
       throw new Error('primary execution failure');
     });
     for (let i = 0; i < 2; i++) {
-      const job = await runtime.executePlan(plan(), { timeoutMs: 1000 });
+      // Exercise supervision without racing the primary error against SQLite I/O
+      // or host scheduling. Deadline precedence is covered by supervision tests.
+      const job = await runtime.executePlan(plan(), { signal: new AbortController().signal });
       assert.equal(job.error, 'primary execution failure');
       assert.equal(job.steps[0].error, job.error);
       assert.equal(job.events.filter(event => event.type === 'job.failed').length, 1);

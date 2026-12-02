@@ -1,0 +1,102 @@
+{
+  "status": "ENGINEERING_COMPLETE_GOVERNANCE_AUTHORIZATION_PENDING",
+  "comparisonBase": "be9d158643209324137ec3ca8474edeb6af4db61",
+  "confirmedCriticalOrHighRuntimeDefectsRemaining": 0,
+  "timing": {
+    "originalWholeTestMs": 1559.345176,
+    "configuredDeadlineMs": 1000,
+    "originalOrdinaryPasses": 12,
+    "originalInjectedFailures": 3,
+    "correctedOrdinaryPasses": 20,
+    "correctedInjectedPasses": 5,
+    "portableInjectedPasses": 3,
+    "physicalHistoricalStallSource": "not observable in original log",
+    "rootCause": "unrelated real deadline races a cleanup-error assertion during synchronous SQLite logging"
+  },
+  "commands": {
+    "npm run check": {
+      "exitCode": 0,
+      "passed": 530,
+      "failed": 0,
+      "evidence": "evidence/check-authorized.log"
+    },
+    "node --test .tmp/test-build/test/adversarial-qualification.test.js .tmp/test-build/test/execution-capacity.test.js .tmp/test-build/test/execution-supervision.test.js .tmp/test-build/test/execution-integration.test.js .tmp/test-build/test/terminal-persistence.test.js .tmp/test-build/test/atomic-registration.test.js .tmp/test-build/test/plan-structure.test.js .tmp/test-build/test/plan-version.test.js .tmp/test-build/test/sqlite-job-store.test.js .tmp/test-build/test/mcp-stdio.test.js .tmp/test-build/test/introspection-mcp.test.js": {
+      "exitCode": 0,
+      "passed": 198,
+      "failed": 0,
+      "evidence": "evidence/focused-authorized.log"
+    },
+    "npm run test:quality": {
+      "exitCode": 1,
+      "passed": 232,
+      "failed": 1,
+      "failure": "tools/quality-governance.test.mjs:565:10: expected twelve UI extras; actual twelve UI plus seven unadopted Core identities",
+      "evidence": "evidence/quality-tests-authorized.log"
+    },
+    "npm run quality -- --base be9d158643209324137ec3ca8474edeb6af4db61": {
+      "exitCode": 2,
+      "unresolved": 7,
+      "retired": 7,
+      "controls": 13,
+      "approvedUI": 12,
+      "parsedFiles": 202,
+      "sourceDelta": {
+        "added": 292,
+        "removed": 231,
+        "net": 61
+      },
+      "testDelta": {
+        "added": 939,
+        "removed": 1,
+        "net": 938
+      },
+      "harnessDelta": 0,
+      "evidence": "evidence/final-quality.log"
+    },
+    "npm audit --omit=dev --json": {
+      "exitCode": 0,
+      "vulnerabilities": 0,
+      "evidence": "evidence/audit-authorized.json"
+    },
+    "temporary proposed harness tests excluding unsigned production inventory": {
+      "exitCode": 0,
+      "passed": 244,
+      "failed": 0,
+      "productionInventoryExecuted": false,
+      "evidence": "evidence/draft-tests.log"
+    },
+    "python3 docs/release/v1-task10-stability-review/freeze.py": {
+      "exitCode": 0,
+      "evidence": "validation.json"
+    },
+    "git apply --check docs/release/v1-task10-stability-review/proposed.patch": {
+      "exitCode": 0
+    },
+    "python3 tools/verify-documentation.py": {
+      "exitCode": 0,
+      "evidence": "evidence/documentation.log"
+    },
+    "git diff --check": {
+      "exitCode": 0
+    }
+  },
+  "package": {
+    "version": "0.6.0",
+    "files": 112,
+    "integrity": "sha512-6QcuzFKOfaNSQkFMo6Aq5AgjJ4Ju9SPOiFw5N6rlBk89EoevPV0uveiMpHFjHRdwdi9aT7SFpfQUGkU/G6OsOQ==",
+    "byteIdenticalRepeatPack": true,
+    "platform": "linux/x64",
+    "node": "24.18.1",
+    "esmAndCommonJsDeclarationsAndRuntime": true,
+    "privateSubpathsBlocked": true,
+    "memoryAndSqliteReopen": true,
+    "installedProductionAuditPassed": true
+  },
+  "remainingBlockers": [
+    "Real individual G1-G7 decisions at current identities and 140-member context",
+    "Thirteen exact-hash incoming control decisions and authorization of four governance-control edits",
+    "Explicit support and compatibility acceptance",
+    "Exact signed diff review and authorized trusted-branch adoption",
+    "Post-adoption full governance and artifact qualification with archived provenance"
+  ]
+}

@@ -81,7 +81,7 @@ termination of external effects. See the [Phase 3 review](https://github.com/vei
 
 ## Public methods
 
-use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then globally registers each capability. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs over internal global services.
+use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then globally registers the validated batch atomically. Duplicate names (including different versions), undeclared names, or a late validation failure leave this batch unregistered; trusted reentrant host code can still register its own batch. Registered capability objects remain host-owned and must be treated as stable. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs over internal global services.
 
 ## Caller
 
@@ -142,7 +142,7 @@ Omitting both options preserves the existing execution path and omits context
 
 ## Failure model
 
-executePlan throws for empty or invalid plans before creating a job. Once a valid job starts, execution failures are represented by a Job with status/outcome failed. run may reject earlier for planning/routing failures. use throws if a supplied capability is omitted from its manifest.
+executePlan throws for empty or invalid plans before creating a job. Once a valid job starts, execution failures select a Job with status/outcome failed. Returning the Job requires terminal persistence to resolve. The runtime appends exactly one selected terminal event, attempts one terminal update, then publishes that event. Storage rejection propagates without reclassifying completed effects, publishing a terminal event, retrying execution or attempting a second terminal write. Abort during that write cannot reverse the selected outcome. Hosts must handle rejection after effects; stored state may remain at the last successful snapshot. See the [v1 contract freeze candidate](core-v1-contract.html). run may reject earlier for planning/routing failures. use throws if a supplied capability is omitted from its manifest.
 
 ## Important scope detail
 

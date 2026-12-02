@@ -1,0 +1,97 @@
+
+> @veil-runtime/core@0.6.0 quality
+> node tools/quality.mjs --base be9d158643209324137ec3ca8474edeb6af4db61
+
+Base: be9d158643209324137ec3ca8474edeb6af4db61
+Direct dependencies — INFORMATIONAL (package.json)
+  none
+Lockfile — INFORMATIONAL (separate from direct dependencies)
+  package-lock.json: changed
+Growth — INFORMATIONAL (physical lines, including blank/comment lines)
+  source modified "src/integrations/mcp/inbound/mcp-adapter.ts": 157 -> 157 LOC; +2 -2; net 0
+  source modified "src/integrations/mcp/stdio-server.ts": 37 -> 34 LOC; +10 -13; net -3
+  source modified "src/providers/storage/sqlite-job-store.ts": 131 -> 153 LOC; +26 -4; net 22
+  source modified "src/runtime/execution/governed-value.ts": 216 -> 219 LOC; +9 -6; net 3
+  source modified "src/runtime/jobs/job-manager.ts": 547 -> 569 LOC; +214 -192; net 22
+  source modified "src/runtime/operator-runtime.ts": 281 -> 290 LOC; +19 -10; net 9
+  source modified "src/runtime/registry/registry.ts": 48 -> 56 LOC; +12 -4; net 8
+  test added "test/adversarial-qualification.test.ts": 0 -> 204 LOC; +204 -0; net 204 (untracked)
+  test added "test/atomic-registration.test.ts": 0 -> 99 LOC; +99 -0; net 99 (untracked)
+  test modified "test/execution-integration.test.ts": 182 -> 184 LOC; +3 -1; net 2
+  test added "test/fixtures/package-consumer/index.cts": 0 -> 7 LOC; +7 -0; net 7 (untracked)
+  test added "test/fixtures/package-consumer/verify.cjs": 0 -> 31 LOC; +31 -0; net 31 (untracked)
+  test modified "test/fixtures/package-consumer/verify.mjs": 25 -> 31 LOC; +6 -0; net 6
+  test added "test/governed-value-limits.test.ts": 0 -> 119 LOC; +119 -0; net 119 (untracked)
+  test added "test/mcp-stdio.test.ts": 0 -> 100 LOC; +100 -0; net 100 (untracked)
+  test added "test/plan-structure.test.ts": 0 -> 99 LOC; +99 -0; net 99 (untracked)
+  test added "test/sqlite-job-store.test.ts": 0 -> 120 LOC; +120 -0; net 120 (untracked)
+  test added "test/terminal-persistence.test.ts": 0 -> 151 LOC; +151 -0; net 151 (untracked)
+  source totals: 6638 -> 6699 LOC; gross additions 292; gross removals 231; net 61
+  test totals: 5630 -> 6568 LOC; gross additions 939; gross removals 1; net 938
+  harness totals: 1965 -> 1965 LOC; gross additions 0; gross removals 0; net 0
+Verification controls
+  review required: "test/adversarial-qualification.test.ts"
+  review required: "test/atomic-registration.test.ts"
+  review required: "test/execution-integration.test.ts"
+  review required: "test/fixtures/package-consumer/index.cts"
+  review required: "test/fixtures/package-consumer/tsconfig.json"
+  review required: "test/fixtures/package-consumer/verify.cjs"
+  review required: "test/fixtures/package-consumer/verify.mjs"
+  review required: "test/governed-value-limits.test.ts"
+  review required: "test/mcp-stdio.test.ts"
+  review required: "test/plan-structure.test.ts"
+  review required: "test/sqlite-job-store.test.ts"
+  review required: "test/terminal-persistence.test.ts"
+  review required: "tools/verify-package.mjs"
+review required — changes are not proven weakening.
+Governance — VEIL-GOV-001 (202 candidate files parsed)
+  APPROVED VEIL-GOV-001 docs/assets/playground/playground.js:47:28: unsupported reflective property access; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 bounded-data validation reads an own descriptor to reject accessors and non-enumerable properties before copying. It does not enter Core execution. Host-supplied Proxy descriptor traps can execute host code. Limited to this exact bundle, package integrity, and current input boundaries; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/playground/playground.js:761:66: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 looks up and may invoke a custom-component factory. This host supplies no components option, leaving its registry empty. A populated registry or changed wiring requires renewed review and grants no Core execution or authorization authority; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/playground/playground.js:877:55: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: the own-key-guarded UI 0.4.2 lookup reads a validation message for DOM text and aria-invalid; it neither calls nor extracts a callable. Limited to this data use and exact bundle; scanner refinement must preserve validation and accessibility; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/backend.js:47:28: unsupported reflective property access; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 bounded-data validation reads an own descriptor to reject accessors and non-enumerable properties before copying. It does not enter Core execution. Host-supplied Proxy descriptor traps can execute host code. Limited to this exact bundle, package integrity, and current input boundaries; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/backend.js:761:66: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 looks up and may invoke a custom-component factory. This host supplies no components option, leaving its registry empty. A populated registry or changed wiring requires renewed review and grants no Core execution or authorization authority; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/backend.js:877:55: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: the own-key-guarded UI 0.4.2 lookup reads a validation message for DOM text and aria-invalid; it neither calls nor extracts a callable. Limited to this data use and exact bundle; scanner refinement must preserve validation and accessibility; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/lab.js:47:29: unsupported reflective property access; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 bounded-data validation reads an own descriptor to reject accessors and non-enumerable properties before copying. It does not enter Core execution. Host-supplied Proxy descriptor traps can execute host code. Limited to this exact bundle, package integrity, and current input boundaries; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/lab.js:761:66: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 looks up and may invoke a custom-component factory. This host supplies no components option, leaving its registry empty. A populated registry or changed wiring requires renewed review and grants no Core execution or authorization authority; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/lab.js:877:55: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: the own-key-guarded UI 0.4.2 lookup reads a validation message for DOM text and aria-invalid; it neither calls nor extracts a callable. Limited to this data use and exact bundle; scanner refinement must preserve validation and accessibility; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/showcase.js:47:28: unsupported reflective property access; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 bounded-data validation reads an own descriptor to reject accessors and non-enumerable properties before copying. It does not enter Core execution. Host-supplied Proxy descriptor traps can execute host code. Limited to this exact bundle, package integrity, and current input boundaries; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/showcase.js:761:66: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: published UI 0.4.2 looks up and may invoke a custom-component factory. This host supplies no components option, leaving its registry empty. A populated registry or changed wiring requires renewed review and grants no Core execution or authorization authority; see veil-ui-lab#11.
+  APPROVED VEIL-GOV-001 docs/assets/showcase/showcase.js:877:55: unsupported dynamic invocation or executable extraction; Mustapha Keraan (https://github.com/mustaphakeraan-OR), 2026-11-13: Temporary, conditional exception: the own-key-guarded UI 0.4.2 lookup reads a validation message for DOM text and aria-invalid; it neither calls nor extracts a callable. Limited to this data use and exact bundle; scanner refinement must preserve validation and accessibility; see veil-ui-lab#11.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: examples/veil-starter/server/veil/capabilities.test.ts:52:26 — Existing direct capability unit test; intentionally exercises the capability in isolation.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: experiments/external-model-reasoner/model-adapter.mjs:30:60 — Experiment II inventory review E2 approved: computed usage metadata read is bounded to fixed token/latency keys and Number.isFinite; provider/model text is data only, with no dynamic call, Veil import, registry access or authority construction.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: experiments/external-model-reasoner/model-adapter.mjs:33:77 — Experiment II inventory review E1 approved: computed metadata read uses a fixed allowlisted string key while projecting provider response metadata; model output cannot select the key or a callable target, and the adapter has no Veil imports or execution entrance.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: experiments/external-model-reasoner/run.mjs:28:33 — Experiment II inventory review E3 approved: computed CLI option key writes only into a local runner-options record after a fixed allowlist check; model output cannot reach argv parsing, and this launcher owns no Veil execution, authorization, provider or registry entrance.
+  UNRESOLVED VEIL-GOV-001 src/runtime/execution/governed-value.ts:84:30: unsupported reflective property access; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  UNRESOLVED VEIL-GOV-001 src/runtime/execution/governed-value.ts:103:24: unsupported reflective property access; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/runtime/execution/plan-validator.ts:56:19 — ADR-0012 inventory review M1 approved: existing TYPE_CHECKS schema predicate lookup/call is unchanged; source issue codes and import shift its enclosing-statement anchor. Validation only, no dispatch or authority change.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/runtime/execution/result-reference.ts:18:22 — ADR-0013 implementation review R1: exact wrapper recognition inspects the own $ref descriptor to reject accessors and non-enumerable properties without invoking an ordinary-object getter. Proxy descriptor traps remain explicitly possible. The site cannot dispatch capabilities or access authorization, providers, registries, or result-path values.
+  UNRESOLVED VEIL-GOV-001 src/runtime/jobs/job-manager.ts:142:12: direct JobManager execution entrance; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  UNRESOLVED VEIL-GOV-001 src/runtime/jobs/job-manager.ts:240:9: unsupported dynamic invocation or executable extraction; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  UNRESOLVED VEIL-GOV-001 src/runtime/jobs/job-manager.ts:370:44: execution-method reference; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/runtime/logging/job-log-sink.ts:29:5 — v0.6.0 final governance adoption L4 approved under the maintainer’s Final Governance Adoption instruction: Fixed optional Symbol.dispose call after marking the JobLogSink disposed. One private connection, no shared service or execution authority, no reopening from a retained logger. See docs/release/v0.6.0-governance-adoption.md.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/runtime/logging/sqlite-log-sink.ts:42:7 — v0.6.0 final governance adoption L5 approved under the maintainer’s Final Governance Adoption instruction: Fixed Symbol.dispose on schema initialization failure closes the newly allocated database and preserves the original error. Native close errors are contained; no capability or registry path. See docs/release/v0.6.0-governance-adoption.md.
+  UNRESOLVED VEIL-GOV-001 src/runtime/operator-runtime.ts:187:20: direct JobManager execution entrance; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  UNRESOLVED VEIL-GOV-001 src/runtime/operator-runtime.ts:245:13: execution-method reference; no trusted individual allowance or approval. Use OperatorRuntime.run/executePlan for capability work.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/sdk/capability/create-capability.ts:90:11 — Approved capability-definition callback or middleware delegation inside the SDK.
+  GOVERNED_MACHINERY [APPROVED LEGACY]: src/sdk/capability/create-capability.ts:107:11 — Approved capability-definition callback or middleware delegation inside the SDK.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/fixtures/package-consumer/verify.mjs:16:5 — Reviewed negative package-export test: imports enumerated private paths and asserts rejection.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/logging-reliability.test.ts:76:33 — v0.6.0 final governance adoption T1 approved under the maintainer’s Final Governance Adoption instruction: Loop key is drawn only from literal debug/info/warn/error. Exercise every existing void logger method against sync throws, rejection and hostile thenables; no caller-selected callable or capability entry. See docs/release/v0.6.0-governance-adoption.md.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/logging-reliability.test.ts:259:3 — v0.6.0 final governance adoption T2 approved under the maintainer’s Final Governance Adoption instruction: First fixed Symbol.dispose call closes the test-owned connection. Together with T3 asserts one connection and no reopening; test-process instrumentation only. See docs/release/v0.6.0-governance-adoption.md.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/logging-reliability.test.ts:259:28 — v0.6.0 final governance adoption T3 approved under the maintainer’s Final Governance Adoption instruction: Second fixed Symbol.dispose call proves idempotence; a subsequent write cannot reopen the owner. Test-process instrumentation only. See docs/release/v0.6.0-governance-adoption.md.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/logging-reliability.test.ts:285:3 — v0.6.0 final governance adoption T4 approved under the maintainer’s Final Governance Adoption instruction: Fixed Symbol.dispose releases only the fixture-owned sink after query-connection ownership assertions. No shared runtime cleanup or capability entry. See docs/release/v0.6.0-governance-adoption.md. PR #89 remediation re-review T4: The missing-table assertion now expects an empty collection. The unchanged fixed disposal call releases only the local SQLiteLogSink fixture; success/failure query-connection closure remains asserted.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/plan-admission.test.ts:78:24 — ADR-0012 inventory review T1 approved: test-only: inspect own descriptors for literal code/issues keys to prove non-writable/non-configurable/non-enumerable properties. No executable extraction; excluded from production build.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/plan-admission.test.ts:104:71 — ADR-0012 inventory review T2 approved: test-only: copy a genuine Error prototype/descriptors to prove a lookalike lacks issuance identity. Local negative fixture only; excluded from production build.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/plan-admission.test.ts:113:20 — ADR-0012 inventory review T3 approved: test-only: resolve the fixed diagnostic-module literal for a separate-instance WeakMap regression. No request-controlled path or provider loading; excluded from production build.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/plan-admission.test.ts:116:18 — ADR-0012 inventory review T4 approved: test-only: reload that fixed diagnostic module to prove another module instance rejects the original evidence; restore require.cache in finally. Test-process cache only; excluded from production build.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/planner-routing.test.ts:56:27 — Planner strategy unit test; executes reasoning, not capability work.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/planner-routing.test.ts:57:28 — Planner strategy unit test; executes reasoning, not capability work.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/planner-routing.test.ts:66:5 — Planner strategy unit test; executes reasoning, not capability work.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/planner-routing.test.ts:73:22 — Planner strategy unit test; executes reasoning, not capability work.
+  TEST_OR_FIXTURE [APPROVED LEGACY]: test/planner-routing.test.ts:80:5 — Planner strategy unit test; executes reasoning, not capability work.
+  retired site: src/runtime/jobs/job-manager.ts:f1d32dd14560fcf9883e25c30c3663dc0078ebd49de915f920ec6abb1aca5849; remove its candidate baseline entry.
+  retired site: src/runtime/jobs/job-manager.ts:1de7ac2827640d7ab79d276299f619e963f329668ec66628268887da6fc4c44e; remove its candidate baseline entry.
+  retired site: src/runtime/operator-runtime.ts:f77cd0abb36b9b5030798b0bf36a75810ed3567c11336fe22d9a03efcbd42855; remove its candidate baseline entry.
+  retired site: src/runtime/operator-runtime.ts:fc5e6e062ae4f33959c02e83b0b03b9e4fffd1bcc00166a369a3a9b4c167a6b4; remove its candidate baseline entry.
+  retired site: src/runtime/execution/governed-value.ts:8dd63a8040d329c82382bc4ae292a642e8a44479de63b274242748bbd7c8e0d1; remove its candidate baseline entry.
+  retired site: src/runtime/execution/governed-value.ts:bea564db8bd711e6fc0e2b17e6ab2e34929980c9cd32d31ee32b3434924b65bb; remove its candidate baseline entry.
+  retired site: src/runtime/jobs/job-manager.ts:86079973f34a21759ce6f2d9e713ba8bf8a7b3741f0adefe90ec08671ab0749e; remove its candidate baseline entry.

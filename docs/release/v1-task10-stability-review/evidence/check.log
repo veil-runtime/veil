@@ -1,0 +1,75 @@
+
+> @veil-runtime/core@0.6.0 check
+> npm run typecheck && npm test && npm run verify:package
+
+
+> @veil-runtime/core@0.6.0 typecheck
+> tsc --noEmit
+
+
+> @veil-runtime/core@0.6.0 test
+> node -e "require('node:fs').rmSync('.tmp/test-build',{recursive:true,force:true})" && tsc --project tsconfig.test.json && node --test .tmp/test-build/test/*.test.js
+
+✔ .tmp/test-build/test/adversarial-qualification.test.js (562.955387ms)
+✔ .tmp/test-build/test/atomic-registration.test.js (443.065874ms)
+✔ .tmp/test-build/test/browser-session.test.js (714.334391ms)
+✔ .tmp/test-build/test/capability-introspection.test.js (368.482726ms)
+✔ .tmp/test-build/test/execution-capacity.test.js (589.986913ms)
+✔ .tmp/test-build/test/execution-contract.test.js (503.218082ms)
+✔ .tmp/test-build/test/execution-integration.test.js (1919.372112ms)
+✔ .tmp/test-build/test/execution-routes.test.js (1103.344494ms)
+✔ .tmp/test-build/test/execution-supervision.test.js (861.290739ms)
+✖ .tmp/test-build/test/external-model-reasoner.test.js (5432.171479ms)
+✖ .tmp/test-build/test/external-reasoner.test.js (1257.25613ms)
+✖ .tmp/test-build/test/filesystem-confinement.test.js (668.200791ms)
+✔ .tmp/test-build/test/governance-routes.test.js (726.357521ms)
+✔ .tmp/test-build/test/governed-value-limits.test.js (1626.588017ms)
+✔ .tmp/test-build/test/governed-value-v2.test.js (439.536368ms)
+✔ .tmp/test-build/test/http-risk.test.js (601.86005ms)
+✔ .tmp/test-build/test/introspection-mcp.test.js (514.466661ms)
+✖ .tmp/test-build/test/local-planner.test.js (704.386553ms)
+✔ .tmp/test-build/test/logging-reliability.test.js (1625.171319ms)
+✖ .tmp/test-build/test/mcp-stdio.test.js (1250.872685ms)
+✔ .tmp/test-build/test/memory-event-bus.test.js (104.510195ms)
+✔ .tmp/test-build/test/outbound-mcp.test.js (1801.444232ms)
+✔ .tmp/test-build/test/plan-admission.test.js (429.481639ms)
+✔ .tmp/test-build/test/plan-structure.test.js (457.805349ms)
+✔ .tmp/test-build/test/plan-validator.test.js (415.832082ms)
+✔ .tmp/test-build/test/plan-version.test.js (638.296275ms)
+✔ .tmp/test-build/test/planner-routing.test.js (111.478809ms)
+✔ .tmp/test-build/test/result-reference.test.js (92.505697ms)
+✔ .tmp/test-build/test/shell-command.test.js (1284.314495ms)
+✔ .tmp/test-build/test/sqlite-job-store.test.js (282.14225ms)
+✔ .tmp/test-build/test/structural-ownership.test.js (418.27991ms)
+✔ .tmp/test-build/test/terminal-persistence.test.js (371.972039ms)
+✔ .tmp/test-build/test/value-ownership.test.js (309.984162ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 28
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5470.562544
+
+✖ failing tests:
+
+test at .tmp/test-build/test/external-model-reasoner.test.js:1:1
+✖ .tmp/test-build/test/external-model-reasoner.test.js (5432.171479ms)
+  'test failed'
+
+test at .tmp/test-build/test/external-reasoner.test.js:1:1
+✖ .tmp/test-build/test/external-reasoner.test.js (1257.25613ms)
+  'test failed'
+
+test at .tmp/test-build/test/filesystem-confinement.test.js:1:1
+✖ .tmp/test-build/test/filesystem-confinement.test.js (668.200791ms)
+  'test failed'
+
+test at .tmp/test-build/test/local-planner.test.js:1:1
+✖ .tmp/test-build/test/local-planner.test.js (704.386553ms)
+  'test failed'
+
+test at .tmp/test-build/test/mcp-stdio.test.js:1:1
+✖ .tmp/test-build/test/mcp-stdio.test.js (1250.872685ms)
+  'test failed'

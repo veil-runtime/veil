@@ -285,3 +285,25 @@ against the candidate manifest; this is a compatibility/inventory check, not
 authorization of candidate exceptions. At introduction, Babel 8.0.5 parsed all
 112 relevant files on Node 24.18.1. The complete quality suite also exercises
 whole-tree discovery, untracked files, malformed syntax and control reporting.
+
+
+## Core v1 unsigned governance candidate
+
+Task 10's repository review artifacts in docs/release/v1-task10-stability-review/
+supersede the Task 9 unsigned draft. The proposed core-v1 scope binds all files
+under src/ and test/, including ignored and untracked files, plus nine required
+package/build/license inputs. It has 140 exact-hash members. Seven fresh Core
+records are unsigned and deliberately rejected by the production parser.
+G1–G6 remain governed machinery; G7 remains LEGITIMATE_NON_CAPABILITY_EXECUTE,
+reasoning to an ExecutionPlan. Thirteen incoming controls require human review:
+the previous twelve plus the integration timing-fixture correction. Four proposed
+governance-control edits separately require authorization (seventeen total).
+The twelve existing UI approvals/context and remaining 24 legacy records are
+retained. The frozen 31-identity historical whitelist, parser and trust rules
+remain unchanged. No candidate approval can authorize itself. The comparison
+base stays be9d158643209324137ec3ca8474edeb6af4db61 even after adoption.
+Linux x64 on Node 24.18.1 is the qualified support proposal; the broader package
+engines range is not a claim of qualification on all versions or platforms.
+Actual reviewer identities, decisions, dates, per-control acceptance, support
+and compatibility decisions, and authorization of the exact signed diff remain
+the maintainer's responsibility. This draft is review data, not an approval.

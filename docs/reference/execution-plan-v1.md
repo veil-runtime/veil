@@ -45,11 +45,12 @@ In **v0.2.0**, step IDs MUST be unique within a single plan, using exact-string 
 
 ## Structural ownership at submission (v0.2.0)
 
-JobManager.executePlan first reads version once and requires '1.0'. For supported
+JobManager.executePlan first reads version once and requires an enabled implemented version. For supported
 plans, synchronously before the empty-plan
 check, validation, job creation, or any await, Veil captures goal, the plan
-idempotency key, and an independent steps array preserving membership, order and
-holes. Each present step becomes a runtime-owned shallow record of id,
+idempotency key, and an independent dense steps array preserving membership and order. Missing or inherited
+array entries, non-object steps, and empty/non-string IDs or capability names
+reject before Job creation. Each valid step becomes a runtime-owned shallow record of id,
 capability, capabilityVersion, input root binding, reason and idempotencyKey.
 Admission and job materialization consume the same captured envelope. Replacing
 caller steps, changing their structural fields, or assigning a different
@@ -65,7 +66,7 @@ stored-job execution and replay are outside this boundary.
 Capture reads named fields, including inherited/non-enumerable fields, and may
 invoke getters or proxy traps. It does not mutate or freeze caller objects.
 Null-prototype, frozen and sealed objects work with these reads. Sparse arrays
-remain sparse and fail admission before effects; they are not compacted.
+fail structural capture before Job creation; they are not compacted.
 Throwing capture accessors reject before job creation. Getter/trap side effects
 during capture are not isolated or atomic: this is not a hostile-JavaScript
 sandbox. Each consumed field is read once, and no caller structural fields are
@@ -99,7 +100,7 @@ A missing registered capability or mismatched capabilityVersion rejects plan adm
 
 ## Failure semantics and limits
 
-Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error produces a failed job and stops following steps. v0.2.0 implements no DAG/dependency graph, parallelism, conditional execution, retries, cancellation, or plan-level idempotency enforcement. No roadmap syntax is defined.
+Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error selects a failed Job and stops following steps. Returning that Job requires terminal persistence to succeed; storage failure can reject after effects. Core supports cooperative cancellation and execution deadlines through host options. It provides no DAG/dependency graph, parallelism, conditional execution, retries or plan-level idempotency enforcement. See the [v1 contract freeze candidate](core-v1-contract.html).
 
 V1 does not provide ADR-0011's detached/frozen authorization view or detached
 capability-entry value. Authorization and outer entry use the legacy resolved

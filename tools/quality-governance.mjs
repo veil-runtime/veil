@@ -326,6 +326,12 @@ const frozenLegacy = new Set([
   'test/logging-reliability.test.ts:04c6b74a9489fbd5b56cf547b540b7b29d0b5461d787191105b7276a28d5683b:dynamic',
 ]);
 const scopes = {
+  'core-v1': {
+    prefixes: ['src/', 'test/'],
+    required: ['package.json', 'package-lock.json', 'tsconfig.json',
+      'tsconfig.build.json', 'tsconfig.test.json', 'tools/verify-package.mjs',
+      'README.md', 'LICENSE', 'NOTICE'],
+  },
   'ui-showcase-v1': {
     prefixes: ['docs/assets/playground/', 'docs/playground/', 'docs/assets/showcase/',
       'docs/showcase/', 'docs/backend-lab/', 'examples/backend-lab/'],
