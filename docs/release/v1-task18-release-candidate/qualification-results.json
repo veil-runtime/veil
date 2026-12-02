@@ -1,0 +1,38 @@
+{
+  "status": "CONDITIONAL_PENDING_GOVERNANCE_APPROVAL",
+  "date": "2026-12-02",
+  "trustedBaseSha": "87725a73bf2f1c7b575dd812b44c9e2410f7a415",
+  "environment": {
+    "node": "v24.18.1",
+    "npm": "11.16.0",
+    "platform": "linux/x64",
+    "os": "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+  },
+  "results": {
+    "npmRunCheck": { "status": "pass", "tests": 530 },
+    "npmRunTestQuality": {
+      "status": "expected-approval-boundary-failure",
+      "passed": 244,
+      "failed": 1,
+      "failure": "Current-repository classification requires the approved Core context; package.json has the proposed candidate hash."
+    },
+    "qualityTrustedBase": {
+      "status": "expected-exit-2",
+      "sourceGrowth": 0,
+      "testGrowth": 0,
+      "harnessGrowth": 0,
+      "verificationControlChanges": 0,
+      "invalidatedCoreApprovals": 7
+    },
+    "focusedRegressions": { "status": "pass", "tests": 109 },
+    "productionAudit": { "status": "pass", "vulnerabilities": 0, "productionDependencies": 96 },
+    "documentationTests": { "status": "pass", "tests": 6 },
+    "sourceDocumentation": { "status": "pass", "checks": 366, "documents": 85 },
+    "renderedDocumentation": { "status": "pass", "pages": 95, "checks": 14206 },
+    "whitespace": { "status": "pass" },
+    "governanceReconciliation": { "status": "pass-unsigned", "changedContextMembers": 3 }
+  },
+  "published": false,
+  "tagged": false,
+  "releaseCreated": false
+}

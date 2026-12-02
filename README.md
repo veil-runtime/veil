@@ -23,6 +23,10 @@ Requires Node.js 24+.
 
 This installs the published package. The current published Core release is v0.6.0; see [installation](docs/getting-started/installation.md).
 
+The repository is preparing an unpublished **v1.0.0 release candidate**. Its
+package version is independent of capability versions such as `1.0.0` and
+ExecutionPlan formats `1.0` and `2.0`. Use v0.6.0 until v1 publication is verified.
+
 ## Smallest working example
 
     import { createCapability, OperatorRuntime } from '@veil-runtime/core';
@@ -48,6 +52,10 @@ The default authorizer permits reads and denies write/destructive capabilities. 
 ## Status and roadmap
 
 Published release: **v0.6.0**. See the [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v0.6.0) and [ecosystem guide](docs/ecosystem.md). ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
+
+Candidate source: **v1.0.0**, based on trusted merge
+`87725a73bf2f1c7b575dd812b44c9e2410f7a415`. It is not published, tagged, or
+authorized for release. See the [candidate release notes](docs/getting-started/v1.0.0.md).
 
 The fully qualified execution platform for v0.6.0 is Linux with Node 24+. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 

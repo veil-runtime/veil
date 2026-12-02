@@ -3,10 +3,11 @@ title: Core v1 contract freeze candidate
 ---
 # Core v1 contract freeze candidate
 
-Audited 2026-12-02 against Tasks 1–6 and the unchanged architecture lock
-`v0.1.0-arch-lock`. This documents the implemented surface proposed for v1;
-maintainer governance adoption and release qualification remain prerequisites.
-Package version remains 0.6.0. No public API is added by this freeze proposal.
+Audited 2026-12-02 against the adopted v1 hardening and unchanged architecture
+lock `v0.1.0-arch-lock`. This documents the implemented v1 surface. The package
+metadata is prepared as an unpublished 1.0.0 release candidate; renewed
+hash-bound approval and final release authorization remain prerequisites. No
+public API is added by the version change.
 
 ## Package and public inventory
 

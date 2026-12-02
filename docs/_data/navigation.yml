@@ -40,6 +40,8 @@ sections:
         url: /getting-started/v0.3.0.html
       - title: Veil Core v0.4.0 Release
         url: /getting-started/v0.4.0.html
+      - title: Veil Core v1.0.0 Candidate
+        url: /getting-started/v1.0.0.html
       - title: Next Steps
         url: /getting-started/next-steps.html
   - title: Core Concepts

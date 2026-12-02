@@ -137,15 +137,15 @@
         },
         {
           "path": "README.md",
-          "sha256": "2ed1239da8c78492b4401426c21376f40f6f6d0766877a28e25bbb872a8cc9d2"
+          "sha256": "6063c04aae932df943103328d28efe2327f9dc6a651dc008d8cc7d011c1399f7"
         },
         {
           "path": "package-lock.json",
-          "sha256": "9316e12d30a0cc842887418d35cabc97dc5b4afc60ab3bbcfe13ec5ac1116f95"
+          "sha256": "e2fa08011d12b04827491cbed528240733e0d781b2c84f6d6dfb0ce3743af905"
         },
         {
           "path": "package.json",
-          "sha256": "d3bfc2aa4e8053853ce6d01321f9f34944af8db0e4baa3bdbb70375ffff48ce2"
+          "sha256": "03633ceb024c6e125ab4bfd689555e02b66755678736d94614c6cb5a165e88d3"
         },
         {
           "path": "src/api/routes/capabilities.routes.ts",
@@ -870,7 +870,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G1: Own array length-descriptor inspection after brand/prototype rejection; bounds edges before enumeration. No accessor invocation or capability dispatch.",
+      "rationale": "Renewal 2026-12-02, G1: Retain the previously reviewed governed-value inspection authority. The v1 metadata changes do not affect array-length validation, descriptor access or the bounded-inspection contract. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -884,7 +884,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G2: Own data-descriptor validation preserves the passive domain; bounded keys and canonical-index cardinality avoid quadratic scans, and string leaves are charged once. No execution authority.",
+      "rationale": "Renewal 2026-12-02, G2: Retain the previously reviewed property-descriptor inspection authority. Value accounting, structural validation and inspection boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -898,7 +898,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G3: Delegation follows captured-plan structural admission and Job creation; caller, authorization, semantic version, supervision and tracking remain forwarded.",
+      "rationale": "Renewal 2026-12-02, G3: Retain the previously approved execution-plan delegation. Admission validation, capability version checks and supervised execution boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -912,7 +912,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G4: Fixed Symbol.dispose closes only the invocation logger; cleanup is contained and deferred until actual settlement. Outer finally includes terminal persistence.",
+      "rationale": "Renewal 2026-12-02, G4: Retain the previously approved logger-disposal operation. Cleanup ownership and execution supervision are unaffected by the release metadata changes. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -926,7 +926,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G5: Invocation retains resolution, input validation, explicit allow, V2 copying and checkpoint. Outcome is selected once and persisted before publication; failed writes cannot retry effects.",
+      "rationale": "Renewal 2026-12-02, G5: Retain the previously approved governed capability invocation. Input validation, authorization, terminal persistence and outcome publication remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -940,7 +940,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G6: Public runtime delegation retains host policy, immutable caller, reservation, supervision and tracking. Registration validates the complete batch and rechecks global collisions before commit. Cleanup finally releases a settled reservation even if host listener removal throws; reservationHeld prevents double release and pendingWork retains unsettled work.",
+      "rationale": "Renewal 2026-12-02, G6: Retain the previously approved delegation into JobManager. Registration, host authorization and runtime execution authority remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     },
     {
@@ -954,7 +954,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "G7: LEGITIMATE_NON_CAPABILITY_EXECUTE. The unchanged strategy call returns an ExecutionPlan before public executePlan. The enclosing class identity changed with cleanup/version validation fixes; no planning authority changed.",
+      "rationale": "Renewal 2026-12-02, G7: Retain LEGITIMATE_NON_CAPABILITY_EXECUTE. This operation performs reasoning/planning and does not itself authorize capability execution. Its classification remains unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion.",
       "approvedAt": "2026-12-02"
     }
   ]
