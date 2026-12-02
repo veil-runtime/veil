@@ -1,0 +1,225 @@
+{
+  "status": "AUTHORIZED_SEAL_VERIFIED_STOPPED_BEFORE_TRUSTED_BRANCH_ADOPTION",
+  "recordedDate": "2026-12-02",
+  "reviewer": {
+    "name": "Mustapha Keraan",
+    "identity": "https://github.com/mustaphakeraan-OR"
+  },
+  "decision": "approve",
+  "authorizationSource": "Maintainer Governance Approval message in this conversation; approval conditional on exact sealed proposal verification",
+  "rationale": "I have reviewed the Veil Core v1 hardening evidence, governance findings, compatibility decisions and proposed adoption changes. The reviewed implementation preserves the established execution authority boundaries while strengthening registration atomicity, plan admission, value validation, cancellation, capacity management, terminal persistence and MCP protocol integrity.",
+  "scope": [
+    "Seven identity replacements; G7 remains LEGITIMATE_NON_CAPABILITY_EXECUTE",
+    "Thirteen verification controls including timing fixture",
+    "Four proposed governance-control edits",
+    "Exact sealed source/control bindings and 140-member Core scope",
+    "Documented v1 compatibility changes and accepted operational limitations",
+    "Linux x64 / Node 24.18.1 qualification only",
+    "Existing trusted-branch adoption process"
+  ],
+  "repositoryAuthority": {
+    "repository": "veil-runtime/veil",
+    "method": "Authenticated read-only GitHub collaborator permission API",
+    "user": "mustaphakeraan-OR",
+    "permission": "admin",
+    "role_name": "admin"
+  },
+  "bindings": {
+    "seal.json": "c11e56c2c07f51d0228db5743b4b811c4c2eb287c2eb1863a534aa83d43c0ddc",
+    "unsigned-proposal.json": "9c5855215d33d63413299eba73c8f3afcd529765c538c14b58de132d57a3ee6a",
+    "proposed.patch": "27b37178e7692b78e70292bd7ad1fd7a1e4d9a71e36da06b3c5725eab3b9b175",
+    "patch-inputs.json": "9223bd796bf3ba36f772248ee4945438fdc2a9fb18a53d2cd5122cd6f7b378a8"
+  },
+  "sealedSites": [
+    {
+      "id": "G1",
+      "path": "src/runtime/execution/governed-value.ts",
+      "line": 84,
+      "column": 30,
+      "kind": "dynamic",
+      "originalAnchor": "8dd63a8040d329c82382bc4ae292a642e8a44479de63b274242748bbd7c8e0d1",
+      "candidateAnchor": "053fcaf3857b1a0a91f350c516df8df4e479c8ead33aaba515ff47b193326767",
+      "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G2",
+      "path": "src/runtime/execution/governed-value.ts",
+      "line": 103,
+      "column": 24,
+      "kind": "dynamic",
+      "originalAnchor": "bea564db8bd711e6fc0e2b17e6ab2e34929980c9cd32d31ee32b3434924b65bb",
+      "candidateAnchor": "588445d6a5ca1f2f5a2837fc76ce70be08739b1864a0e1ac256580b86536c389",
+      "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G3",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 142,
+      "column": 12,
+      "kind": "job-manager",
+      "originalAnchor": "f1d32dd14560fcf9883e25c30c3663dc0078ebd49de915f920ec6abb1aca5849",
+      "candidateAnchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G4",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 240,
+      "column": 9,
+      "kind": "dynamic",
+      "originalAnchor": "86079973f34a21759ce6f2d9e713ba8bf8a7b3741f0adefe90ec08671ab0749e",
+      "candidateAnchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G5",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 370,
+      "column": 44,
+      "kind": "execute",
+      "originalAnchor": "1de7ac2827640d7ab79d276299f619e963f329668ec66628268887da6fc4c44e",
+      "candidateAnchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G6",
+      "path": "src/runtime/operator-runtime.ts",
+      "line": 187,
+      "column": 20,
+      "kind": "job-manager",
+      "originalAnchor": "f77cd0abb36b9b5030798b0bf36a75810ed3567c11336fe22d9a03efcbd42855",
+      "candidateAnchor": "b072c129feb6b580d3929a0cbfb53df86e06c303c4b5619ec73ca0134e356cb7",
+      "fileSha256": "95ab89ef352bd023ec5c6ab68ed481ec0c0003a9c54d2dd0cad7e4ea4198db0e",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G7",
+      "path": "src/runtime/operator-runtime.ts",
+      "line": 245,
+      "column": 13,
+      "kind": "execute",
+      "originalAnchor": "fc5e6e062ae4f33959c02e83b0b03b9e4fffd1bcc00166a369a3a9b4c167a6b4",
+      "candidateAnchor": "acf094fb660fb01a767c16444f09d11652a25249b55782dae86cc2d4a1f11757",
+      "fileSha256": "95ab89ef352bd023ec5c6ab68ed481ec0c0003a9c54d2dd0cad7e4ea4198db0e",
+      "proposedClassification": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
+      "decision": "pending-maintainer-review"
+    }
+  ],
+  "sealedControls": [
+    {
+      "path": "test/atomic-registration.test.ts",
+      "sha256": "0a0061bb63351edcb2c756946954ef478766029ab20ac4a05959e9606eb8c389",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/governed-value-limits.test.ts",
+      "sha256": "c828e7fec1436134f37ef60ae7f5bee411cd831ad05e79d0bc113433de1e7dd7",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/mcp-stdio.test.ts",
+      "sha256": "21d32924cbf94734c8fc53aebd12a014b4b0ad2c9e90d247c3779ed82538852f",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/plan-structure.test.ts",
+      "sha256": "23aa2c3bf95d57dd80094ff31e0993d61b4b297904d27b20ec78b97e5827192d",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/sqlite-job-store.test.ts",
+      "sha256": "5b5521a185573801b69d443278669ec731a5d59126acdb8baa513a5b4e276626",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/terminal-persistence.test.ts",
+      "sha256": "cc9bf2d314fb21cd319155c555ef94a7443823a81a7c8b8b5b9f719937d2b064",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "tools/verify-package.mjs",
+      "sha256": "aba58a4856e1a98848677dfa55f245d392d362f622bb9befaea93c5d8f7dd604",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.mjs",
+      "sha256": "dfd16c95075f7d9dbdfc132a229734d3c9608cbd236c5e499323b269367882bc",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/tsconfig.json",
+      "sha256": "35cfbd28f3a3f88c8bfcfbc16a7d7b67e4f61ed6d7fb10fedc5e527bc992485b",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/index.cts",
+      "sha256": "18905e5ba87dd3d8b195a113402a373e21252246fb698f07ce494123a0841869",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.cjs",
+      "sha256": "65d0401da735c67b0366c45da21788436ce861779f832b7d75e4d651a198f5f7",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/adversarial-qualification.test.ts",
+      "group": "adversarial-regressions",
+      "sha256": "bb024175b2a1fe43112a7a7374455f2620eea7ed99a0aecc82cc5b299238cecf",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/execution-integration.test.ts",
+      "group": "task10-timing-fixture-correction",
+      "sha256": "1617a35143f6b401f40c835b512d41f1a492eabf62517183ccefe027aa0a914d",
+      "decision": "pending-maintainer-review"
+    }
+  ],
+  "verification": {
+    "command": "python3 docs/release/v1-task10-stability-review/verify.py",
+    "exitCode": 0,
+    "candidateFiles": 429,
+    "coreScopeMembers": 140,
+    "controls": 13,
+    "reviewFiles": 68
+  },
+  "trustedBase": {
+    "originalBase": "be9d158643209324137ec3ca8474edeb6af4db61",
+    "liveDevelop": "be9d158643209324137ec3ca8474edeb6af4db61",
+    "coreApprovalsAdopted": false,
+    "originalQualityExitCode": 2,
+    "originalQualityEvidence": "docs/release/v1-task10-stability-review/evidence/final-quality.log",
+    "originalQualityEvidenceSha256": "5014061535b380741cac47e8bd8641c9a27b537c207dff8456139bb2ec5fabca",
+    "gatePassed": false
+  },
+  "changesApplied": [],
+  "verificationNotRerun": "Stopped at trusted-base requirement, per Task 11. No npm check, quality tests, inventory validation, quality comparison, diff check, audit or packed consumer rerun on this turn.",
+  "remainingBlockers": [
+    "Existing trusted-branch process must adopt matching reviewed implementation and authorized governance records; no candidate self-authorization or substitute comparison base",
+    "Run required verification on exact adopted artifact",
+    "Final v1 release qualification; publication not authorized"
+  ],
+  "publicationAuthorization": false,
+  "limitations": "Receipt records conversation authorization and API observations; not a cryptographic signature, branch adoption, or passing governance gate. Original sealed artifact is preserved unchanged."
+}

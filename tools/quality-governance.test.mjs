@@ -23,8 +23,9 @@ function checkGovernance(options) {
 }
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
-async function approvalFixture() {
-  const findingPath = 'docs/assets/showcase/showcase.js';
+async function approvalFixture(scope = 'ui-showcase-v1') {
+  const core = scope === 'core-v1';
+  const findingPath = core ? 'src/fixture.ts' : 'docs/assets/showcase/showcase.js';
   const source = 'obj[key]();';
   const base = new Map([
     [findingPath, source],
@@ -34,9 +35,15 @@ async function approvalFixture() {
     ['tools/showcase/build.mjs', '// pinned build'],
     [baselinePath, '{"version":1,"sites":[]}'],
   ]);
+  if (core) {
+    for (const path of [...base.keys()]) if (path !== findingPath && path !== baselinePath) base.delete(path);
+    for (const path of ['package.json', 'package-lock.json', 'tsconfig.json',
+      'tsconfig.build.json', 'tsconfig.test.json', 'tools/verify-package.mjs',
+      'README.md', 'LICENSE', 'NOTICE', 'test/fixture.txt']) base.set(path, '// fixture');
+  }
   const site = (await inspectSource(findingPath, source))[0];
   const context = {
-    name: 'showcase-review', scope: 'ui-showcase-v1',
+    name: 'showcase-review', scope,
     files: [...base].filter(([path]) => path !== baselinePath)
       .map(([path, value]) => ({ path, sha256: digest(value) })),
   };
@@ -560,35 +567,71 @@ test('complete relevant repository parses and current individual sites classify 
   const report = await inspectTree(new Set(paths), read);
   const sites = parseBaseline(read(baselinePath), 'inventory');
   const key = ({ path, anchor, kind }) => `${path}:${anchor}:${kind}`;
-  const historical = new Set(sites.map(key));
-  const additional = report.findings.filter((site) => !historical.has(key(site)));
-  assert.deepEqual(additional.map(({ path }) => path).sort(), [
-    ...Array(3).fill('docs/assets/playground/playground.js'),
-    ...Array(3).fill('docs/assets/showcase/showcase.js'),
-    ...Array(3).fill('docs/assets/showcase/backend.js'),
-    ...Array(3).fill('docs/assets/showcase/lab.js'),
-  ].sort());
-  assert.deepEqual(report.findings.filter((site) => historical.has(key(site))).map(key).sort(), sites.map(key).sort());
-  assert.equal(sites.length, 31);
-  assert.ok(!sites.some((site) => site.path.startsWith('src/api/routes/')));
+  const manifest = parseApprovals(read(approvalsPath), 'inventory');
+  const approved = manifest.approvals;
+  const expectedCore = [
+  {
+    "path": "src/runtime/execution/governed-value.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "053fcaf3857b1a0a91f350c516df8df4e479c8ead33aaba515ff47b193326767"
+  },
+  {
+    "path": "src/runtime/execution/governed-value.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "588445d6a5ca1f2f5a2837fc76ce70be08739b1864a0e1ac256580b86536c389"
+  },
+  {
+    "path": "src/runtime/jobs/job-manager.ts",
+    "kind": "job-manager",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721"
+  },
+  {
+    "path": "src/runtime/jobs/job-manager.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21"
+  },
+  {
+    "path": "src/runtime/jobs/job-manager.ts",
+    "kind": "execute",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234"
+  },
+  {
+    "path": "src/runtime/operator-runtime.ts",
+    "kind": "job-manager",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "b072c129feb6b580d3929a0cbfb53df86e06c303c4b5619ec73ca0134e356cb7"
+  },
+  {
+    "path": "src/runtime/operator-runtime.ts",
+    "kind": "execute",
+    "proposedClassification": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
+    "anchor": "acf094fb660fb01a767c16444f09d11652a25249b55782dae86cc2d4a1f11757"
+  }
+];
+  const core = approved.filter((site) => site.context === 'core-v1-hardening');
+  assert.deepEqual(core.map(key).sort(), expectedCore.map(key).sort());
+  assert.deepEqual(report.findings.map(key).sort(), [...sites, ...approved].map(key).sort());
+  assert.equal(sites.length, 24);
+  assert.equal(approved.length, 19);
+  assert.equal(approved.filter((site) => site.context === 'ui-showcase-2026-11-13').length, 12);
+  assert.ok(![...sites, ...approved].some((site) => site.path.startsWith('src/api/routes/')));
   assert.equal(sites.filter((site) => site.classification === 'LEGACY_BYPASS').length, 0);
-  assert.deepEqual(sites.filter((site) => site.kind === 'dynamic').map((site) => site.path), [
-    'src/runtime/execution/plan-validator.ts',
-    'src/runtime/execution/result-reference.ts',
-    'src/runtime/execution/governed-value.ts', 'src/runtime/execution/governed-value.ts',
-    'test/fixtures/package-consumer/verify.mjs',
-    'test/plan-admission.test.ts', 'test/plan-admission.test.ts',
-    'test/plan-admission.test.ts', 'test/plan-admission.test.ts',
-    'experiments/external-model-reasoner/model-adapter.mjs',
-    'experiments/external-model-reasoner/model-adapter.mjs',
-    'experiments/external-model-reasoner/run.mjs',
-    'src/runtime/jobs/job-manager.ts',
-    'src/runtime/logging/job-log-sink.ts',
-    'src/runtime/logging/sqlite-log-sink.ts',
-    'test/logging-reliability.test.ts', 'test/logging-reliability.test.ts',
-    'test/logging-reliability.test.ts', 'test/logging-reliability.test.ts',
-  ]);
-  console.log(`Parser compatibility: ${report.files} relevant repository files; ${sites.length} historical sites and ${additional.length} unresolved UI findings; Node ${process.versions.node}.`);
+  assert.equal(sites.filter((site) => site.kind === 'dynamic').length, 16);
+  assert.equal(expectedCore.at(-1).proposedClassification, 'LEGITIMATE_NON_CAPABILITY_EXECUTE');
+  assert.match(core.find((site) => key(site) === key(expectedCore.at(-1))).rationale,
+    /LEGITIMATE_NON_CAPABILITY_EXECUTE/);
+  for (const site of core) assert.equal(digest(readFileSync(join(root, site.path))), site.fileSha256);
+  const current = await checkGovernanceWithFrozen({ paths, before: read, after: read,
+    beforeRaw: file => readFileSync(join(root, file)),
+    afterRaw: file => readFileSync(join(root, file)), candidateRoot: root });
+  assert.equal(current.status, 0, current.output);
+  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 19);
+  console.log(`Parser compatibility: ${report.files} files; 24 legacy, seven Core and twelve UI sites; Node ${process.versions.node}.`);
 });
 
 for (const source of [
@@ -769,4 +812,79 @@ for (const source of [
   'function invoke(neutral = condition ? jobManager : fallback) { neutral.executePlan(plan); }',
 ]) test(`final review adjacent local manager expression: ${source}`, async () => {
   assert.equal((await compare('', source)).status, 1);
+});
+
+
+test('Core scope retains trusted approval and rejects candidate self-authorization', async () => {
+  const f = await approvalFixture('core-v1');
+  assert.equal((await f.run()).status, 0);
+  f.base.set(approvalsPath, '{"version":1,"contexts":[],"approvals":[]}');
+  const result = await f.run();
+  assert.equal(result.status, 2, result.output);
+  assert.match(result.output, /UNRESOLVED VEIL-GOV-001/);
+});
+
+for (const change of ['source-bytes', 'test-bytes', 'required-bytes', 'removed',
+  'ignored', 'untracked', 'nested', 'symlink', 'directory-symlink', 'required-symlink']) {
+  test(`Core scope fails closed for ${change}`, async (t) => {
+    const f = await approvalFixture('core-v1');
+    const root = mkdtempSync(join(tmpdir(), 'veil-core-context-'));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    for (const [path, value] of f.candidate) {
+      if (path === baselinePath || path === approvalsPath) continue;
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), value);
+    }
+    const set = (path, value) => {
+      f.candidate.set(path, value);
+      writeFileSync(join(root, path), value);
+    };
+    if (change === 'source-bytes') set(f.findingPath, 'obj[key]();\n');
+    if (change === 'test-bytes') set('test/fixture.txt', 'changed');
+    if (change === 'required-bytes') set('LICENSE', 'changed');
+    if (change === 'removed') {
+      f.candidate.delete('test/fixture.txt');
+      unlinkSync(join(root, 'test/fixture.txt'));
+    }
+    if (change === 'ignored' || change === 'untracked') {
+      writeFileSync(join(root, 'src/extra.tmp'), 'new');
+      if (change === 'ignored') {
+        writeFileSync(join(root, '.gitignore'), 'src/extra.tmp\n');
+        execFileSync('git', ['init', '-q', root]);
+        execFileSync('git', ['check-ignore', '-q', 'src/extra.tmp'], { cwd: root });
+      }
+    }
+    if (change === 'nested') {
+      mkdirSync(join(root, 'test/nested/deeper'), { recursive: true });
+      writeFileSync(join(root, 'test/nested/deeper/new.txt'), 'new');
+    }
+    if (change === 'symlink') symlinkSync('fixture.ts', join(root, 'src/link.ts'));
+    if (change === 'directory-symlink') symlinkSync('.', join(root, 'test/link'));
+    if (change === 'required-symlink') {
+      unlinkSync(join(root, 'LICENSE'));
+      symlinkSync('NOTICE', join(root, 'LICENSE'));
+    }
+    const result = await f.run(f.base, f.candidate, root);
+    assert.equal(result.status, 2, result.output);
+    assert.match(result.output, change.includes('symlink')
+      ? /INVALIDATED VEIL-GOV-001.*context discovery failed.*symlink context entry/
+      : /INVALIDATED VEIL-GOV-001.*context file (membership|hash) changed/);
+  });
+}
+
+test('Core approval metadata, stale records and malformed records fail closed', async () => {
+  for (const change of ['metadata', 'stale', 'malformed']) {
+    const f = await approvalFixture('core-v1');
+    const manifest = structuredClone(f.manifest);
+    if (change === 'metadata') manifest.approvals[0].rationale += ' changed';
+    if (change === 'stale') manifest.approvals[0].anchor = '0'.repeat(64);
+    if (change === 'malformed') manifest.approvals[0].reviewer.identity = '';
+    f.candidate.set(approvalsPath, JSON.stringify(manifest));
+    if (change === 'malformed') await assert.rejects(f.run(), /invalid or duplicate approval record/);
+    else {
+      const result = await f.run();
+      assert.equal(result.status, 2, result.output);
+      assert.match(result.output, /INVALIDATED VEIL-GOV-001/);
+    }
+  }
 });
