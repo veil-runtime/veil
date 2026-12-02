@@ -4,11 +4,19 @@ class CapabilityRegistry {
   private capabilities = new Map<string, Capability>();
 
   register(capability: Capability): void {
-    if (this.capabilities.has(capability.name)) {
-      throw new Error(`Capability already registered: ${capability.name}`);
-    }
+    this.registerBatch(new Map([[capability.name, capability]]));
+  }
 
-    this.capabilities.set(capability.name, capability);
+  // Internal transaction: validate every captured name before the first write.
+  registerBatch(capabilities: ReadonlyMap<string, Capability>): void {
+    for (const name of capabilities.keys()) {
+      if (this.capabilities.has(name)) {
+        throw new Error(`Capability already registered: ${name}`);
+      }
+    }
+    for (const [name, capability] of capabilities) {
+      this.capabilities.set(name, capability);
+    }
   }
 
   get(name: string): Capability | undefined {

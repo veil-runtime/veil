@@ -1,0 +1,63 @@
+{
+  "status": "PASS_UNSIGNED_STRUCTURAL_REVIEW",
+  "comparisonBase": "be9d158643209324137ec3ca8474edeb6af4db61",
+  "sourcePairsVerified": 7,
+  "controlFilesVerified": 11,
+  "coreScopeMembersVerified": 139,
+  "inventory": {
+    "total": 43,
+    "retainedLegacy": 24,
+    "replacementCore": 7,
+    "existingUI": 12,
+    "obsoleteIdentitiesAbsent": 7
+  },
+  "uiRecordsAndContextUnchanged": true,
+  "uiContextHashesVerified": true,
+  "frozenWhitelistAndExecutionRulesUnchanged": true,
+  "trustedBaseAndParserImplementationUnchanged": true,
+  "unsignedDraftRejectedByProductionParser": true,
+  "g7": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
+  "authorizedInventoryConclusion": "Exact inventory membership is satisfied. Full production inventory regression still requires real signed approvals and authorized adoption; no Core approval trust was simulated.",
+  "draftPatchSha256": "13a9d49b05d9fbc81b74daad33256a65a4215350c3d659aef9df659ae940c7d7",
+  "commands": {
+    "npm run check": {
+      "exitCode": 0,
+      "functionalTestsPassed": 507,
+      "packageFiles": 112
+    },
+    "npm run test:quality": {
+      "exitCode": 1,
+      "passed": 232,
+      "failed": 1,
+      "failure": "tools/quality-governance.test.mjs:565:10: expected 12 UI extras; actual 12 UI plus 7 Core identities"
+    },
+    "npm run quality -- --base be9d158643209324137ec3ca8474edeb6af4db61": {
+      "exitCode": 2,
+      "unresolved": 7,
+      "retired": 7,
+      "controls": 11,
+      "approvedUI": 12,
+      "sourceGrowth": {
+        "added": 281,
+        "removed": 225,
+        "net": 56
+      },
+      "testGrowth": {
+        "added": 732,
+        "removed": 0,
+        "net": 732
+      },
+      "harnessGrowth": 0
+    },
+    "temporary proposed harness tests excluding unsigned production inventory": {
+      "exitCode": 0,
+      "passed": 244,
+      "newCoreRegressionTests": 12,
+      "productionInventoryExecuted": false
+    },
+    "git apply --check docs/release/v1-task9-adoption-review/proposed.patch": {
+      "exitCode": 0
+    }
+  },
+  "protectedPreimageHashesStillMatch": true
+}

@@ -23,3 +23,9 @@ assert.equal('capabilityRegistry' in publicApi, false);
 
 for (const name of ['PlanAdmissionError', 'issuePlanAdmissionError', 'containForeignAdmissionError', 'AdmissionOwner']) assert.equal(name in publicApi, false);
 assert.equal(typeof publicApi.isPlanAdmissionError, 'function');
+
+import { writeFileSync } from 'node:fs';
+const completed = (await publicApi.operatorRuntime.listJobs()).find(job => job.status === 'completed');
+assert.ok(completed);
+assert.deepEqual(await publicApi.operatorRuntime.getJob(completed.id), completed);
+writeFileSync('job-id.txt', completed.id);

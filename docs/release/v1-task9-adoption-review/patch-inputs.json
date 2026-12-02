@@ -1,0 +1,30 @@
+{
+  "tools/quality-governance.mjs": {
+    "beforeSha256": "5240eb3db78bf9ca103542b26aecd45a4e1eb0d8b8a7fb5bae042da489b18f9d",
+    "draftSha256": "bb18d21406b14356b2e917d85230b6105722a7a7b9d6c300e06988ddc5a3a846"
+  },
+  "tools/quality-governance-baseline.json": {
+    "beforeSha256": "65a0d8521db49e846a0905083d36bfc089315b599fb13a2cb06a6eab07888a2a",
+    "draftSha256": "760ef6265119479c9f21334086500769cfaff3f96c0c29c07bea6ae3c5584cb5"
+  },
+  "tools/quality-governance-approvals.json": {
+    "beforeSha256": "fd4d7ad80623477a6a4364ee0da7b57ec2c2ebfd680f567c9e79eb01825a21df",
+    "draftSha256": "ad21118f23f39dc502f54e964812d4c82dbe281f83c02c9624671e7e90f0ec3f"
+  },
+  "tools/quality-governance.test.mjs": {
+    "beforeSha256": "baf5c99f44951f251fc4174432440a047d57cf99596a09e4dd0bb8e64d09fc11",
+    "draftSha256": "ec12b552a8e8597e83ebcd4149deaf06569165d3ddae0bdef71fe6e52ff3af15"
+  },
+  "docs/release/v1-task7-adoption-proposal.json": {
+    "beforeSha256": "bfd89d11205ec0a56ee611a902cb9880a17616f1f58f4da2010526cf99470363",
+    "draftSha256": "ddce83050f8a8709cc416f8e85d35bd3f4dce2bcce4bf1c9fcde8c1a7fbc7cea"
+  },
+  "docs/release/v1-task7-release-review.md": {
+    "beforeSha256": "152e4cb13ef67910a73ddbd7a45c5dc6dbe8a0c39cd2dad6bbc50376953a7a75",
+    "draftSha256": "e69eef22984a41d662d988bc01fa4bb57e3864ba0b9c5206a95ee4913170c2a4"
+  },
+  "docs/contributing/quality-harness.md": {
+    "beforeSha256": "ee7b45073a588adb90703bb5785529385cbced957db74bf736fca1d61475a972",
+    "draftSha256": "bb23606c0ac62e6e3a665b5fda263417ad265b338217820d32dfba9bce019999"
+  }
+}

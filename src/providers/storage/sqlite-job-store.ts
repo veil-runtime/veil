@@ -1,3 +1,6 @@
+import { mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
 import Database from 'better-sqlite3';
 
 import { Job } from '../../runtime/jobs/job.js';
@@ -7,16 +10,35 @@ export class SQLiteJobStore implements JobStore {
   private readonly db: Database.Database;
 
   constructor(path = './data/operator.db') {
-    this.db = new Database(path);
+    let database: Database.Database | undefined;
+    try {
+      // Preserve SQLite's in-memory and temporary-database path forms.
+      if (path !== ':memory:' && path !== '') {
+        mkdirSync(dirname(resolve(path)), { recursive: true });
+      }
+      database = new Database(path);
 
-    this.db.exec(`
+      database.exec(`
       CREATE TABLE IF NOT EXISTS jobs (
         id TEXT PRIMARY KEY,
         data TEXT NOT NULL,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       )
-    `);
+      `);
+      this.db = database;
+    } catch (cause) {
+      try {
+        database?.close();
+      } catch {
+        // Preserve the initialization failure if cleanup also fails.
+      }
+      const detail = cause instanceof Error ? cause.message : String(cause);
+      throw new Error(
+        `Unable to initialize SQLite job store at ${JSON.stringify(path)}: ${detail}. Check the database path and directory/file permissions.`,
+        { cause }
+      );
+    }
   }
 
   async create(job: Job): Promise<Job> {

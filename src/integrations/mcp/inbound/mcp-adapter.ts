@@ -103,7 +103,7 @@ export class McpAdapter {
             }
 
             if (
-              step.status ===
+              job.status === 'failed' || step.status ===
               'failed'
             ) {
               return {
@@ -111,7 +111,7 @@ export class McpAdapter {
                   {
                     type: 'text' as const,
                     text:
-                      step.error ??
+                      step.error ?? job.error ??
                       'Veil capability execution failed',
                   },
                 ],

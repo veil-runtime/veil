@@ -1,0 +1,740 @@
+{
+  "status": "UNSIGNED_PROPOSAL_ONLY",
+  "comparisonBase": "be9d158643209324137ec3ca8474edeb6af4db61",
+  "sites": [
+    {
+      "id": "G1",
+      "path": "src/runtime/execution/governed-value.ts",
+      "line": 84,
+      "column": 30,
+      "kind": "dynamic",
+      "originalAnchor": "8dd63a8040d329c82382bc4ae292a642e8a44479de63b274242748bbd7c8e0d1",
+      "candidateAnchor": "053fcaf3857b1a0a91f350c516df8df4e479c8ead33aaba515ff47b193326767",
+      "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G2",
+      "path": "src/runtime/execution/governed-value.ts",
+      "line": 103,
+      "column": 24,
+      "kind": "dynamic",
+      "originalAnchor": "bea564db8bd711e6fc0e2b17e6ab2e34929980c9cd32d31ee32b3434924b65bb",
+      "candidateAnchor": "588445d6a5ca1f2f5a2837fc76ce70be08739b1864a0e1ac256580b86536c389",
+      "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G3",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 142,
+      "column": 12,
+      "kind": "job-manager",
+      "originalAnchor": "f1d32dd14560fcf9883e25c30c3663dc0078ebd49de915f920ec6abb1aca5849",
+      "candidateAnchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G4",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 240,
+      "column": 9,
+      "kind": "dynamic",
+      "originalAnchor": "86079973f34a21759ce6f2d9e713ba8bf8a7b3741f0adefe90ec08671ab0749e",
+      "candidateAnchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G5",
+      "path": "src/runtime/jobs/job-manager.ts",
+      "line": 370,
+      "column": 44,
+      "kind": "execute",
+      "originalAnchor": "1de7ac2827640d7ab79d276299f619e963f329668ec66628268887da6fc4c44e",
+      "candidateAnchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234",
+      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G6",
+      "path": "src/runtime/operator-runtime.ts",
+      "line": 187,
+      "column": 20,
+      "kind": "job-manager",
+      "originalAnchor": "f77cd0abb36b9b5030798b0bf36a75810ed3567c11336fe22d9a03efcbd42855",
+      "candidateAnchor": "94488aa1c2e0e9be06f6010e6cc4712c3418d9758ffdbf55075aa63ecbaa2bbe",
+      "fileSha256": "fb44c52a7f8d1cb084aca29dc406d1ca362129fa4e3aef0e328a46d0d0ce9424",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "id": "G7",
+      "path": "src/runtime/operator-runtime.ts",
+      "line": 240,
+      "column": 13,
+      "kind": "execute",
+      "originalAnchor": "fc5e6e062ae4f33959c02e83b0b03b9e4fffd1bcc00166a369a3a9b4c167a6b4",
+      "candidateAnchor": "79da4620008f213ad7dcef3d1c16123608bd92fb253e0c45ef7ac4508154edf2",
+      "fileSha256": "fb44c52a7f8d1cb084aca29dc406d1ca362129fa4e3aef0e328a46d0d0ce9424",
+      "proposedClassification": "GOVERNED_MACHINERY",
+      "decision": "pending-maintainer-review"
+    }
+  ],
+  "controls": [
+    {
+      "path": "test/atomic-registration.test.ts",
+      "sha256": "0a0061bb63351edcb2c756946954ef478766029ab20ac4a05959e9606eb8c389",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/governed-value-limits.test.ts",
+      "sha256": "c828e7fec1436134f37ef60ae7f5bee411cd831ad05e79d0bc113433de1e7dd7",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/mcp-stdio.test.ts",
+      "sha256": "21d32924cbf94734c8fc53aebd12a014b4b0ad2c9e90d247c3779ed82538852f",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/plan-structure.test.ts",
+      "sha256": "23aa2c3bf95d57dd80094ff31e0993d61b4b297904d27b20ec78b97e5827192d",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/sqlite-job-store.test.ts",
+      "sha256": "5b5521a185573801b69d443278669ec731a5d59126acdb8baa513a5b4e276626",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/terminal-persistence.test.ts",
+      "sha256": "cc9bf2d314fb21cd319155c555ef94a7443823a81a7c8b8b5b9f719937d2b064",
+      "group": "six-original-test-additions",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "tools/verify-package.mjs",
+      "sha256": "aba58a4856e1a98848677dfa55f245d392d362f622bb9befaea93c5d8f7dd604",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.mjs",
+      "sha256": "dfd16c95075f7d9dbdfc132a229734d3c9608cbd236c5e499323b269367882bc",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/tsconfig.json",
+      "sha256": "35cfbd28f3a3f88c8bfcfbc16a7d7b67e4f61ed6d7fb10fedc5e527bc992485b",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/index.cts",
+      "sha256": "18905e5ba87dd3d8b195a113402a373e21252246fb698f07ce494123a0841869",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.cjs",
+      "sha256": "65d0401da735c67b0366c45da21788436ce861779f832b7d75e4d651a198f5f7",
+      "group": "task6-package-controls",
+      "decision": "pending-maintainer-review"
+    }
+  ],
+  "proposedContext": {
+    "name": "core-v1-hardening",
+    "scope": "core-v1",
+    "prefixes": [
+      "src/",
+      "test/"
+    ],
+    "required": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "tsconfig.build.json",
+      "tsconfig.test.json",
+      "tools/verify-package.mjs",
+      "README.md",
+      "LICENSE",
+      "NOTICE"
+    ],
+    "files": [
+      {
+        "path": "LICENSE",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "path": "NOTICE",
+        "sha256": "a6e99ce4e6d70fee34b23d8601c65d7b13d1f3b4e540db34e9236318f9502dc4"
+      },
+      {
+        "path": "README.md",
+        "sha256": "2ed1239da8c78492b4401426c21376f40f6f6d0766877a28e25bbb872a8cc9d2"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "9316e12d30a0cc842887418d35cabc97dc5b4afc60ab3bbcfe13ec5ac1116f95"
+      },
+      {
+        "path": "package.json",
+        "sha256": "d3bfc2aa4e8053853ce6d01321f9f34944af8db0e4baa3bdbb70375ffff48ce2"
+      },
+      {
+        "path": "src/api/routes/capabilities.routes.ts",
+        "sha256": "46bba5f6d6b0e36e08c389a200461eeebd54a8d2cdb1ba42e846277a2fd47d09"
+      },
+      {
+        "path": "src/api/routes/execution.routes.ts",
+        "sha256": "b780bab33bb0f3d7bb70d52ae31ca8ad71d417357372eaf995588d09626cfc98"
+      },
+      {
+        "path": "src/api/routes/jobs.routes.ts",
+        "sha256": "1afa856e34e085ee0cceb3fdf4cd292e51e3fe5f73d2ac2a43d863882b2e839d"
+      },
+      {
+        "path": "src/api/routes/linkedin.routes.ts",
+        "sha256": "42c8a8ec6a06e853c077eea17ea84d65897849930fae45c7e9ae5ddb87cf5412"
+      },
+      {
+        "path": "src/api/routes/planners.routes.ts",
+        "sha256": "a9a4122097ece9b78b9091cdb9774b3600fb4648f3710412110ee01afe4ed63c"
+      },
+      {
+        "path": "src/api/server/server.ts",
+        "sha256": "ea439b1fc3e3fb68bca801229c56edf160d47405b09cc630090615f5e5c97278"
+      },
+      {
+        "path": "src/capabilities/filesystem/file-read.ts",
+        "sha256": "b35afae30d995e922333c6ce1d26d39ed421b6c7b3eea2eba38aaa68f4b001c9"
+      },
+      {
+        "path": "src/capabilities/http/request.ts",
+        "sha256": "3c6fd6c7ac34d08d045dac1e222fce4728d92ccd6b2ad60925127e6e687fe2e5"
+      },
+      {
+        "path": "src/capabilities/linkedin/auth-status.ts",
+        "sha256": "570c983867ff6e5ddfa5785cf7faa699d15f7ac4ff78ed767ed75f3da38f5c70"
+      },
+      {
+        "path": "src/capabilities/linkedin/profile-self.ts",
+        "sha256": "e6ded380b47f9e2d99b424ba38b8151dcd0452e2f7833c65fed7f9248c21d700"
+      },
+      {
+        "path": "src/capabilities/shell/command-run.ts",
+        "sha256": "1b141851bcafed7a4c595c4c190195d1afa2f8329aa495b2fda8f0e22bc76b2b"
+      },
+      {
+        "path": "src/capabilities/web/page-read.ts",
+        "sha256": "9c3358340d493116580c7351c3c5b64adca6b135ea6ebd6a1598a3fa8e5b5030"
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "a6236848a17c392fa525037b12dbf5fc0449903974397ebe4562660163102f98"
+      },
+      {
+        "path": "src/integrations/mcp/inbound/capability-schema.ts",
+        "sha256": "dfcf90f5c51bd364bd73e1f90e91948cc051d3f62482b24b649aa8f797674ee7"
+      },
+      {
+        "path": "src/integrations/mcp/inbound/mcp-adapter.ts",
+        "sha256": "37d4477c040541617c275395f52a8b5d3acf9c18935c291b21d58330d3db77da"
+      },
+      {
+        "path": "src/integrations/mcp/outbound/mcp-capability.ts",
+        "sha256": "104fb9e22fd6fbe08ba115d25ed1b102a9d2e4309eb7b969c87268d0ec66bf30"
+      },
+      {
+        "path": "src/integrations/mcp/outbound/mcp-provider.ts",
+        "sha256": "4b69f6a863e09f316b4d5c28ffe563100fa64889a84d80ce6495302effa8783b"
+      },
+      {
+        "path": "src/integrations/mcp/stdio-server.ts",
+        "sha256": "706cbf3f6c8e0924d41a9542541d11f9f92e52c2cf47d9337f31637f57688ded"
+      },
+      {
+        "path": "src/integrations/mcp/test-client.ts",
+        "sha256": "a3253de864ee95ca889175e9806ca43a0387921dbd66b418cba82f3841c091ee"
+      },
+      {
+        "path": "src/integrations/mcp/test-outbound.ts",
+        "sha256": "ed701ad39ef73a51ae5f51a1f3b47c30ee43c828a88850a829568954a3426557"
+      },
+      {
+        "path": "src/modules/filesystem/filesystem-module.ts",
+        "sha256": "fd746ff2e73b11f1b131286c7e4506e13f0b0711ebfd2c1625cc1603750d6c39"
+      },
+      {
+        "path": "src/providers/browser/browser-provider.ts",
+        "sha256": "7ddff3fbd604dae823878b17e2b80ad9588a4aa388bdfa068bef099b7f7026c7"
+      },
+      {
+        "path": "src/providers/browser/browser-session.ts",
+        "sha256": "1ca4f76cd8d39b095348984d94025aa5bab49d368645ee649bcd6a4cc9f5f840"
+      },
+      {
+        "path": "src/providers/browser/session-manager.ts",
+        "sha256": "36de45ee422e4982456516ca22b0f7a66b77eebaf6b43034f583624dd72567c0"
+      },
+      {
+        "path": "src/providers/filesystem/confined-file-reader.ts",
+        "sha256": "7681b61e2060fac577ccb4b287a0f735ea60fea5b1148e54f79a6dd8f7dc7cc3"
+      },
+      {
+        "path": "src/providers/http/fetch-http-provider.ts",
+        "sha256": "68d49fe01d11f87e089fb14c55dbeefe2c4dbe2b222df85990bc86a2d1bebb0f"
+      },
+      {
+        "path": "src/providers/http/http-provider.ts",
+        "sha256": "ff341bc6445665d8a5a2cc35e43562390b0169f88aebb5ba65bedb8d30407869"
+      },
+      {
+        "path": "src/providers/storage/sqlite-job-store.ts",
+        "sha256": "a15f51843725af5fa31dde2a7d97b784d9d59396297d1fa25655c1eaa498173c"
+      },
+      {
+        "path": "src/runtime/audit/audit.ts",
+        "sha256": "46b025ad9ab797ee524162e7ace089efbf747b688a56ac057368b40df9731850"
+      },
+      {
+        "path": "src/runtime/events/console-event-subscriber.ts",
+        "sha256": "eb271b841522881cdc07f53b24c1bc7b647bd262fd41704281cea5335b1c5bad"
+      },
+      {
+        "path": "src/runtime/events/event-bus.ts",
+        "sha256": "4e615200630de0801db2407bc83cb8a7aed8d07d61f3b98536dd696857c5e58d"
+      },
+      {
+        "path": "src/runtime/events/event-subscriber.ts",
+        "sha256": "110083903af800fbfb78f7b92ab4553b05d72b2ee3a8765b695883f2c46bcf48"
+      },
+      {
+        "path": "src/runtime/events/memory-event-bus.ts",
+        "sha256": "d7d4da78f0bca286414bb017b7d08c417d643cffaf44ea492108e757473e2ffd"
+      },
+      {
+        "path": "src/runtime/events/runtime-event.ts",
+        "sha256": "bd26439cf76ff81540c2e44764bb7a9738c34b420ee0f38fb1f45307aa3516f3"
+      },
+      {
+        "path": "src/runtime/execution/console-execution-logger.ts",
+        "sha256": "328b2e2ce0420dfbcfc96db16f21d686626afb9d8ec7ac18f8413a527573962e"
+      },
+      {
+        "path": "src/runtime/execution/execution-context.ts",
+        "sha256": "e7b778a5adff3d19457ecf0e01c7fdc0bf65e5db831be5eb9b6ac8e4e4d4961d"
+      },
+      {
+        "path": "src/runtime/execution/execution-logger.ts",
+        "sha256": "f54d8c2ce69143275f31c898ef5d056b83de17ebb1aa97df09f060856998de68"
+      },
+      {
+        "path": "src/runtime/execution/execution-supervision.ts",
+        "sha256": "890f9e7d2883a29779468f7af9edb6ecc265a43600d85ce514f70da250c21368"
+      },
+      {
+        "path": "src/runtime/execution/governed-value.ts",
+        "sha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad"
+      },
+      {
+        "path": "src/runtime/execution/plan-admission-error.ts",
+        "sha256": "1ddd62e6aaf9d9085ac55c6dbdf1410339410addb9d290f0b897c6326b74062f"
+      },
+      {
+        "path": "src/runtime/execution/plan-validator.ts",
+        "sha256": "b57e5fe938f79aeddfbf8aca31e99bbbeb7f9c964095899a65b4dddabed306f6"
+      },
+      {
+        "path": "src/runtime/execution/result-reference.ts",
+        "sha256": "d24149d550e1e5defdcbd80a89bd115571c1ac1c3666603051ba27340e68fdcc"
+      },
+      {
+        "path": "src/runtime/jobs/job-event.ts",
+        "sha256": "78ad86e6f493b19b11422317ff49162ec0aeb0026caf7294609ca012db2a56ac"
+      },
+      {
+        "path": "src/runtime/jobs/job-manager.ts",
+        "sha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956"
+      },
+      {
+        "path": "src/runtime/jobs/job-memory.ts",
+        "sha256": "e29c29305caf47eb3c094d92ff90b8efb8497546cb57cb3b4a88564c45700a77"
+      },
+      {
+        "path": "src/runtime/jobs/job-status.ts",
+        "sha256": "320a072a82eca2c0169761d210686fd77d11fa21e3999f35777d5e8da3c63324"
+      },
+      {
+        "path": "src/runtime/jobs/job-step.ts",
+        "sha256": "4382513a7d365783c37e638756d51427defea194fbfd3e206aad926d14a2db99"
+      },
+      {
+        "path": "src/runtime/jobs/job-store.ts",
+        "sha256": "bfe258d0b4db6309f4f7472071873c6c45c5338b7ec4d23d22dcb4927db8d184"
+      },
+      {
+        "path": "src/runtime/jobs/job.ts",
+        "sha256": "1eaf589b3fcb8feed76d1ac3c4deb62682bf6b4123f1b26e3614116e518e9b85"
+      },
+      {
+        "path": "src/runtime/logging/composite-log-sink.ts",
+        "sha256": "656390f46739bbd4e1e1c1a8435c50902d61247011860b5fd42be1a2896618e6"
+      },
+      {
+        "path": "src/runtime/logging/console-log-sink.ts",
+        "sha256": "3d5a6723c52f1e337c2ed84fc490be0c827c8b433f59d43e277a3bf28157aed2"
+      },
+      {
+        "path": "src/runtime/logging/execution-log-sink.ts",
+        "sha256": "c357e9f2b5cf94feac1d594321209f2492b6b58e01108903bccef1c06660a976"
+      },
+      {
+        "path": "src/runtime/logging/execution-log-store.ts",
+        "sha256": "9439cf780dec612b08b0e31a4ffdcbcfbad85ca2e4c72412ad2719683aea927c"
+      },
+      {
+        "path": "src/runtime/logging/job-log-sink.ts",
+        "sha256": "0fb56e03af3d9d7fd02e2260effc6ded7a83f0ecf393609cc1ef46f3dc47d6e1"
+      },
+      {
+        "path": "src/runtime/logging/logging-diagnostic.ts",
+        "sha256": "a83551cf0661f683af27b2b1e6bb92279ce9bf1d45fb25435ab9c6642ecc1a39"
+      },
+      {
+        "path": "src/runtime/logging/sqlite-log-sink.ts",
+        "sha256": "809fca23c30788cadb557c94b54e60cbdc15473ec04db588f4b6d8511c26599f"
+      },
+      {
+        "path": "src/runtime/modules/capability-module-manifest.ts",
+        "sha256": "898b7d8fd01a17c3e15ccaf83e012edafad84f7aa3b8196a83ca4c291237391a"
+      },
+      {
+        "path": "src/runtime/modules/capability-module.ts",
+        "sha256": "b7ac82d2030aad2d810d01ab8c85f844b7cc34194ef1b9143b8eedfafca0aba6"
+      },
+      {
+        "path": "src/runtime/operator-runtime.ts",
+        "sha256": "fb44c52a7f8d1cb084aca29dc406d1ca362129fa4e3aef0e328a46d0d0ce9424"
+      },
+      {
+        "path": "src/runtime/permissions/command-policy.ts",
+        "sha256": "9ad89f15e3659a1bf0a86008770a52c1084cbfe129688a8d024690ff63acf74e"
+      },
+      {
+        "path": "src/runtime/permissions/execution-authorizer.ts",
+        "sha256": "44cefa04fa591dbe9620e146c0595f719d27ef29a5d99bd205cf90829e48d5d6"
+      },
+      {
+        "path": "src/runtime/permissions/permissions.ts",
+        "sha256": "a61c18a14c9e69b3972aa0cb4456ae5fdbc3a98b80a2992d3b2ccb94d668cb3b"
+      },
+      {
+        "path": "src/runtime/planner/default-planner-router.ts",
+        "sha256": "5369898965163453598a6f3e8339c9ac6b922cc90971e67c21f2b3bd9c9ab570"
+      },
+      {
+        "path": "src/runtime/planner/deterministic-planner.ts",
+        "sha256": "980813031e099df79c31acec997e1dab2cff316e6a5dc59c5b8079c376512c8c"
+      },
+      {
+        "path": "src/runtime/planner/planner-definition.ts",
+        "sha256": "cf32f1df516ab927422ea60bad8cc435ebf30ca639c9f263567b51ec9a1682b8"
+      },
+      {
+        "path": "src/runtime/planner/planner-eligibility.ts",
+        "sha256": "7bdd06d587d84c7d523e02ced59087f963a81b5bda2ce2caf7f76e5605dafbb3"
+      },
+      {
+        "path": "src/runtime/planner/planner-provider.ts",
+        "sha256": "cf16c6b06b4beb2cd6fcda5650493d3d823a2f891e53315107b8727f638095d9"
+      },
+      {
+        "path": "src/runtime/planner/planner-registry.ts",
+        "sha256": "88c34d888357638fb4685c9780fb4b3927f850ee27323b0614ff974cf5533697"
+      },
+      {
+        "path": "src/runtime/planner/planner-router-registry.ts",
+        "sha256": "67b2feed2c7df3ab50d56d39ae6c76083fd143810976b569d2da027d046d9163"
+      },
+      {
+        "path": "src/runtime/planner/planner-router.ts",
+        "sha256": "9ef2b7e7656d189a5f4d80d38242d1768eba050f4c1c2454008c575a93ace85b"
+      },
+      {
+        "path": "src/runtime/planner/planner-runtime-state.ts",
+        "sha256": "8ed8408cc2365aa1c6b38533f14d5777d52cb2947fdf5f71091f4d0a57e712a7"
+      },
+      {
+        "path": "src/runtime/planner/planner-traits.ts",
+        "sha256": "814de69a1ae2d5f97a9041faa709d39f9a0ec1bff3c59ea402dc1e5e7911cebd"
+      },
+      {
+        "path": "src/runtime/planner/planner.ts",
+        "sha256": "83e8cef660f261b253aaefab75d8d27a84704932ddbddd15b49f84ba504ed8db"
+      },
+      {
+        "path": "src/runtime/planner/providers/openai-compatible-planner.ts",
+        "sha256": "1a2466aea385c9419dd80ebcf57f4ff5ad61e4e415f1bca1cd471bf1bf506da5"
+      },
+      {
+        "path": "src/runtime/planner/register-planners.ts",
+        "sha256": "041829aab82808b8798d700be6cca09ad0e195e09a9192cdc3f664197f15bbad"
+      },
+      {
+        "path": "src/runtime/planner/register-routers.ts",
+        "sha256": "e2c89e2a598501f1045962b8a418e8504eb60d61b5d30a36b2ea079a5bf1580e"
+      },
+      {
+        "path": "src/runtime/planner/strategies/direct-strategy.ts",
+        "sha256": "e46a60844edd0367547afa4b8613ec89862da1731bcf8e587dd5b7bdb11b1e23"
+      },
+      {
+        "path": "src/runtime/planner/strategies/fallback-strategy.ts",
+        "sha256": "f150057dbf6e9850027cfb9d439d40c9530df2c286f71b04d08f2a2e595226e6"
+      },
+      {
+        "path": "src/runtime/planner/strategies/planner-strategy-registry.ts",
+        "sha256": "5a0eae732f3677c3be719aee9adcacacbad209102211238a180fea8756e18c9f"
+      },
+      {
+        "path": "src/runtime/planner/strategies/planner-strategy.ts",
+        "sha256": "42d3676e12389eda79da7aff32271ee83795c84c2f8e1e3f6649d5348207f5a6"
+      },
+      {
+        "path": "src/runtime/planner/strategies/register-strategies.ts",
+        "sha256": "c9e0aca2f361130113ade0e6c3372ddf3b8da9503849f79b42de74a6d35bd515"
+      },
+      {
+        "path": "src/runtime/planner/strategies/reviewer-strategy.ts",
+        "sha256": "6d16594be146d5878a23d016dc07048180586b6266bc2b68ff963ea63f7a32dc"
+      },
+      {
+        "path": "src/runtime/registry/capability.ts",
+        "sha256": "bef8bda515c0f4c8f6fffcac5dae80d6f6c9cc9333b5985ecbfaf908566c5bbf"
+      },
+      {
+        "path": "src/runtime/registry/register-capabilities.ts",
+        "sha256": "aff07b7a284fa0f46f2646ea1971b4e88428b7945913b5d45bd8620f7f30e188"
+      },
+      {
+        "path": "src/runtime/registry/registry.ts",
+        "sha256": "1ceee360f91e0927f390149f3403abf557a2ba2e534b397cdac6dff14b75f774"
+      },
+      {
+        "path": "src/sdk/capability/capability-definition.ts",
+        "sha256": "c9008ddc960ca1992680ee76f493dd94f7196276071395c653f60f46d03ae1e6"
+      },
+      {
+        "path": "src/sdk/capability/capability-middleware.ts",
+        "sha256": "1c6ae5dbc8f38136ce9d990ebee10c9795276dce5d5065f4d446503b0f387503"
+      },
+      {
+        "path": "src/sdk/capability/create-capability.ts",
+        "sha256": "ddc9d17e19b0757952be16cf2970e2d1f6f7e58f7630eeb61228a4db26d42726"
+      },
+      {
+        "path": "src/sdk/capability/index.ts",
+        "sha256": "d728a7277b6a10a784e139a9e903ef900c9bcaa8623445a6b7cb9e877903e298"
+      },
+      {
+        "path": "src/sdk/capability/lifecycle-logging-middleware.ts",
+        "sha256": "349c6531ca02d8401b434830759138e5abe88373e9a1075303b0442028a09b01"
+      },
+      {
+        "path": "src/sdk/capability/timeout-middleware.ts",
+        "sha256": "4725383f82c42a0eddaf2f3d8df359edf6091775889bb7558f8100540165f632"
+      },
+      {
+        "path": "src/sdk/index.ts",
+        "sha256": "49227040c6714d1af6815393c951cabae0386e9860b7a9f94eb32cdc1ed8d296"
+      },
+      {
+        "path": "test/atomic-registration.test.ts",
+        "sha256": "0a0061bb63351edcb2c756946954ef478766029ab20ac4a05959e9606eb8c389"
+      },
+      {
+        "path": "test/browser-session.test.ts",
+        "sha256": "8ab364cff994c5971e40afee2ec7b14df92646addb751fe12b90d7311a8f9fac"
+      },
+      {
+        "path": "test/capability-introspection.test.ts",
+        "sha256": "186a7280338041583ed4fd45a44227f38541f246ca3a07246551322c3783454d"
+      },
+      {
+        "path": "test/execution-capacity.test.ts",
+        "sha256": "88168eb54986593d748633899379c1e0d9a09f56565094835d14d8c266219dad"
+      },
+      {
+        "path": "test/execution-contract.test.ts",
+        "sha256": "267776ff1ae1b8c56bb2aec44a517ba5d6eebfd4888106743088fea91858c46b"
+      },
+      {
+        "path": "test/execution-integration.test.ts",
+        "sha256": "b20f4e52a9c3dfacd6ea77c84880144990344c4c07f5c7a7adc07394737eec8d"
+      },
+      {
+        "path": "test/execution-routes.test.ts",
+        "sha256": "4327a113fee17f8434a165da1a5c43b739e6a7c5122b2a444d9f19f67bcea0ca"
+      },
+      {
+        "path": "test/execution-supervision.test.ts",
+        "sha256": "a38c39ff835005da2c7f604b73a33ec5856990d87273f3a7bb4830e55e98e6c7"
+      },
+      {
+        "path": "test/external-model-reasoner.test.ts",
+        "sha256": "65404aee9b0bacea1c4b4ee2a853101ff422828aa0dfeb7fe774c3a021fd3e4a"
+      },
+      {
+        "path": "test/external-reasoner.test.ts",
+        "sha256": "291ae48072a1e372ab9ed9bb8b78c089ab8f0ba8b809e0f557f4282da2473747"
+      },
+      {
+        "path": "test/filesystem-confinement.test.ts",
+        "sha256": "8668d9f12a3ac003630dc7f9ac9f507fa51e18d8a3d8a40bdf0e0421326ec581"
+      },
+      {
+        "path": "test/fixtures/package-consumer/index.cts",
+        "sha256": "18905e5ba87dd3d8b195a113402a373e21252246fb698f07ce494123a0841869"
+      },
+      {
+        "path": "test/fixtures/package-consumer/index.ts",
+        "sha256": "a865f0c161874c97f58eb00c03d048c39c8b4d0f87307f18b5b1297f9e156f44"
+      },
+      {
+        "path": "test/fixtures/package-consumer/package.json",
+        "sha256": "d73988f6309ba1c6d2d063a039e9591fe1002cf72d6a70503715ae2e28dd0702"
+      },
+      {
+        "path": "test/fixtures/package-consumer/tsconfig.json",
+        "sha256": "35cfbd28f3a3f88c8bfcfbc16a7d7b67e4f61ed6d7fb10fedc5e527bc992485b"
+      },
+      {
+        "path": "test/fixtures/package-consumer/verify.cjs",
+        "sha256": "65d0401da735c67b0366c45da21788436ce861779f832b7d75e4d651a198f5f7"
+      },
+      {
+        "path": "test/fixtures/package-consumer/verify.mjs",
+        "sha256": "dfd16c95075f7d9dbdfc132a229734d3c9608cbd236c5e499323b269367882bc"
+      },
+      {
+        "path": "test/governance-routes.test.ts",
+        "sha256": "2f95249c267369ba31727c25d063d8c63ed10044b1f7636f98ab145b5cdc0acc"
+      },
+      {
+        "path": "test/governed-value-limits.test.ts",
+        "sha256": "c828e7fec1436134f37ef60ae7f5bee411cd831ad05e79d0bc113433de1e7dd7"
+      },
+      {
+        "path": "test/governed-value-v2.test.ts",
+        "sha256": "1e902f1845e866c1ebeab583949c9703569965cc093709127668136a22918cdc"
+      },
+      {
+        "path": "test/http-risk.test.ts",
+        "sha256": "9ccd33d26f0cde02a9d132cb4f21d2cd959648b4f25dd4ca17d75030b9cad8b0"
+      },
+      {
+        "path": "test/introspection-mcp.test.ts",
+        "sha256": "41c73beca8ae90ef228cb802bab82f9aaecb1b934c8ce78c07ed092da44140db"
+      },
+      {
+        "path": "test/local-planner.test.ts",
+        "sha256": "a324a8eb7e88dbe411fa8a69d271734809765f301741d19d90fa4d2af5180a0d"
+      },
+      {
+        "path": "test/logging-reliability.test.ts",
+        "sha256": "69f43e077058a334a0af5563077b0f55c27301daeea25bb8d89bf1bd7eaac7f7"
+      },
+      {
+        "path": "test/mcp-stdio.test.ts",
+        "sha256": "21d32924cbf94734c8fc53aebd12a014b4b0ad2c9e90d247c3779ed82538852f"
+      },
+      {
+        "path": "test/memory-event-bus.test.ts",
+        "sha256": "60aa95dcf96d06b77e661eb29410c1c041493cbb75e4eee755c7ed516eb019cf"
+      },
+      {
+        "path": "test/outbound-mcp.test.ts",
+        "sha256": "1e0decacfc98ced0d40c98b93b7bb50ee97e0babfb9ebf754dd0edc6dd7a715b"
+      },
+      {
+        "path": "test/plan-admission.test.ts",
+        "sha256": "137e5ce75ff7cfc88e1d112ee73e0c17c67c8f206fb79caf0d64b1f9f415cb58"
+      },
+      {
+        "path": "test/plan-structure.test.ts",
+        "sha256": "23aa2c3bf95d57dd80094ff31e0993d61b4b297904d27b20ec78b97e5827192d"
+      },
+      {
+        "path": "test/plan-validator.test.ts",
+        "sha256": "040149d9565892824e79bedb86779ae1bf5df69bc770ae22a67a87853bba7aab"
+      },
+      {
+        "path": "test/plan-version.test.ts",
+        "sha256": "b30dd1de96a7c03bc9fa26bf6a5e8797eb004f006b57acd3fdb6a82506bceb10"
+      },
+      {
+        "path": "test/planner-routing.test.ts",
+        "sha256": "2c44d7944e90f86625bce123725045fe3006bd592044bb52f69e4eddaf45fb73"
+      },
+      {
+        "path": "test/result-reference.test.ts",
+        "sha256": "60e27383f26f07c4caeefd411bc8ebd7e8a9396194b6801b27f7f3d30879d62b"
+      },
+      {
+        "path": "test/shell-command.test.ts",
+        "sha256": "b1eeaa0e6d33ba8894c9a6036e99618c08e5e57d627785c259bde60bec53d60a"
+      },
+      {
+        "path": "test/sqlite-job-store.test.ts",
+        "sha256": "5b5521a185573801b69d443278669ec731a5d59126acdb8baa513a5b4e276626"
+      },
+      {
+        "path": "test/structural-ownership.test.ts",
+        "sha256": "2f0eb2c138a5013f2e6649a025b9e3c4a1b3d14f22b0334641976671afa00676"
+      },
+      {
+        "path": "test/terminal-persistence.test.ts",
+        "sha256": "cc9bf2d314fb21cd319155c555ef94a7443823a81a7c8b8b5b9f719937d2b064"
+      },
+      {
+        "path": "test/value-ownership.test.ts",
+        "sha256": "c1cc0eaaf5a1b13e219d9f8a69908ecf8df2fab6c0b29d1d69fe63cbc8702a98"
+      },
+      {
+        "path": "tools/verify-package.mjs",
+        "sha256": "aba58a4856e1a98848677dfa55f245d392d362f622bb9befaea93c5d8f7dd604"
+      },
+      {
+        "path": "tsconfig.build.json",
+        "sha256": "0651bf53d7f21255bd624d05a2434c1c592ea70d1374f34886013a422a68f569"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "8561c7dc181867a9c91e2b6b0699f0bfbd0b6791743fbdd2f16cc6b29bae2ae2"
+      },
+      {
+        "path": "tsconfig.test.json",
+        "sha256": "5e97b923968e0361449841ce72d60d8a89be943f6f61058c5d15c933e3c6c327"
+      }
+    ]
+  },
+  "proposedRetiredLegacyCount": 7,
+  "expectedRetainedLegacyCount": 24,
+  "expectedCoreHashBoundCount": 7,
+  "expectedRetainedUiHashBoundCount": 12,
+  "expectedTotalSites": 43
+}
