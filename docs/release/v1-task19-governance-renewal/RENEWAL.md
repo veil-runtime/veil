@@ -48,15 +48,35 @@ remain unchanged.
 
 ## Qualification boundary
 
-`python3 docs/release/v1-task18-release-candidate/reconcile.py` verifies the
-unsigned candidate exactly: 140 members, three changed member hashes, and the
-seven unchanged Core site bindings. It passes without modifying any protected
-record. The established quality mechanism intentionally returns exit 2 against
-the trusted base until genuine renewal is adopted; that is the expected
-fail-closed result, not a control failure. After adoption on a trusted branch,
-run `npm run check`, `npm run test:quality`, and
-`npm run quality -- --base <adoption-commit>` against the exact committed
-source. Expected results are check and quality tests passing, and quality
-reporting no invalidated Core approvals or new execution authority.
+**Historical Task 18 reconciliation.** The recorded passing run of
+`python3 docs/release/v1-task18-release-candidate/reconcile.py` was made before
+the release candidate was committed or the governance manifest was renewed.
+The script requires HEAD at the original trusted base
+`87725a73bf2f1c7b575dd812b44c9e2410f7a415`, with the original approval
+manifest and protected baseline unchanged relative to that HEAD. The working
+tree must contain the v1.0.0 candidate package, lockfile, and README bytes while
+the Core manifest still contains the pre-renewal hashes. It also compares its
+output with the recorded `candidate-context.json`. Under those conditions it
+verified 140 members, three changed hashes, and seven unchanged Core site
+bindings without modifying protected records. It is not a verifier for the
+committed, renewed PR head: HEAD differs and the renewed manifest already has
+the three candidate hashes.
+
+**Current post-renewal qualification.** Use `npm run check` and
+`npm run test:quality` on the exact committed candidate. The recorded
+`npm run quality -- --base 87725a73bf2f1c7b575dd812b44c9e2410f7a415`
+exits 2 because the renewed approval context differs from the original trusted
+base; review of those findings remains required. The historical reconciliation
+result and the post-renewal results are preserved in their respective Task 18
+and Task 19 evidence files.
+
+**Post-adoption verification.** Only after the maintainer merges the PR, fetch
+the adopted `develop` commit and compare its tree with the reviewed PR head,
+including this documentation correction. Review any difference before claiming
+qualification. On the exact adopted source, run `npm run check`,
+`npm run test:quality`, and `npm run quality -- --base <adopted-commit>` using
+that trusted release commit as the comparison base. Confirm no invalidated Core
+approvals or new execution authority, then record the adopted commit and CI
+evidence. No post-adoption result is claimed here.
 
 No tag, publication, push, merge, or release authorization is included.
