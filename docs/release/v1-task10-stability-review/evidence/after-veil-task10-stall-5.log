@@ -1,0 +1,10 @@
+✔ 2.0: cleanup failure preserves execution failure and releases capacity (1254.558696ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1502.298273
+{"probe":"logging-stall","elapsedMs":1100.232889,"cpuMicros":{"user":0,"system":108},"pid":31}

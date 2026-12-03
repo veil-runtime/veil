@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/mustapha/dev/ai/playwright-lab/docs/release/v1-task12-governance-adoption/verify.py", line 82, in <module>
+    assert not missing_or_changed, 'HEAD lacks matching sealed implementation: ' + ', '.join(missing_or_changed)
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: HEAD lacks matching sealed implementation: package-lock.json, src/integrations/mcp/inbound/mcp-adapter.ts, src/integrations/mcp/stdio-server.ts, src/providers/storage/sqlite-job-store.ts, src/runtime/execution/governed-value.ts, src/runtime/jobs/job-manager.ts, src/runtime/operator-runtime.ts, src/runtime/registry/registry.ts, test/adversarial-qualification.test.ts, test/atomic-registration.test.ts, test/execution-integration.test.ts, test/fixtures/package-consumer/index.cts, test/fixtures/package-consumer/tsconfig.json, test/fixtures/package-consumer/verify.cjs, test/fixtures/package-consumer/verify.mjs, test/governed-value-limits.test.ts, test/mcp-stdio.test.ts, test/plan-structure.test.ts, test/sqlite-job-store.test.ts, test/terminal-persistence.test.ts, tools/verify-package.mjs

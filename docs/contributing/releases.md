@@ -9,6 +9,17 @@ and [UI](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0)
 package records. The preparation notes below are historical; they do not describe
 current publication status.
 
+## Core v1.0.0 release candidate
+
+The repository currently carries unpublished Core **1.0.0** candidate metadata
+based on trusted merge `87725a73bf2f1c7b575dd812b44c9e2410f7a415`.
+The package version does not change ExecutionPlan formats `1.0` and `2.0` or any
+capability version. Version preparation changes the hash-bound Core context and
+therefore requires renewed maintainer approval before final release authorization.
+See the [candidate release notes](../getting-started/v1.0.0.html) and the Task 18
+evidence under `docs/release/v1-task18-release-candidate/`. Do not replace the
+published v0.6.0 links until v1 publication is independently verified.
+
 ## Historical Core preparation notes
 
 The v0.4.0 preparation was **Veil Core v0.4.0**, then unpublished, based on the published

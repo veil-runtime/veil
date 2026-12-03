@@ -1,0 +1,31 @@
+✖ 2.0: cleanup failure preserves execution failure and releases capacity (1125.115145ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1242.875603
+
+✖ failing tests:
+
+test at .tmp/test-build/test/execution-integration.test.js:178:26
+✖ 2.0: cleanup failure preserves execution failure and releases capacity (1125.115145ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Execution deadline exceeded'
+  - 'primary execution failure'
+  
+      at TestContext.<anonymous> (/home/mustapha/dev/ai/playwright-lab/.tmp/test-build/test/execution-integration.test.js:192:30)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Execution deadline exceeded',
+    expected: 'primary execution failure',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+{"probe":"logging-stall","elapsedMs":1100.492598,"cpuMicros":{"user":308,"system":0},"pid":17}

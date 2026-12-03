@@ -1,0 +1,39 @@
+{
+  "status": "UNSIGNED_RENEWAL_REQUEST",
+  "trustedBaseSha": "87725a73bf2f1c7b575dd812b44c9e2410f7a415",
+  "context": {
+    "name": "core-v1-hardening",
+    "scope": "core-v1",
+    "memberCount": 140,
+    "approvedDigest": "53693355b6f698fa07dad4ec26884bb39e6151a3575c776bc46e831d617f3c3a",
+    "proposedDigest": "4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790",
+    "changedMembers": [
+      { "path": "README.md", "sha256": "6063c04aae932df943103328d28efe2327f9dc6a651dc008d8cc7d011c1399f7" },
+      { "path": "package-lock.json", "sha256": "e2fa08011d12b04827491cbed528240733e0d781b2c84f6d6dfb0ce3743af905" },
+      { "path": "package.json", "sha256": "03633ceb024c6e125ab4bfd689555e02b66755678736d94614c6cb5a165e88d3" }
+    ],
+    "unchangedMembers": 137
+  },
+  "authority": {
+    "changed": false,
+    "evidence": "All src/ and test/ context member SHA-256 values and all seven path/anchor/kind/fileSha256 bindings are unchanged."
+  },
+  "renewals": [
+    { "path": "src/runtime/execution/governed-value.ts", "anchor": "053fcaf3857b1a0a91f350c516df8df4e479c8ead33aaba515ff47b193326767", "kind": "dynamic", "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad" },
+    { "path": "src/runtime/execution/governed-value.ts", "anchor": "588445d6a5ca1f2f5a2837fc76ce70be08739b1864a0e1ac256580b86536c389", "kind": "dynamic", "fileSha256": "d1351e52ee01ceaa12282eb9aa35db493f981f46a0e6d9659f6f6f76591a99ad" },
+    { "path": "src/runtime/jobs/job-manager.ts", "anchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721", "kind": "job-manager", "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956" },
+    { "path": "src/runtime/jobs/job-manager.ts", "anchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21", "kind": "dynamic", "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956" },
+    { "path": "src/runtime/jobs/job-manager.ts", "anchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234", "kind": "execute", "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956" },
+    { "path": "src/runtime/operator-runtime.ts", "anchor": "b072c129feb6b580d3929a0cbfb53df86e06c303c4b5619ec73ca0134e356cb7", "kind": "job-manager", "fileSha256": "95ab89ef352bd023ec5c6ab68ed481ec0c0003a9c54d2dd0cad7e4ea4198db0e" },
+    { "path": "src/runtime/operator-runtime.ts", "anchor": "acf094fb660fb01a767c16444f09d11652a25249b55782dae86cc2d4a1f11757", "kind": "execute", "fileSha256": "95ab89ef352bd023ec5c6ab68ed481ec0c0003a9c54d2dd0cad7e4ea4198db0e" }
+  ],
+  "requiredMaintainerMetadata": {
+    "reviewer": { "name": "<genuine maintainer name>", "identity": "<verifiable maintainer identity>" },
+    "decision": "approve",
+    "approvedAt": "<YYYY-MM-DD>",
+    "rationale": "<explicit review of this exact proposed context and unchanged site binding>"
+  },
+  "protectedFile": "tools/quality-governance-approvals.json",
+  "historicalEvidencePreserved": true,
+  "selfAuthorization": false
+}

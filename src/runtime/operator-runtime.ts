@@ -1,7 +1,7 @@
 import { containForeignAdmissionError } from './execution/plan-admission-error.js';
 import { ExecutionSupervision } from './execution/execution-supervision.js';
 import type { TrackExecutionWork } from './execution/execution-supervision.js';
-import type { CapabilityDescriptor } from './registry/capability.js';
+import type { Capability, CapabilityDescriptor } from './registry/capability.js';
 import { Job } from './jobs/job.js';
 import { JobListFilter } from './jobs/job-store.js';
 import { jobManager } from './jobs/job-manager.js';
@@ -108,7 +108,7 @@ export class OperatorRuntime {
     if (
       !Array.isArray(versions) ||
       versions.length === 0 ||
-      versions.some((version) => version !== '1.0' && version !== '2.0') ||
+      versions.findIndex((version) => version !== '1.0' && version !== '2.0') !== -1 ||
       new Set(versions).size !== versions.length
     ) {
       throw new Error('planVersions must contain unique supported semantic versions');
@@ -123,25 +123,29 @@ export class OperatorRuntime {
       new Set(
         module.manifest.capabilities
       );
+    const pending = new Map<string, Capability>();
 
     for (
       const capability
       of module.capabilities
     ) {
+      const name = capability.name;
       if (
         !declared.has(
-          capability.name
+          name
         )
       ) {
         throw new Error(
-          `Capability ${capability.name} is not declared in module manifest ${module.manifest.name}`
+          `Capability ${name} is not declared in module manifest ${module.manifest.name}`
         );
       }
 
-      capabilityRegistry.register(
-        capability
-      );
+      if (pending.has(name) || capabilityRegistry.get(name)) {
+        throw new Error(`Capability already registered: ${name}`);
+      }
+      pending.set(name, capability);
     }
+    capabilityRegistry.registerBatch(pending);
   }
 
   async executePlan(
@@ -193,9 +197,14 @@ export class OperatorRuntime {
     } catch (error) {
       throw containForeignAdmissionError(admissionOwner, error);
     } finally {
-      supervision?.dispose();
-      submissionSettled = true;
-      releaseIfSettled();
+      try {
+        supervision?.dispose();
+      } finally {
+        // Host listener cleanup must not strand our reservation. Actual pending
+        // work still owns the slot until its tracked promise settles.
+        submissionSettled = true;
+        releaseIfSettled();
+      }
     }
   }
 

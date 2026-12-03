@@ -77,7 +77,6 @@ function inspect(value: object, counters: Counters): {
   if (isArray && prototype !== Array.prototype) reject();
   if (!isArray && prototype !== Object.prototype && prototype !== null) reject();
 
-  const keys = Reflect.ownKeys(value);
   const entries: Entry[] = [];
   let length = 0;
 
@@ -92,7 +91,12 @@ function inspect(value: object, counters: Counters): {
       lengthDescriptor.value < 0
     ) reject();
     length = lengthDescriptor.value;
+    if (length > MAX_EDGES - counters.edges) reject();
   }
+
+  const keys = Reflect.ownKeys(value);
+  const edgeCount = keys.length - (isArray ? 1 : 0);
+  if (edgeCount > MAX_EDGES - counters.edges) reject();
 
   for (const key of keys) {
     if (typeof key !== 'string') reject();
@@ -105,7 +109,7 @@ function inspect(value: object, counters: Counters): {
     }
 
     if (!descriptor.enumerable) reject();
-    if (typeof descriptor.value === 'string') counters.stringUnits += descriptor.value.length;
+    // String leaves are charged once by make(), including primitive roots.
     counters.stringUnits += key.length;
     if (counters.stringUnits > MAX_STRING_UNITS) reject();
 
@@ -117,10 +121,9 @@ function inspect(value: object, counters: Counters): {
   }
 
   if (isArray) {
-    if (!Number.isSafeInteger(length) || length < 0) reject();
-    for (let index = 0; index < length; index += 1) {
-      if (!entries.some((entry) => entry.key === String(index))) reject();
-    }
+    // Own keys are unique and every entry is a canonical index within length.
+    // Equal cardinality therefore proves density without repeated scans.
+    if (entries.length !== length) reject();
     counters.edges += entries.length;
     if (counters.edges > MAX_EDGES) reject();
     return { target: new Array(length), entries };

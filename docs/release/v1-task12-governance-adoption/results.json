@@ -1,0 +1,355 @@
+{
+  "status": "LOCAL_AUTHORIZED_CANDIDATE_VERIFIED_TRUSTED_BRANCH_ADOPTION_PENDING",
+  "date": "2026-12-02",
+  "reviewer": {
+    "name": "Mustapha Keraan",
+    "identity": "https://github.com/mustaphakeraan-OR"
+  },
+  "decision": "approve",
+  "rationale": "I have reviewed the Veil Core v1 hardening evidence, governance findings, compatibility decisions and proposed adoption changes. The reviewed implementation preserves the established execution authority boundaries while strengthening registration atomicity, plan admission, value validation, cancellation, capacity management, terminal persistence and MCP protocol integrity.",
+  "base": "be9d158643209324137ec3ca8474edeb6af4db61",
+  "environment": {
+    "platform": "Linux x64",
+    "node": "24.18.1",
+    "npm": "11.16.0"
+  },
+  "changedGovernanceFiles": {
+    "tools/quality-governance.mjs": {
+      "beforeSha256": "5240eb3db78bf9ca103542b26aecd45a4e1eb0d8b8a7fb5bae042da489b18f9d",
+      "draftSha256": "bb18d21406b14356b2e917d85230b6105722a7a7b9d6c300e06988ddc5a3a846",
+      "adoptedSha256": "bb18d21406b14356b2e917d85230b6105722a7a7b9d6c300e06988ddc5a3a846"
+    },
+    "tools/quality-governance-baseline.json": {
+      "beforeSha256": "65a0d8521db49e846a0905083d36bfc089315b599fb13a2cb06a6eab07888a2a",
+      "draftSha256": "760ef6265119479c9f21334086500769cfaff3f96c0c29c07bea6ae3c5584cb5",
+      "adoptedSha256": "760ef6265119479c9f21334086500769cfaff3f96c0c29c07bea6ae3c5584cb5"
+    },
+    "tools/quality-governance-approvals.json": {
+      "beforeSha256": "fd4d7ad80623477a6a4364ee0da7b57ec2c2ebfd680f567c9e79eb01825a21df",
+      "draftSha256": "810227c0d6667cce58b2e629950a0d647cdf24e7f877d126e865cfae426206e2",
+      "adoptedSha256": "e671c6340de2f3079886c428387d6afe83b087eaa243c434c2360d7554be8342"
+    },
+    "tools/quality-governance.test.mjs": {
+      "beforeSha256": "baf5c99f44951f251fc4174432440a047d57cf99596a09e4dd0bb8e64d09fc11",
+      "draftSha256": "30f87499fa62c5d7c5e37a6fc1a7f6274319a9206c636ce7661dfd67e92365fb",
+      "adoptedSha256": "30f87499fa62c5d7c5e37a6fc1a7f6274319a9206c636ce7661dfd67e92365fb"
+    },
+    "docs/contributing/quality-harness.md": {
+      "beforeSha256": "ee7b45073a588adb90703bb5785529385cbced957db74bf736fca1d61475a972",
+      "draftSha256": "41d96a94574f417e4d4f45df8d06ed079c014fa365a00981902e165d6b0f2cb5",
+      "adoptedSha256": "41d96a94574f417e4d4f45df8d06ed079c014fa365a00981902e165d6b0f2cb5"
+    }
+  },
+  "patchSha256": "aa325fd3b0b18412109c1ed2db2af6370e0729267d3dede064f557f29d2241fe",
+  "controlDecisions": [
+    {
+      "path": "test/atomic-registration.test.ts",
+      "sha256": "0a0061bb63351edcb2c756946954ef478766029ab20ac4a05959e9606eb8c389",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/governed-value-limits.test.ts",
+      "sha256": "c828e7fec1436134f37ef60ae7f5bee411cd831ad05e79d0bc113433de1e7dd7",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/mcp-stdio.test.ts",
+      "sha256": "21d32924cbf94734c8fc53aebd12a014b4b0ad2c9e90d247c3779ed82538852f",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/plan-structure.test.ts",
+      "sha256": "23aa2c3bf95d57dd80094ff31e0993d61b4b297904d27b20ec78b97e5827192d",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/sqlite-job-store.test.ts",
+      "sha256": "5b5521a185573801b69d443278669ec731a5d59126acdb8baa513a5b4e276626",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/terminal-persistence.test.ts",
+      "sha256": "cc9bf2d314fb21cd319155c555ef94a7443823a81a7c8b8b5b9f719937d2b064",
+      "group": "six-original-test-additions",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "tools/verify-package.mjs",
+      "sha256": "aba58a4856e1a98848677dfa55f245d392d362f622bb9befaea93c5d8f7dd604",
+      "group": "task6-package-controls",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.mjs",
+      "sha256": "dfd16c95075f7d9dbdfc132a229734d3c9608cbd236c5e499323b269367882bc",
+      "group": "task6-package-controls",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/fixtures/package-consumer/tsconfig.json",
+      "sha256": "35cfbd28f3a3f88c8bfcfbc16a7d7b67e4f61ed6d7fb10fedc5e527bc992485b",
+      "group": "task6-package-controls",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/fixtures/package-consumer/index.cts",
+      "sha256": "18905e5ba87dd3d8b195a113402a373e21252246fb698f07ce494123a0841869",
+      "group": "task6-package-controls",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/fixtures/package-consumer/verify.cjs",
+      "sha256": "65d0401da735c67b0366c45da21788436ce861779f832b7d75e4d651a198f5f7",
+      "group": "task6-package-controls",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/adversarial-qualification.test.ts",
+      "group": "adversarial-regressions",
+      "sha256": "bb024175b2a1fe43112a7a7374455f2620eea7ed99a0aecc82cc5b299238cecf",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "test/execution-integration.test.ts",
+      "group": "task10-timing-fixture-correction",
+      "sha256": "1617a35143f6b401f40c835b512d41f1a492eabf62517183ccefe027aa0a914d",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 2; thirteen exact reviewed controls including timing correction"
+    },
+    {
+      "path": "tools/quality-governance.mjs",
+      "group": "governance-control-adoption",
+      "sha256": "bb18d21406b14356b2e917d85230b6105722a7a7b9d6c300e06988ddc5a3a846",
+      "sealedDraftSha256": "bb18d21406b14356b2e917d85230b6105722a7a7b9d6c300e06988ddc5a3a846",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 3; exact reviewed governance patch, with actual metadata completing seven null records"
+    },
+    {
+      "path": "tools/quality-governance-baseline.json",
+      "group": "governance-control-adoption",
+      "sha256": "760ef6265119479c9f21334086500769cfaff3f96c0c29c07bea6ae3c5584cb5",
+      "sealedDraftSha256": "760ef6265119479c9f21334086500769cfaff3f96c0c29c07bea6ae3c5584cb5",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 3; exact reviewed governance patch, with actual metadata completing seven null records"
+    },
+    {
+      "path": "tools/quality-governance-approvals.json",
+      "group": "governance-control-adoption",
+      "sha256": "e671c6340de2f3079886c428387d6afe83b087eaa243c434c2360d7554be8342",
+      "sealedDraftSha256": "810227c0d6667cce58b2e629950a0d647cdf24e7f877d126e865cfae426206e2",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 3; exact reviewed governance patch, with actual metadata completing seven null records"
+    },
+    {
+      "path": "tools/quality-governance.test.mjs",
+      "group": "governance-control-adoption",
+      "sha256": "30f87499fa62c5d7c5e37a6fc1a7f6274319a9206c636ce7661dfd67e92365fb",
+      "sealedDraftSha256": "30f87499fa62c5d7c5e37a6fc1a7f6274319a9206c636ce7661dfd67e92365fb",
+      "decision": "approve",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "approvedAt": "2026-12-02",
+      "authorization": "Maintainer approval scope item 3; exact reviewed governance patch, with actual metadata completing seven null records"
+    }
+  ],
+  "commands": {
+    "python3 docs/release/v1-task12-governance-adoption/verify.py": {
+      "exitCode": 0,
+      "meaning": "Exact reviewed patch plus authorized seven-record metadata completion; source/control/UI/seal unchanged"
+    },
+    "npm run check": {
+      "sandboxExitCode": 1,
+      "authorizedExitCode": 0,
+      "passed": 530,
+      "failed": 0,
+      "packageFiles": 112,
+      "repeatPack": "byte-identical",
+      "consumerModes": [
+        "ESM",
+        "CommonJS",
+        "memory",
+        "SQLite fresh-process reopen",
+        "installed production audit"
+      ],
+      "evidence": "evidence/check.log"
+    },
+    "npm run test:quality": {
+      "sandboxExitCode": 1,
+      "authorizedExitCode": 0,
+      "passed": 245,
+      "failed": 0,
+      "evidence": "evidence/quality-tests.log"
+    },
+    "full governance inventory": {
+      "sandboxError": "Node read-only Git subprocess spawnSync EPERM",
+      "authorizedExitCode": 0,
+      "files": 202,
+      "sites": 43,
+      "legacy": 24,
+      "core": 7,
+      "ui": 12,
+      "evidence": "evidence/inventory.json"
+    },
+    "npm audit --omit=dev --json": {
+      "sandboxExitCode": 1,
+      "sandboxError": "getaddrinfo EAI_AGAIN registry.npmjs.org",
+      "authorizedExitCode": 0,
+      "vulnerabilities": 0,
+      "evidence": "evidence/audit.json"
+    },
+    "npm run quality -- --base be9d158643209324137ec3ca8474edeb6af4db61": {
+      "exitCode": 2,
+      "gatePassed": false,
+      "unresolvedCore": 7,
+      "retiredSites": 7,
+      "approvedUI": 12,
+      "reviewRequiredControls": 17,
+      "sourceDelta": {
+        "additions": 292,
+        "removals": 231,
+        "net": 61
+      },
+      "testDelta": {
+        "additions": 939,
+        "removals": 1,
+        "net": 938
+      },
+      "harnessDelta": {
+        "additions": 155,
+        "removals": 31,
+        "net": 124
+      },
+      "evidence": "evidence/quality-original-base.log"
+    },
+    "git diff --check": {
+      "exitCode": 0
+    },
+    "python3 docs/release/v1-task12-governance-adoption/verify.py --committed-core": {
+      "exitCode": 1,
+      "reason": "21 sealed Core members absent or different in HEAD; matching implementation remains uncommitted",
+      "evidence": "evidence/commit-preflight.log"
+    }
+  },
+  "gitHubReadOnlyObservations": {
+    "repository": "veil-runtime/veil",
+    "reviewerPermission": "admin",
+    "defaultBranch": "main",
+    "adoptionTarget": "develop",
+    "developSha": "be9d158643209324137ec3ca8474edeb6af4db61",
+    "developProtected": false,
+    "activeDevelopRules": [],
+    "allowedMergeMethods": [
+      "merge",
+      "squash",
+      "rebase"
+    ]
+  },
+  "commit": null,
+  "commitReason": "Governance-only commit would reference source/control bytes not present in its committed tree. Existing implementation work was not swept into this task. Index remains empty.",
+  "remoteMutations": [],
+  "originalQualityEvidencePreserved": {
+    "path": "docs/release/v1-task10-stability-review/evidence/final-quality.log",
+    "sha256": "5014061535b380741cac47e8bd8641c9a27b537c207dff8456139bb2ec5fabca",
+    "exitCode": 2,
+    "gatePassed": false
+  }
+}

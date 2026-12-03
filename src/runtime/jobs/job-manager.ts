@@ -42,7 +42,7 @@ class JobManager {
     maxPlanSteps?: number,
     trackWork?: TrackExecutionWork
   ): Promise<Job> {
-    const version = plan.version;
+    const version = plan?.version;
     if ((version !== '1.0' && version !== '2.0') || !enabledVersions.has(version)) {
       throw issuePlanAdmissionError(
         admissionOwner,
@@ -67,14 +67,33 @@ class JobManager {
     const capturedGoal = plan.goal;
     const idempotencyKey = plan.idempotencyKey;
     const submittedSteps = maxPlanSteps === undefined ? plan.steps : boundedSteps!;
+    if (!Array.isArray(submittedSteps)) {
+      throw new TypeError('Invalid execution plan steps');
+    }
     const stepCount = maxPlanSteps === undefined ? submittedSteps.length : boundedStepCount!;
+    if (!Number.isInteger(stepCount) || stepCount < 0 || stepCount > 4_294_967_295) {
+      throw new TypeError('Invalid execution plan steps');
+    }
     const steps = new Array<ExecutionStep>(stepCount);
     for (let index = 0; index < steps.length; index += 1) {
-      if (!(index in submittedSteps)) continue;
+      if (!(index in submittedSteps) || !Object.hasOwn(submittedSteps, index)) {
+        throw new TypeError(`Execution plan step at index ${index} is missing`);
+      }
       const step = submittedSteps[index];
+      if (typeof step !== 'object' || step === null || Array.isArray(step)) {
+        throw new TypeError(`Execution plan step at index ${index} must be an object`);
+      }
+      const id = step.id;
+      if (typeof id !== 'string' || id.length === 0) {
+        throw new TypeError(`Execution plan step at index ${index} must have a nonempty string id`);
+      }
+      const capability = step.capability;
+      if (typeof capability !== 'string' || capability.length === 0) {
+        throw new TypeError(`Execution plan step at index ${index} must have a nonempty string capability`);
+      }
       steps[index] = {
-        id: step.id,
-        capability: step.capability,
+        id,
+        capability,
         capabilityVersion: step.capabilityVersion,
         input: step.input,
         reason: step.reason,
@@ -225,222 +244,220 @@ class JobManager {
     };
 
     try {
-      for (const step of job.steps) {
-        supervision?.checkpoint();
-        const capability = capabilityRegistry.get(step.capability);
+      try {
+        for (const step of job.steps) {
+          supervision?.checkpoint();
+          const capability = capabilityRegistry.get(step.capability);
 
-        if (!capability) {
-          throw new Error(
-            `Capability not found: ${step.capability}`
-          );
-        }
-
-        try {
-          const completedSteps = job.steps.slice(
-            0,
-            job.steps.indexOf(step)
-          );
-          // ADR-0011 begins after the existing resolver. Reference traversal
-          // may retain its legacy getter/Proxy behavior; capture governs only
-          // the representation returned by that resolver.
-          const resolvedInput = resolveResultReferences(
-            step.input,
-            completedSteps
-          );
-          const governedInput = semanticVersion === '2.0'
-            ? captureGovernedValue(resolvedInput)
-            : resolvedInput;
-          const inputValidation = validateStepInput(
-            step,
-            governedInput
-          );
-
-          if (!inputValidation.valid) {
+          if (!capability) {
             throw new Error(
-              inputValidation.errors
-                .map((validationError) => validationError.message)
-                .join('; ')
+              `Capability not found: ${step.capability}`
             );
           }
 
-          const requestAuthorization = () => semanticVersion === '2.0'
-            ? authorizer.authorize(createGovernedAuthorizationContext(
-              job.id,
-              step.id,
-              capability,
-              copyGovernedValue(governedInput, true),
-              caller
-            ))
-            : authorizer.authorize({
-                jobId: job.id,
-                stepId: step.id,
-                capability: {
-                  name: capability.name,
-                  version: capability.version,
-                  risk: capability.risk,
-                },
-                input: resolvedInput,
-                caller,
-              });
-          const authorize = () => trackWork ? trackWork(requestAuthorization) : requestAuthorization();
-          const authorization = supervision
-            ? await supervision.wait(authorize)
-            : await authorize();
+          try {
+            const completedSteps = job.steps.slice(
+              0,
+              job.steps.indexOf(step)
+            );
+            // ADR-0011 begins after the existing resolver. Reference traversal
+            // may retain its legacy getter/Proxy behavior; capture governs only
+            // the representation returned by that resolver.
+            const resolvedInput = resolveResultReferences(
+              step.input,
+              completedSteps
+            );
+            const governedInput = semanticVersion === '2.0'
+              ? captureGovernedValue(resolvedInput)
+              : resolvedInput;
+            const inputValidation = validateStepInput(
+              step,
+              governedInput
+            );
 
-          if (
-            typeof authorization !== 'object' ||
-            authorization === null ||
-            Array.isArray(authorization) ||
-            !Object.hasOwn(authorization, 'decision')
-          ) {
-            throw new Error('Invalid authorization decision');
-          }
+            if (!inputValidation.valid) {
+              throw new Error(
+                inputValidation.errors
+                  .map((validationError) => validationError.message)
+                  .join('; ')
+              );
+            }
 
-          const decision = authorization.decision;
-          if (decision !== 'allow' && decision !== 'deny') {
-            throw new Error('Invalid authorization decision');
-          }
+            const requestAuthorization = () => semanticVersion === '2.0'
+              ? authorizer.authorize(createGovernedAuthorizationContext(
+                job.id,
+                step.id,
+                capability,
+                copyGovernedValue(governedInput, true),
+                caller
+              ))
+              : authorizer.authorize({
+                  jobId: job.id,
+                  stepId: step.id,
+                  capability: {
+                    name: capability.name,
+                    version: capability.version,
+                    risk: capability.risk,
+                  },
+                  input: resolvedInput,
+                  caller,
+                });
+            const authorize = () => trackWork ? trackWork(requestAuthorization) : requestAuthorization();
+            const authorization = supervision
+              ? await supervision.wait(authorize)
+              : await authorize();
 
-          if (decision === 'deny') {
-            const reason = authorization.reason;
-            if (reason !== undefined && typeof reason !== 'string') {
+            if (
+              typeof authorization !== 'object' ||
+              authorization === null ||
+              Array.isArray(authorization) ||
+              !Object.hasOwn(authorization, 'decision')
+            ) {
               throw new Error('Invalid authorization decision');
             }
 
+            const decision = authorization.decision;
+            if (decision !== 'allow' && decision !== 'deny') {
+              throw new Error('Invalid authorization decision');
+            }
+
+            if (decision === 'deny') {
+              const reason = authorization.reason;
+              if (reason !== undefined && typeof reason !== 'string') {
+                throw new Error('Invalid authorization decision');
+              }
+
+              const message =
+                reason ??
+                `Capability not permitted: ${step.capability}`;
+
+              step.status = 'failed';
+              step.error = message;
+              step.completedAt = new Date().toISOString();
+
+              this.addEvent(job, 'capability.denied', {
+                stepId: step.id,
+                capability: capability.name,
+                risk: capability.risk,
+                reason,
+              });
+
+              throw new AuthorizationDeniedError(message);
+            }
+
+            // ADR-0011 requires the detached v2 entry value to exist before the
+            // running/start transition. V1 retains its historical shared input.
+            const capabilityInput = semanticVersion === '2.0'
+              ? copyGovernedValue(governedInput)
+              : resolvedInput;
+
+            supervision?.checkpoint();
+
+            step.status = 'running';
+            step.startedAt = new Date().toISOString();
+
+            this.addEvent(job, 'capability.started', {
+              stepId: step.id,
+              capability: step.capability,
+            });
+
+            const logger = new ConsoleExecutionLogger(
+              job.id,
+              step.id,
+              sink
+            );
+
+            const invokeCapability = () => capability.execute(
+              capabilityInput,
+              {
+                jobId: job.id,
+                stepId: step.id,
+                logger,
+                caller,
+                ...(supervision ? { signal: supervision.signal } : {}),
+              }
+            );
+            const execute = () => trackWork ? trackWork(invokeCapability) : invokeCapability();
+            const result = supervision
+              ? await supervision.wait(() => {
+                  const work = Promise.resolve(execute());
+                  unsettledCapability = work;
+                  // Only release ownership here; late values never touch Job state.
+                  void work.then(
+                    () => { unsettledCapability = undefined; },
+                    () => { unsettledCapability = undefined; }
+                  );
+                  return work;
+                })
+              : await execute();
+
+            supervision?.checkpoint();
+
+            step.result = result;
+            step.status = 'completed';
+            step.completedAt = new Date().toISOString();
+
+            this.addEvent(job, 'capability.completed', {
+              stepId: step.id,
+              capability: step.capability,
+            });
+          } catch (error) {
+            if (error instanceof AuthorizationDeniedError) {
+              throw error;
+            }
+
             const message =
-              reason ??
-              `Capability not permitted: ${step.capability}`;
+              error instanceof Error
+                ? error.message
+                : 'Unknown capability execution error';
 
             step.status = 'failed';
             step.error = message;
             step.completedAt = new Date().toISOString();
 
-            this.addEvent(job, 'capability.denied', {
+            this.addEvent(job, 'capability.failed', {
               stepId: step.id,
-              capability: capability.name,
-              risk: capability.risk,
-              reason,
+              capability: step.capability,
+              error: message,
             });
 
-            throw new AuthorizationDeniedError(message);
-          }
-
-          // ADR-0011 requires the detached v2 entry value to exist before the
-          // running/start transition. V1 retains its historical shared input.
-          const capabilityInput = semanticVersion === '2.0'
-            ? copyGovernedValue(governedInput)
-            : resolvedInput;
-
-          supervision?.checkpoint();
-
-          step.status = 'running';
-          step.startedAt = new Date().toISOString();
-
-          this.addEvent(job, 'capability.started', {
-            stepId: step.id,
-            capability: step.capability,
-          });
-
-          const logger = new ConsoleExecutionLogger(
-            job.id,
-            step.id,
-            sink
-          );
-
-          const invokeCapability = () => capability.execute(
-            capabilityInput,
-            {
-              jobId: job.id,
-              stepId: step.id,
-              logger,
-              caller,
-              ...(supervision ? { signal: supervision.signal } : {}),
-            }
-          );
-          const execute = () => trackWork ? trackWork(invokeCapability) : invokeCapability();
-          const result = supervision
-            ? await supervision.wait(() => {
-                const work = Promise.resolve(execute());
-                unsettledCapability = work;
-                // Only release ownership here; late values never touch Job state.
-                void work.then(
-                  () => { unsettledCapability = undefined; },
-                  () => { unsettledCapability = undefined; }
-                );
-                return work;
-              })
-            : await execute();
-
-          supervision?.checkpoint();
-
-          step.result = result;
-          step.status = 'completed';
-          step.completedAt = new Date().toISOString();
-
-          this.addEvent(job, 'capability.completed', {
-            stepId: step.id,
-            capability: step.capability,
-          });
-        } catch (error) {
-          if (error instanceof AuthorizationDeniedError) {
             throw error;
           }
-
-          const message =
-            error instanceof Error
-              ? error.message
-              : 'Unknown capability execution error';
-
-          step.status = 'failed';
-          step.error = message;
-          step.completedAt = new Date().toISOString();
-
-          this.addEvent(job, 'capability.failed', {
-            stepId: step.id,
-            capability: step.capability,
-            error: message,
-          });
-
-          throw error;
         }
+
+        supervision?.checkpoint();
+        job.status = 'completed';
+        job.outcome = 'success';
+        job.completedAt = new Date().toISOString();
+        job.updatedAt = job.completedAt;
+
+        job.result =
+          job.steps.length === 1
+            ? job.steps[0].result
+            : job.steps.map((step) => step.result);
+
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unknown job execution error';
+
+        job.status = 'failed';
+        job.outcome = 'failed';
+        job.error = message;
+        job.completedAt = new Date().toISOString();
+        job.updatedAt = job.completedAt;
       }
 
-      supervision?.checkpoint();
-      job.status = 'completed';
-      job.outcome = 'success';
-      job.completedAt = new Date().toISOString();
-      job.updatedAt = job.completedAt;
-
-      job.result =
-        job.steps.length === 1
-          ? job.steps[0].result
-          : job.steps.map((step) => step.result);
-
-      this.addEvent(job, 'job.completed', {
-        stepCount: job.steps.length,
-      });
-
+      // Select the execution outcome once. Storage failure must not reclassify
+      // completed effects or trigger a second terminal write/external execution.
+      const terminal = this.addEvent(job,
+        job.status === 'completed' ? 'job.completed' : 'job.failed',
+        job.status === 'completed' ? { stepCount: job.steps.length } : { error: job.error },
+        false
+      );
       await jobStore.update(job);
-
-      return job;
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Unknown job execution error';
-
-      job.status = 'failed';
-      job.outcome = 'failed';
-      job.error = message;
-      job.completedAt = new Date().toISOString();
-      job.updatedAt = job.completedAt;
-
-      this.addEvent(job, 'job.failed', {
-        error: message,
-      });
-
-      await jobStore.update(job);
-
+      this.publishEvent(terminal);
       return job;
     } finally {
       if (unsettledCapability) {
@@ -478,7 +495,8 @@ class JobManager {
   private addEvent(
     job: Job,
     type: JobEventType,
-    data?: Record<string, unknown>
+    data?: Record<string, unknown>,
+    publish = true
   ): JobEvent {
     const event: JobEvent = {
       id: randomUUID(),
@@ -490,6 +508,12 @@ class JobManager {
 
     job.events.push(event);
 
+    if (publish) this.publishEvent(event);
+
+    return event;
+  }
+
+  private publishEvent(event: JobEvent): void {
     void runtimeEventBus.publish({
       id: event.id,
       type: event.type,
@@ -501,8 +525,6 @@ class JobManager {
           : undefined,
       data: event.data,
     });
-
-    return event;
   }
 }
 

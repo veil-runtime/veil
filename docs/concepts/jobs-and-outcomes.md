@@ -13,7 +13,7 @@ executePlan creates the job and job.created event, then moves it to executing an
 
 ## Events and persistence
 
-Job events include creation, execution start, capability start/completion/failure/denial, job completion/failure, and internal review. The job manager publishes corresponding runtime events and persists through its internal job store. OperatorRuntime publicly exposes getJob and listJobs; it does not publicly expose job-store configuration or review mutation APIs.
+Job events include creation, execution start, capability start/completion/failure/denial, job completion/failure, and internal review. The job manager publishes corresponding runtime events and persists through its internal job store. Terminal job.completed/job.failed events publish only after the selected terminal snapshot is successfully updated. A rejected terminal write rejects submission, publishes no terminal event and triggers no second write or capability retry; completed effects are retained in the attempted snapshot. Memory storage is not durable, and a storage rejection can represent an ambiguous commit. Subscribers have no durable delivery guarantee. OperatorRuntime publicly exposes getJob and listJobs; it does not publicly expose job-store configuration or review mutation APIs.
 
 ## Planner context
 

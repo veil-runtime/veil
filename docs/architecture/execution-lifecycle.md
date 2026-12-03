@@ -90,7 +90,7 @@ logging owner until the returned capability promise settles. See the
 [transition/race table](https://github.com/veil-runtime/veil/blob/v0.6.0/docs/release/v0.6.0-phase2.md) and
 [option contract](../reference/operator-runtime.html#cooperative-execution-supervision-v060-development).
 
-On success the job outcome is success. Its result is the sole result for a one-step plan, or the ordered array of results for a multi-step plan. It emits job.completed and persists. On any failure outcome/status become failed, the error is recorded, job.failed is emitted, and the job persists.
+On success the job outcome is success. Its result is the sole result for a one-step plan, or the ordered array of results for a multi-step plan. Execution failure selects failed outcome/status and records the error. The runtime appends exactly one selected job.completed or job.failed event, attempts terminal persistence once, then publishes that same event and returns. A rejected write propagates the storage error without publishing a terminal event, retrying execution or substituting a failed outcome for completed effects. Earlier capability observations remain valid execution observations, not proof of durable terminal state. Abort during terminal persistence cannot reverse the selected outcome. Storage can remain at its last successful snapshot; memory storage aliases live objects and is not durable. Crash between persistence and publication can lose notification.
 
 ## Boundaries and guarantees
 

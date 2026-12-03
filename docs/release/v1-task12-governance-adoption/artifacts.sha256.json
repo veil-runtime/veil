@@ -1,0 +1,18 @@
+{
+  "PR.md": "b5ab790a9c105cea923f65bac818f71ba593fafc122adbce3574bb2e7d48446f",
+  "REVIEW.md": "368f0c85127a24c1a9f4437a93db520c869b05733f2a2f4728ff5185ed8998bf",
+  "authorization-receipt.json": "b895533872645b04c7e05ffd6b4a295ab715b660e45f670ba61591ab7bf4f530",
+  "authorized-governance.patch": "aa325fd3b0b18412109c1ed2db2af6370e0729267d3dede064f557f29d2241fe",
+  "evidence/audit-sandbox.json": "811e0554a8d4e034fc8a0d03a083b713671a62af110eadb0c5aa8dcca74c7e3d",
+  "evidence/audit.json": "df9a032c22cc2137fbe20e631aac16d50789fb26fc7ce816fa7aaa1437b43de9",
+  "evidence/check-sandbox.log": "e7b6885550de0ef42b5d1a57d24d06b5e8169b65840b9651fb9d470e134f83f4",
+  "evidence/check.log": "e4b4d058f0f8e8f95bc8fcb48a8ab86bbc3f484ced9b9f2e08e3af5b8cf83cbb",
+  "evidence/commit-preflight.log": "c5083943b556a8168b85ec40a281a0dd6a762eaa48efb3b1275c2e4d930551d0",
+  "evidence/inventory.json": "242cadd86eb436db0ac0ebd2bf6fc8dbc46a6a1da34882a1c381f70a066c0776",
+  "evidence/quality-original-base.log": "10f10a494c0ec5ae4f8824056b7f5fa4e20076d006a766e590280a56404331ab",
+  "evidence/quality-tests-sandbox.log": "551459c16889ea6afeb1aff00944c2324f12ef241ca02d4e45750ceb68b403fa",
+  "evidence/quality-tests.log": "ec546f89dbbd8a47996f602795edcde9dcd1c705218b76c3a8ec775b0a0e17fc",
+  "results.json": "6f30f1c6f5d1a10644e56049dd32ba8ddcda4441228d8edb33278a7b45873978",
+  "validation.json": "13f2a3cfb2d914aec6b9397b4610f78e0e5160da575b1c7a5008fd9dc9af0a20",
+  "verify.py": "5eac741ff6a9a8ae74cfc3deac820c3d383eb5f0669d1928357f8b53a88dd304"
+}

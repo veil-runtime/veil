@@ -25,6 +25,13 @@ try {
   );
 
   const [pack] = JSON.parse(packOutput);
+  const repeatDirectory = join(temporary, 'repeat');
+  mkdirSync(repeatDirectory);
+  const [repeat] = JSON.parse(execFileSync(process.execPath,
+    [npmCli, 'pack', '--json', '--pack-destination', repeatDirectory, '--cache', cacheDirectory],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }));
+  assert.deepEqual(readFileSync(join(temporary, pack.filename)),
+    readFileSync(join(repeatDirectory, repeat.filename)), 'Repeated pack must be byte-identical');
   const files = pack.files.map(({ path }) => path).sort();
 
   assert.equal(pack.name, '@veil-runtime/core');
@@ -76,13 +83,16 @@ try {
       npmCli,
       'install',
       join(temporary, pack.filename),
-      '--no-package-lock',
       '--cache',
       cacheDirectory,
       '--prefer-offline',
     ],
     { cwd: fixtureDirectory, stdio: 'inherit' },
   );
+
+  // Audit the fresh consumer's resolved production tree, including native dependencies.
+  execFileSync(process.execPath, [npmCli, 'audit', '--omit=dev'],
+    { cwd: fixtureDirectory, stdio: 'inherit' });
 
   execFileSync(
     process.execPath,
@@ -94,16 +104,17 @@ try {
     { cwd: fixtureDirectory, stdio: 'inherit' },
   );
 
-  execFileSync(
-    process.execPath,
-    [join(fixtureDirectory, 'verify.mjs')],
-    {
-      cwd: fixtureDirectory,
-      stdio: 'inherit',
-    },
-  );
+  for (const store of ['memory', 'sqlite']) {
+    const storageDirectory = join(temporary, store);
+    mkdirSync(storageDirectory);
+    const options = { cwd: storageDirectory, stdio: 'inherit',
+      env: { ...process.env, JOB_STORE: store } };
+    execFileSync(process.execPath, [join(fixtureDirectory, 'verify.mjs')], options);
+    execFileSync(process.execPath, [join(fixtureDirectory, 'verify.cjs')], options);
+  }
 
-  console.log(`Verified ${pack.filename} (${files.length} files)`);
+  console.log(`Verified ${pack.filename} (${files.length} files), sha512 integrity ${pack.integrity}; byte-identical repeat pack`);
+  console.log(`Qualified ${process.version} ${process.platform}/${process.arch}: ESM, CommonJS, memory, SQLite reopen, installed production audit`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

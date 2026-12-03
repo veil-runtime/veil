@@ -1,0 +1,28 @@
+{
+  "validation": {
+    "status": "PASS_UNSIGNED_STRUCTURAL_REVIEW",
+    "comparisonBase": "be9d158643209324137ec3ca8474edeb6af4db61",
+    "sourcePairsVerified": 7,
+    "controlFilesVerified": 13,
+    "coreScopeMembersVerified": 140,
+    "inventory": {
+      "total": 43,
+      "retainedLegacy": 24,
+      "replacementCore": 7,
+      "existingUI": 12,
+      "obsoleteIdentitiesAbsent": 7
+    },
+    "uiRecordsAndContextUnchanged": true,
+    "uiContextHashesVerified": true,
+    "frozenWhitelistAndExecutionRulesUnchanged": true,
+    "trustedBaseAndParserImplementationUnchanged": true,
+    "unsignedDraftRejectedByProductionParser": true,
+    "protectedPreimageHashesStillMatch": true,
+    "g7": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
+    "draftPatchSha256": "27b37178e7692b78e70292bd7ad1fd7a1e4d9a71e36da06b3c5725eab3b9b175",
+    "unsignedProposalSha256": "9c5855215d33d63413299eba73c8f3afcd529765c538c14b58de132d57a3ee6a",
+    "patchInputsSha256": "9223bd796bf3ba36f772248ee4945438fdc2a9fb18a53d2cd5122cd6f7b378a8"
+  },
+  "stage": "/tmp/veil-task10-proposed-wbfsa7w2"
+}
+
