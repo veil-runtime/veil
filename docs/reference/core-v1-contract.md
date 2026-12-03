@@ -5,8 +5,8 @@ title: Core v1 contract freeze candidate
 
 Audited 2026-12-02 against the adopted v1 hardening and unchanged architecture
 lock `v0.1.0-arch-lock`. This documents the implemented v1 surface. The package
-metadata is prepared as an unpublished 1.0.0 release candidate; renewed
-hash-bound approval and final release authorization remain prerequisites. No
+metadata is merged as an unpublished 1.0.0 release candidate; renewed
+hash-bound approval is adopted. Final release authorization remains a prerequisite. No
 public API is added by the version change.
 
 ## Package and public inventory

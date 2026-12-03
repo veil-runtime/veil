@@ -2,7 +2,8 @@
 
 ## 1.0.0 — Unpublished release candidate
 
-Based on trusted merge `87725a73bf2f1c7b575dd812b44c9e2410f7a415`.
+Merged to main at `5d14cd5b2d2168454d56d27a98c95d66695bd608` with renewed
+Core governance approval. Publication remains on hold.
 This candidate freezes the reviewed Core v1 contract without adding package-root
 exports. It hardens structural plan admission, atomic capability registration,
 bounded governed-value capture, cooperative cancellation and capacity tracking,
