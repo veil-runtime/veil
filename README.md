@@ -19,13 +19,14 @@ Planners reason. Strategies orchestrate. Routers select strategies. Capabilities
 
 Requires Node.js 24+.
 
-    npm install @veil-runtime/core
+    npm install @veil-runtime/core@1.0.0
 
-This installs the published package. The current published Core release is v0.6.0; see [installation](docs/getting-started/installation.md).
+This is the installation command for Veil Core v1.0.0 once npm publication is
+verified. Publication is not yet verified; before then, install the exact
+maintainer-approved v1.0.0 tarball by its local path.
 
-The repository is preparing an unpublished **v1.0.0 release candidate**. Its
-package version is independent of capability versions such as `1.0.0` and
-ExecutionPlan formats `1.0` and `2.0`. Use v0.6.0 until v1 publication is verified.
+The package version `1.0.0` is independent of capability versions such as `1.0.0`
+and ExecutionPlan formats `1.0` and `2.0`.
 
 ## Smallest working example
 
@@ -51,15 +52,15 @@ The default authorizer permits reads and denies write/destructive capabilities. 
 
 ## Status and roadmap
 
-Published release: **v0.6.0**. See the [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v0.6.0) and [ecosystem guide](docs/ecosystem.md). ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
+Release version: **v1.0.0**. The intended [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.0.0) will be available after tagging and release approval; this README does not confirm npm publication. See the [release notes](docs/getting-started/v1.0.0.md) and [ecosystem guide](docs/ecosystem.md). ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
 
-Candidate source: **v1.0.0**, based on trusted merge
-`87725a73bf2f1c7b575dd812b44c9e2410f7a415`. It is not published, tagged, or
-authorized for release. See the [candidate release notes](docs/getting-started/v1.0.0.md).
+The v1.0.0 source baseline includes the release-readiness maintenance merged in
+PR #120. Qualification of the exact packaged artifact is recorded separately
+from this README and does not itself authorize publication.
 
-The fully qualified execution platform for v0.6.0 is Linux with Node 24+. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
+The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24+. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 
-The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core v0.6.0 adds cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
+The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
 
 ## Contributing
 
