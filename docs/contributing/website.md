@@ -115,7 +115,7 @@ failure or a hash mismatch fails the build before upload or deployment. It does
 not require the mutable npm latest tag. Explicit installation pins the artifact.
 Jekyll is followed by local-link and rendered-release validation before upload.
 Tool changes trigger the same workflow. Historical Task 18–37 records retain
-their original digests; only the active launch gate uses the conditional PR #121
+their original digests; only the active launch gate uses the conditional PR #123
 digest `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`.
 
 The repository cannot inspect or change GitHub environment settings. Before a
@@ -148,7 +148,7 @@ approved truthful revision if necessary. Do not blindly retry publication.
 2. Run `npm run check` and `npm run quality -- --base af8b14a` on the reviewed
    tree. Review any required findings. Repack into a temporary directory and
    require SHA-256 `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`
-   (conditional on PR #121 being merged and the final package remaining
+   (conditional on PR #123 being merged and the final package remaining
    byte-identical).
    Do not change the packaged README, root dependencies or runtime files.
 3. The authorized maintainer publishes the exact qualified tarball to npm with

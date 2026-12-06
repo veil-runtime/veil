@@ -47,8 +47,8 @@ npm install /absolute/path/veil-runtime-core-1.0.0.tgz
 npm ls @veil-runtime/core --depth=0
 ```
 
-Expected SHA-256: `09ca3826696aa3c9856efc659745aa152d97b2819e0e91e6f0db7aef210d28fd`.
-This digest is conditional on PR #121 being merged and the final package remaining
+Expected SHA-256: `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`.
+This digest is conditional on PR #123 being merged and the final package remaining
 byte-identical to the reviewed candidate. It is not evidence of npm publication.
 The installed version should be 1.0.0. Native dependencies may need build tools
 and registry access. This is local artifact evaluation, not a published release.

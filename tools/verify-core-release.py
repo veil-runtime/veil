@@ -13,7 +13,7 @@ import time
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
-# Conditional on PR #121 being merged and the final registry tarball remaining
+# Conditional on PR #123 being merged and the final registry tarball remaining
 # byte-identical to the reviewed candidate.
 SHA256 = '23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea'
 ROUTES = {'index.html': 'Intelligence can propose',
