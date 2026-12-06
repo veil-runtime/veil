@@ -31,7 +31,7 @@ Requires Node.js 24 or newer. Install the published package in an application:
 npm install @veil-runtime/ui
 ```
 
-Use the `/interface` and `/dom` entry points without Core. The package declares an optional Core peer range of `^0.4.0`; compatibility with Core 0.6.0 is not claimed by this independent browser example. Bundle the modules with your browser build tool.
+Use the `/interface` and `/dom` entry points without Core. The package declares an optional Core peer range of `^0.4.0`; compatibility with Core 0.6.0 or Core v1 is not claimed by this independent browser example. Bundle the modules with your browser build tool.
 
 ## Minimal interface
 

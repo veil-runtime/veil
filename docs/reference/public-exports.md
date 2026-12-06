@@ -3,12 +3,12 @@ title: Public exports
 ---
 # Public exports
 
-The [Core v1 freeze candidate](core-v1-contract.html) records the proposed stable
-contract and compatibility risks; package version remains 0.6.0.
+The [Core v1 contract](core-v1-contract.html) records the stable runtime
+contract and compatibility risks.
 
 This page summarizes the root `src/index.ts` and sole package-root export for the
-published v0.6.0 Core release, including capability introspection and structured admission
-diagnostics. For v0.6.0 supervision and capacity options, see [OperatorRuntime](operator-runtime.html).
+Core v1 release, including capability introspection and structured admission
+diagnostics. For supervision and capacity options, see [OperatorRuntime](operator-runtime.html).
 
 ## Runtime values
 

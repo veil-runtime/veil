@@ -28,19 +28,23 @@ sections:
         url: /getting-started/five-minutes.html
       - title: Installation
         url: /getting-started/installation.html
+      - title: Core v1 Onboarding
+        url: /getting-started/core-v1.html
       - title: First Capability
         url: /getting-started/first-capability.html
       - title: First Plan
         url: /getting-started/first-plan.html
       - title: First Runtime
         url: /getting-started/first-runtime.html
+      - title: Production Considerations
+        url: /getting-started/production.html
       - title: Veil v0.2.0
         url: /getting-started/v0.2.0.html
       - title: Veil v0.3.0
         url: /getting-started/v0.3.0.html
       - title: Veil Core v0.4.0 Release
         url: /getting-started/v0.4.0.html
-      - title: Veil Core v1.0.0 Candidate
+      - title: Veil Core v1.0.0
         url: /getting-started/v1.0.0.html
       - title: Next Steps
         url: /getting-started/next-steps.html

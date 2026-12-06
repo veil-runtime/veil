@@ -56,20 +56,20 @@ do not assume savings, certification or enterprise readiness from the examples.
 
 ## Understand the current release boundary
 
-Core v0.6.0 is **published on npm**. Linux is the fully qualified execution platform. Windows and macOS filesystem-security CI passed, but full native runtime qualification remains outstanding. Local Ollama/Qwen
+Core v{{ site.data.core.version }} is **published on npm**. Linux is the fully qualified execution platform. Windows and macOS filesystem-security CI passed, but full native runtime qualification remains outstanding. Local Ollama/Qwen
 planning is experimental and opt-in, with failed write-planning probes documented.
 It is not a reliable autonomous agent.
 
 Core and UI are independently published packages. UI v0.5.0 remains Developer Preview
 for expressive interfaces and can be integrated without Core. Its optional Core
-peer range is `^0.4.0`; compatibility with Core v0.6.0 has not been qualified.
+peer range is `^0.4.0`; compatibility with Core v{{ site.data.core.version }} has not been qualified.
 Emergence covers experimental reasoning and coordination. Neither UI nor
 Emergence is included in Core. Sandbox, repository-task and browser capabilities
 are not published Core features.
 
 Core does not provide identity management, compliance certification, tenant
 isolation, forced external termination, retries, parallel plans or exactly-once effects.
-Read the [v0.6.0 release notes](https://github.com/veil-runtime/veil/releases/tag/v0.6.0) and
+Read the [v{{ site.data.core.version }} release notes](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}) and
 [trust boundaries](../architecture/trust-boundaries.html) with your technical owner.
 
 ## Continue with a technical evaluation

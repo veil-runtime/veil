@@ -34,7 +34,9 @@ At submission, a version that is not implemented or not enabled rejects with
 or invocation. There is no automatic upgrade, downgrade or fallback. See the
 [V1](execution-plan-v1.html) and [V2](execution-plan-v2.html) contracts.
 
-## Admission and capacity limits (v0.6.0 development)
+<a id="admission-and-capacity-limits-v060-development"></a>
+
+## Admission and capacity limits
 
 `maxPlanSteps` and `maxActiveExecutions` are optional trusted host construction
 options. Both accept nonnegative safe integers, including zero; negative,
@@ -87,7 +89,9 @@ use(module) checks that every supplied module capability name appears in module.
 
 ExecutePlanOptions and RunJobOptions allow caller with subject, tenant, scopes, and metadata. OperatorRuntime makes a frozen shallow copy; its scopes array and metadata object are copied/frozen too. That snapshot is supplied to authorizer and execution context.
 
-## Cooperative execution supervision (v0.6.0 development)
+<a id="cooperative-execution-supervision-v060-development"></a>
+
+## Cooperative execution supervision
 
 Both execution option types add `signal?: AbortSignal` and `timeoutMs?: number`.
 These are trusted host options, never plan or caller-metadata fields. For example:
@@ -142,7 +146,7 @@ Omitting both options preserves the existing execution path and omits context
 
 ## Failure model
 
-executePlan throws for empty or invalid plans before creating a job. Once a valid job starts, execution failures select a Job with status/outcome failed. Returning the Job requires terminal persistence to resolve. The runtime appends exactly one selected terminal event, attempts one terminal update, then publishes that event. Storage rejection propagates without reclassifying completed effects, publishing a terminal event, retrying execution or attempting a second terminal write. Abort during that write cannot reverse the selected outcome. Hosts must handle rejection after effects; stored state may remain at the last successful snapshot. See the [v1 contract freeze candidate](core-v1-contract.html). run may reject earlier for planning/routing failures. use throws if a supplied capability is omitted from its manifest.
+executePlan throws for empty or invalid plans before creating a job. Once a valid job starts, execution failures select a Job with status/outcome failed. Returning the Job requires terminal persistence to resolve. The runtime appends exactly one selected terminal event, attempts one terminal update, then publishes that event. Storage rejection propagates without reclassifying completed effects, publishing a terminal event, retrying execution or attempting a second terminal write. Abort during that write cannot reverse the selected outcome. Hosts must handle rejection after effects; stored state may remain at the last successful snapshot. See the [v1 contract](core-v1-contract.html). run may reject earlier for planning/routing failures. use throws if a supplied capability is omitted from its manifest.
 
 ## Important scope detail
 

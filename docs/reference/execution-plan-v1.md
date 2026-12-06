@@ -100,7 +100,7 @@ A missing registered capability or mismatched capabilityVersion rejects plan adm
 
 ## Failure semantics and limits
 
-Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error selects a failed Job and stops following steps. Returning that Job requires terminal persistence to succeed; storage failure can reject after effects. Core supports cooperative cancellation and execution deadlines through host options. It provides no DAG/dependency graph, parallelism, conditional execution, retries or plan-level idempotency enforcement. See the [v1 contract freeze candidate](core-v1-contract.html).
+Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error selects a failed Job and stops following steps. Returning that Job requires terminal persistence to succeed; storage failure can reject after effects. Core supports cooperative cancellation and execution deadlines through host options. It provides no DAG/dependency graph, parallelism, conditional execution, retries or plan-level idempotency enforcement. See the [v1 contract](core-v1-contract.html).
 
 V1 does not provide ADR-0011's detached/frozen authorization view or detached
 capability-entry value. Authorization and outer entry use the legacy resolved
