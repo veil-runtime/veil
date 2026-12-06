@@ -58,7 +58,7 @@ The v1.0.0 source baseline includes the release-readiness maintenance merged in
 PR #120. Qualification of the exact packaged artifact is recorded separately
 from this README and does not itself authorize publication.
 
-The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24+. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
+The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 
 The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
 
