@@ -70,6 +70,8 @@ def content_checks(read, current):
                 raise ValueError(f'{route}: release state/install command mismatch')
         if route != 'index.html' and f'Published Core release: v{current}' not in text:
             raise ValueError(f'{route}: shared layout release mismatch')
+        if current == '0.6.0' and 'npm install @veil-runtime/core@1.0.0' in text:
+            raise ValueError(f'{route}: prelaunch output contains a v1 npm install command')
         if current == '1.0.0':
             # UI Developer Preview remains an accurate independent product label.
             if re.search(r'Core[^<\n]{0,100}(?:candidate|unpublished|coming soon|publication is on hold)', text, re.I):

@@ -46,6 +46,18 @@ class ReleaseGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'mismatch'):
             release.content_checks(lambda _: b'<title>Veil</title>Intelligence can propose npm install @veil-runtime/core@0.6.0', '1.0.0')
 
+    def test_prelaunch_v1_install_rejected(self):
+        routes = dict(release.ROUTES)
+        with patch.object(release, 'ROUTES', {'getting-started/core-v1.html': routes['getting-started/core-v1.html']}):
+            def read(route):
+                if route == 'developer.html':
+                    return b'<title>Veil developer documentation</title>Published Core release: v0.6.0<link href="/veil/assets/style.css">'
+                if route == 'assets/style.css':
+                    return b'body{}'
+                return b'<title>Veil Core v1 onboarding</title>Published Core release: v0.6.0 Core 1.0.0 is qualified but unpublished npm install @veil-runtime/core@1.0.0'
+            with self.assertRaisesRegex(ValueError, 'prelaunch output'):
+                release.content_checks(read, '0.6.0')
+
     def test_stale_shared_layout_rejected(self):
         def read(route):
             if route == 'index.html':
