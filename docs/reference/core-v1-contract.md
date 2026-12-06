@@ -1,13 +1,12 @@
 ---
-title: Core v1 contract freeze candidate
+title: Core v1 execution and governance contract
 ---
-# Core v1 contract freeze candidate
+# Core v1 execution and governance contract
 
 Audited 2026-12-02 against the adopted v1 hardening and unchanged architecture
-lock `v0.1.0-arch-lock`. This documents the implemented v1 surface. The package
-metadata is merged as an unpublished 1.0.0 release candidate; renewed
-hash-bound approval is adopted. Final release authorization remains a prerequisite. No
-public API is added by the version change.
+lock `v0.1.0-arch-lock`. This documents the implemented v1 surface. No public API is added by the version change.
+
+{% include core-status.md %}
 
 ## Package and public inventory
 

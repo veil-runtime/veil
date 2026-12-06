@@ -22,4 +22,4 @@ const job = await runtime.executePlan(plan, {
 console.log(job.status, job.result);
 ```
 
-`use` checks that each supplied capability is declared by the module manifest, then registers it. The capability registry is process-global in v0.4.0, so runtime instances share registered capabilities. `executePlan` returns the completed or failed `Job`. See [jobs](../concepts/jobs-and-outcomes.html).
+`use` checks that each supplied capability is declared by the module manifest, then registers it. The capability registry remains process-global in Core 0.6.0 and Core 1.0.0; runtime instances share registered capabilities. Registration does not create a tenant sandbox. See the [v1 onboarding guide](core-v1.html). `executePlan` returns the completed or failed `Job`. See [jobs](../concepts/jobs-and-outcomes.html).

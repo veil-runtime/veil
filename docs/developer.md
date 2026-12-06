@@ -1,6 +1,6 @@
 ---
 title: Veil developer documentation
-description: Understand Veil, install published Core 0.6.0 or UI 0.5.0, and explore their independent contracts.
+description: Install Veil Core, execute governed capabilities and inspect jobs; explore independently versioned Veil UI.
 ---
 # Veil developer documentation
 
@@ -10,11 +10,22 @@ Veil Core is a governed, capability-driven execution runtime. It separates decid
 
 ## Published products
 
-**Core 0.6.0** is on [npm](https://www.npmjs.com/package/@veil-runtime/core/v/0.6.0), with a [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v0.6.0). **UI 0.5.0 (Developer Preview)** is on [npm](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0). Read the [UI guide](ui.html) for its independent interface APIs. Core needs no model or UI;
+**Core {{ site.data.core.version }}** is on [npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}), with a [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}). **UI 0.5.0 (Developer Preview)** is on [npm](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0). Read the [UI guide](ui.html) for its independent interface APIs. Core needs no model or UI;
 [local planning](guides/local-planning.html) is optional source-server infrastructure.
 Emergence and autonomous repository-task applications are separate components.
 Linux is the qualified execution platform; Windows and macOS are unqualified.
 Local Ollama/Qwen planning is experimental and opt-in.
+
+## Core v1 onboarding
+
+{% include core-status.md %}
+
+Follow [Core v1 onboarding](getting-started/core-v1.html) from capability registration
+through ExecutionPlan submission, successful execution and failure inspection.
+Read the [execution and governance contract](reference/core-v1-contract.html) and
+[production considerations](getting-started/production.html).
+Qualification covers Linux x64 with Node 24.18.1; Node >=24 eligibility is not
+qualification of every Node release or platform.
 
 ## Explore Veil UI
 
@@ -25,7 +36,7 @@ Local Ollama/Qwen planning is experimental and opt-in.
 1. **What is Veil?** Read the [overview](getting-started/overview.html), or start
    with the [business evaluation guide](getting-started/evaluate.html).
 2. **Mental model.** Understand [the boundary between a request and permission](#the-mental-model).
-3. **Run in five minutes.** Install `@veil-runtime/core@0.6.0` from npm and run
+3. **Run in five minutes.** Install `@veil-runtime/core@{{ site.data.core.version }}` from npm and run
    [one complete example](getting-started/five-minutes.html), without a model.
 4. **Core concepts.** Learn [plans, capabilities and authorization](concepts/reasoning-and-execution.html).
 5. **Build.** [Create a capability](guides/build-a-capability.html), compose a module
@@ -77,7 +88,7 @@ Use [ExecutionPlan V1](reference/execution-plan-v1.html), [ExecutionPlan V2](ref
 
 ## Current limits
 
-Core 0.6.0 runs a plan's steps sequentially. It supports cooperative cancellation, optional deadlines and per-instance bounded capacity. It has no ExecutionPlan syntax for DAGs, parallel work, conditionals or retries, and no idempotency enforcement. Cancellation does not guarantee external operations have stopped or rolled back.
+Core {{ site.data.core.version }} runs a plan's steps sequentially. It supports cooperative cancellation, optional deadlines and per-instance bounded capacity. It has no ExecutionPlan syntax for DAGs, parallel work, conditionals or retries, and no idempotency enforcement. Cancellation does not guarantee external operations have stopped or rolled back.
 
 ### Explore complete UI integrations
 

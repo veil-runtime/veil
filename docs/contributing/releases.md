@@ -3,22 +3,20 @@ title: Releases
 ---
 # Releases
 
-Current published releases are **Core 0.6.0** and **UI 0.5.0 (Developer Preview)**.
-See their separate [Core](https://github.com/veil-runtime/veil/releases/tag/v0.6.0)
+Current published releases are **Core {{ site.data.core.version }}** and **UI 0.5.0 (Developer Preview)**.
+See their separate [Core](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }})
 and [UI](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0)
 package records. The preparation notes below are historical; they do not describe
 current publication status.
 
-## Core v1.0.0 release candidate
+## Core v1.0.0 publication
 
-The repository currently carries merged, unpublished Core **1.0.0** candidate
-metadata at main commit `5d14cd5b2d2168454d56d27a98c95d66695bd608`.
-The package version does not change ExecutionPlan formats `1.0` and `2.0` or any
-capability version. Renewed maintainer approval of the hash-bound Core context
-was adopted before the main merge. Final release authorization remains outstanding.
-See the [candidate release notes](../getting-started/v1.0.0.html) and the Task 18
-evidence under `docs/release/v1-task18-release-candidate/`. Do not replace the
-published v0.6.0 links until v1 publication is independently verified.
+{% include core-status.md %}
+
+Follow the [website publication runbook](website.html#publication-day-order)
+and [v1 release notes](../getting-started/v1.0.0.html). Retain Task 18 candidate
+evidence under `docs/release/v1-task18-release-candidate/` and the original
+Task 36 preparation record. Final release authorization remains a maintainer action.
 
 ## Historical Core preparation notes
 
