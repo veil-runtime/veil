@@ -11,11 +11,11 @@ current publication status.
 
 ## Core v1.0.0 release candidate
 
-The repository currently carries unpublished Core **1.0.0** candidate metadata
-based on trusted merge `87725a73bf2f1c7b575dd812b44c9e2410f7a415`.
+The repository currently carries merged, unpublished Core **1.0.0** candidate
+metadata at main commit `5d14cd5b2d2168454d56d27a98c95d66695bd608`.
 The package version does not change ExecutionPlan formats `1.0` and `2.0` or any
-capability version. Version preparation changes the hash-bound Core context and
-therefore requires renewed maintainer approval before final release authorization.
+capability version. Renewed maintainer approval of the hash-bound Core context
+was adopted before the main merge. Final release authorization remains outstanding.
 See the [candidate release notes](../getting-started/v1.0.0.html) and the Task 18
 evidence under `docs/release/v1-task18-release-candidate/`. Do not replace the
 published v0.6.0 links until v1 publication is independently verified.
