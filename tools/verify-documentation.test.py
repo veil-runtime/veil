@@ -14,6 +14,7 @@ class DocumentationVerifierTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix='veil-doc-verifier-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        self.write('docs/_data/core.json', '{"version":"0.6.0"}')
         self.write('docs/keep.md', '# Keep\n[Target](target.md#existing)\n')
         self.write('docs/target.md', '# Existing\n')
         self.write('docs/retired.md', '# Retired\n[Old](never-existed.md)\n')
@@ -47,6 +48,12 @@ class DocumentationVerifierTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(expected, result.stdout)
         self.assertNotIn('Traceback', result.stderr)
+
+    def test_release_version_link_is_expanded(self):
+        self.write("docs/keep.md", "# Keep\n[Release](v{{ site.data.core.version }}.html)\n")
+        self.write("docs/v0.6.0.md", "# Release\n")
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_deleted_markdown_is_not_read(self):
         result = self.verify()

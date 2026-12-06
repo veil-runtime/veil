@@ -1,6 +1,6 @@
 # Source-only documentation check; does not substitute for rendered Jekyll validation.
 from pathlib import Path
-import re, subprocess, sys
+import json, re, subprocess, sys
 from urllib.parse import unquote, urlsplit
 
 root = Path(__file__).resolve().parent.parent
@@ -37,7 +37,7 @@ def check(source, link, site=False):
             failures.append(f'{source.relative_to(root)}: missing fragment {link}')
 
 for source in documents:
-    text = re.sub(r'```.*?```|~~~.*?~~~', '', source.read_text(), flags=re.S)
+    text = re.sub(r'```.*?```|~~~.*?~~~', '', source.read_text().replace('{{ site.data.core.version }}', json.loads((root / 'docs/_data/core.json').read_text())['version']), flags=re.S)
     for link in re.findall(r'(?<!!)\[[^\]]+\]\(([^\s)]+)(?:\s+[^)]*)?\)', text):
         check(source, link)
 navigation = root / 'docs/_data/navigation.yml'
