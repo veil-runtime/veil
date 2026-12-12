@@ -18,3 +18,22 @@ This is a limited Veil field contract, not full JSON Schema and not necessarily
 the complete requirements imposed by capability code. Metadata is passive and
 author-supplied. **Introspection is not authorization.** Provider readiness is not
 implied by a descriptor.
+
+# Canonical schemas (WP-03)
+
+Capabilities may declare `inputJsonSchema` and optional `outputJsonSchema` using
+the Draft 2020-12 subset in [ADR-0012](../adr/0012-canonical-capability-schemas.md).
+The input root must be an object. For example:
+
+```ts
+inputJsonSchema: {
+  type: 'object', required: ['query'], additionalProperties: false,
+  properties: { query: { type: 'string', minLength: 1 } },
+}
+```
+
+`inputSchema` remains the legacy field map. If both are declared, the JSON
+Schema controls validation and MCP discovery. `listCapabilities()` and
+`describeCapability()` include detached canonical schemas when declared.
+Invalid input is rejected before authorization. Invalid output fails the job
+after execution; external effects may already have occurred.

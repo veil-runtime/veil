@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod/v4';
 import { OperatorRuntime } from '../../../runtime/operator-runtime.js';
 import { ExecutionPlan } from '../../../runtime/planner/planner.js';
-import { createMcpInputSchema } from './capability-schema.js';
+import { createMcpInputSchema, createCanonicalMcpInputSchema } from './capability-schema.js';
 
 /** MCP v2 transport for the existing, construction-time capability inventory. */
 export function createModernMcpServer(runtime: OperatorRuntime): McpServer {
@@ -12,7 +12,11 @@ export function createModernMcpServer(runtime: OperatorRuntime): McpServer {
   for (const capability of runtime.listCapabilities()) {
     server.registerTool(capability.name, {
       description: capability.description,
-      inputSchema: z.object(createMcpInputSchema(capability.inputSchema)),
+      inputSchema: capability.inputJsonSchema
+        ? createCanonicalMcpInputSchema(capability.inputJsonSchema)
+        : z.object(createMcpInputSchema(capability.inputSchema)),
+      ...(capability.outputJsonSchema?.type === 'object'
+        ? { outputSchema: createCanonicalMcpInputSchema(capability.outputJsonSchema) } : {}),
     }, async (input) => {
       try {
         const plan: ExecutionPlan = {
@@ -36,7 +40,9 @@ export function createModernMcpServer(runtime: OperatorRuntime): McpServer {
           return { isError: true, content: [{ type: 'text', text: step.error ?? job.error ??
             'Veil capability execution failed' }] };
         }
-        return { content: [{ type: 'text', text: JSON.stringify(step.result ?? null, null, 2) }] };
+        return { content: [{ type: 'text', text: JSON.stringify(step.result ?? null, null, 2) }],
+          ...(capability.outputJsonSchema?.type === 'object'
+            ? { structuredContent: step.result as Record<string, unknown> } : {}) };
       } catch (error) {
         return { isError: true, content: [{ type: 'text', text:
           error instanceof Error ? error.message : 'Unknown Veil execution error' }] };

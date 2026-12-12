@@ -7,6 +7,7 @@ export type PlanAdmissionIssueCode =
   | 'CAPABILITY_VERSION_MISMATCH'
   | 'REQUIRED_INPUT_MISSING'
   | 'INPUT_TYPE_MISMATCH'
+  | 'INPUT_SCHEMA_MISMATCH'
   | 'UNSUPPORTED_INPUT_SCHEMA'
   | 'INVALID_RESULT_REFERENCE'
   | 'RESULT_REFERENCE_NOT_EARLIER';
@@ -31,6 +32,7 @@ const messages: Record<PlanAdmissionIssueCode, string> = {
   CAPABILITY_VERSION_MISMATCH: 'The requested capability version does not match.',
   REQUIRED_INPUT_MISSING: 'A required input field is missing.',
   INPUT_TYPE_MISMATCH: 'An input field has an incompatible type.',
+  INPUT_SCHEMA_MISMATCH: 'An input value violates the capability schema.',
   UNSUPPORTED_INPUT_SCHEMA: 'An input field cannot be validated with the declared schema.',
   INVALID_RESULT_REFERENCE: 'A result reference was not accepted by the admission parser.',
   RESULT_REFERENCE_NOT_EARLIER: 'A result reference must target an earlier declared step.',
