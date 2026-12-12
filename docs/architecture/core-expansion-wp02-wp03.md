@@ -24,3 +24,47 @@ Nested fields, value constraints, output schemas or a new public schema represen
 ## Governance follow-up
 
 WP-01B remains a tracked architectural improvement to strengthen the maintainer-controlled adoption mechanism. It is not a prerequisite for WP-02 or WP-03 work. This branch must retain the original fixed-base quality findings for review and use the adopted immutable `develop` commit as its comparison base. No candidate approval may self-authorize.
+
+## Development checkpoint — 2026-12-12
+
+Branch `feature/core-capability-expansion` is a development checkpoint based on
+`6522c44`, not an integration-ready candidate. Preserve the separate commits
+`57b2e4d` (starter `cross-spawn` lockfile remediation), `6ff2aae` (MCP v2
+stdio host and outbound client), and `8d09c11` (this architecture record).
+WP-02 changes are confined to MCP integration, dependencies and focused tests;
+the published v1 `McpAdapter`, runtime authority boundary, capability field
+contract and public job/result/event contracts remain unchanged.
+
+Verification on this branch: the restricted-sandbox `npm run check` stopped at
+28/34 test files with six generic child-process `test failed` reports, without
+assertion details. The same command with normal process permissions passed:
+533/533 tests, typecheck, build, package/ESM/CommonJS/declaration and
+memory/SQLite consumer checks, byte-identical repeat pack, and installed
+production audit with zero vulnerabilities. `npm run quality -- --base 6522c44`
+exited **2**. It reports source +41 net LOC, tests +65 LOC and harness 0 LOC;
+`test/modern-mcp.test.ts` is a **review-required verification control**.
+The seven G1–G7 Core approvals are **invalidated** because the dependency and
+lockfile changes alter their approved 140-member context. Their source sites
+are unchanged, but prior approval does not apply to this branch. The original
+fixed-base findings must remain visible for individual maintainer review;
+neither this checkpoint nor a passing functional gate renews them.
+
+Before WP-03 implementation, obtain explicit maintainer architecture decisions
+on: (1) whether to extend the locked public `Capability`/descriptor contracts;
+(2) the single canonical schema representation, including nested fields, value
+constraints and any output schema; (3) compatibility and migration of existing
+`CapabilityInputField` maps and published SDK/MCP consumers; and (4) shared
+validation semantics, error precedence and diagnostics across native plan
+admission, SDK and both MCP protocol eras. Preserve `ExecutionPlan` admission
+and `OperatorRuntime` governance; no independent provider authority or second
+validator may be introduced by a protocol projection.
+
+Continue WP-02 by completing negative and compatibility coverage for both MCP
+eras, outbound failure and cleanup, schema/admission edge cases, and the
+published v1 adapter. Qualify the exact candidate with `npm run check`, the
+quality comparison against the same adopted `develop` base, governance tests,
+package/consumer verification and dependency audit. Review the new test control
+and each G1–G7 finding with current context and evidence before any trusted
+adoption. WP-01B's maintainer-controlled governance enforcement remains
+deferred as a separate work package; do not alter approval records, comparison
+bases or verification controls to make this checkpoint green.
