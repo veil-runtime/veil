@@ -1,10 +1,10 @@
 import {
   Client,
-} from '@modelcontextprotocol/sdk/client/index.js';
+} from '@modelcontextprotocol/client';
 
 import {
   StdioClientTransport,
-} from '@modelcontextprotocol/sdk/client/stdio.js';
+} from '@modelcontextprotocol/client/stdio';
 
 export interface McpProviderOptions {
   command: string;
@@ -41,7 +41,7 @@ export class McpProvider {
       new Client({
         name: 'veil-mcp-provider',
         version: '0.1.0',
-      });
+      }, { versionNegotiation: { mode: 'auto' } });
 
     try {
       await client.connect(
