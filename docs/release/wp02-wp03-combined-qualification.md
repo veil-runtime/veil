@@ -36,6 +36,32 @@ The feature changes no `tools/`, CI or governance manifest files. Review-require
 
 `npm run quality -- --base 6522c44941a878b9b9428dd6076a2fd2df6e2d8b` exited 2. Source growth is +380 net physical lines, tests +339, harness 0; the earlier WP-02 checkpoint had source +41, tests +65, harness 0. The gate reports four review-required verification controls, seven invalidated G approvals, shifted sites and new unresolved schema sites. `npm run test:quality` passed 244/245 cases; its exact-repository scanner inventory assertion retains old site anchors and fails on the changed candidate. No comparison base, approval record, harness assertion or enforcement rule was changed to make these findings pass.
 
-## Maintainer disposition needed before adoption
+## Preauthorization disposition register
 
 Review G1–G7 individually against this combined candidate; classify the new and shifted scanner sites; review the four verification controls and the exact-inventory test expectation; then make a single WP-02/WP-03 adoption decision. WP-01B maintainer-controlled approval enforcement remains a separate work package. WP-04 and WP-05 can follow the combined decision without treating this candidate review as approval renewal.
+
+## Maintainer authorization and final candidate
+
+On 2026-12-12 the maintainer approved one combined disposition: G1–G6 as
+governed machinery, G7 as non-capability planning, the shifted predicate and
+SDK sites, registration-only schema reflection, the changed verification
+controls, and a bounded canonical value check. The check limits values to
+10,000 visited nodes, 64 container levels, 1,048,576 text characters and
+10,000 array items. A violation returns a JSON Pointer path and a specific
+schema issue keyword before Ajv. Input rejection precedes authorization;
+output rejection follows execution and retains the documented after-effects
+failure semantics. The MCP marker still supplies no authenticated subject.
+
+The exact 144-member Core context and fifteen individual hash-bound Core
+approvals are recorded in `tools/quality-governance-approvals.json`. Three
+shifted legacy baseline anchors were retired. The exact repository inventory
+assertion was updated after those individual records, with the scanner and
+quality enforcement unchanged. The five canonical-schema sites include three
+registration checks and two runtime value checks; the latter are within the
+maintainer-authorized bounded validation fix and grant no execution authority.
+
+Final local qualification on this candidate: `npm run check` passed 544/544
+tests and package verification; `npm run test:quality` passed 245/245. The
+fixed-base `npm run quality -- --base 6522c44` still exits 2 before trusted
+adoption because candidate approvals cannot self-authorize. This is the
+expected pre-adoption finding, not a passing governance gate.

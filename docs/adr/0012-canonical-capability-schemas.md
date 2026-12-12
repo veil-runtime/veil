@@ -53,6 +53,18 @@ back the effect.
 The schema promises a JSON-compatible result; authors are responsible for
 returning ordinary data because validation traverses the returned value.
 
+Canonical input and output values are checked before Ajv traversal with fixed
+limits: at most 10,000 visited values, 64 container levels, and 1,048,576 total
+text characters including property names. Arrays may have at most 10,000 items.
+The check rejects cycles, Proxies, accessors, non-finite numbers and executable
+or otherwise non-JSON values; `undefined` remains permitted for optional
+object fields to preserve existing JavaScript caller behavior. Shared
+noncyclic objects remain valid and are counted at each occurrence. A limit
+returns one structured schema issue with a JSON Pointer path, a specific
+`maxValueNodes`, `maxValueDepth` or `maxValueText` keyword, and the bound in
+the message. Input issues prevent authorization and execution; output issues
+follow the existing after-effects failure semantics.
+
 The architecture lock otherwise remains in force: planners reason, strategies
 orchestrate, `ExecutionPlan` remains the execution boundary, and
 `OperatorRuntime` retains authorization and supervision. Introspection grants

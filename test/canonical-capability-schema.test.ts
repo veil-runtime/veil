@@ -4,6 +4,7 @@ import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { OperatorRuntime, createCapability, type CapabilityJsonSchema, type ExecutionPlan } from '../src/index.js';
 import { createModernMcpServer } from '../src/integrations/mcp/inbound/modern-mcp-adapter.js';
 import { validatePlan } from '../src/runtime/execution/plan-validator.js';
+import { checkCapabilityValueBudget } from '../src/runtime/registry/canonical-schema.js';
 
 const inputSchema: CapabilityJsonSchema = {
   type: 'object', additionalProperties: false, required: ['request'],
@@ -114,6 +115,48 @@ test('registration rejects undeclared required fields, unsafe keys and active sc
   }
   assert.equal(getterCalls, 0);
   assert.equal(proxyCalls, 0);
+});
+
+test('canonical value limits fail closed with paths before input effects and after output effects', async () => {
+  let executions = 0;
+  const runtime = new OperatorRuntime({ authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  const name = 'canonical.value-limits';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', description: 'Value limit fixture', risk: 'write',
+    inputJsonSchema: { type: 'object', required: ['payload'], properties: { payload: { type: 'string' } } },
+    outputJsonSchema: { type: 'object', required: ['value'], properties: { value: { type: 'string' } } },
+    async execute() { executions++; return { value: 'x'.repeat(1048577) }; },
+  }] });
+  const step = (payload: unknown) => [{ id: 'one', capability: name, input: { payload } }];
+  const oversized = validatePlan(step('x'.repeat(1048577)));
+  assert.equal(oversized.valid, false);
+  assert.equal(oversized.errors[0].field, '/payload');
+  assert.match(oversized.errors[0].message, /maxValueText/);
+  const tooMany = validatePlan(step(Array(10001).fill(null)));
+  assert.equal(tooMany.errors[0].field, '/payload');
+  assert.match(tooMany.errors[0].message, /maxValueNodes/);
+  let tooDeep: unknown = 'leaf';
+  for (let index = 0; index < 65; index++) tooDeep = { child: tooDeep };
+  const deep = validatePlan(step(tooDeep));
+  assert.match(deep.errors[0].message, /maxValueDepth/);
+  const shared = { value: 'ok' };
+  assert.equal(checkCapabilityValueBudget({ a: shared, b: shared }), undefined);
+  let getterCalls = 0;
+  const active = Object.defineProperty({}, 'hidden', { get() { getterCalls++; return 'unsafe'; } });
+  assert.deepEqual(checkCapabilityValueBudget(active), { path: '/hidden', keyword: 'jsonValue',
+    message: 'must contain only enumerable data properties' });
+  assert.equal(getterCalls, 0);
+  const cycle: Record<string, unknown> = {};
+  cycle.self = cycle;
+  const cyclic = validatePlan(step(cycle));
+  assert.equal(cyclic.valid, false);
+  assert.match(cyclic.errors[0].message, /jsonValue/);
+  assert.equal(executions, 0);
+  const job = await runtime.executePlan({ version: '1.0', steps: step('ok') });
+  assert.equal(executions, 1);
+  assert.equal(job.status, 'failed');
+  assert.deepEqual(job.events.find(event => event.type === 'capability.failed')?.data?.schemaIssues,
+    [{ path: '/value', keyword: 'maxValueText', message: 'must contain no more than 1048576 text characters' }]);
 });
 
 test('modern MCP discovers nested canonical schema and leaves runtime as the governance boundary', async t => {

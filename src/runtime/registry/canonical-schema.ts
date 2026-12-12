@@ -11,6 +11,9 @@ const unsafeNames = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_SCHEMA_NODES = 512;
 const MAX_SCHEMA_VALUES = 2048;
 const MAX_SCHEMA_TEXT = 65536;
+const MAX_VALUE_NODES = 10000;
+const MAX_VALUE_DEPTH = 64;
+const MAX_VALUE_TEXT = 1048576;
 const ajv = new Ajv2020({ allErrors: true, strict: true, validateFormats: false });
 
 export interface CanonicalIssue {
@@ -142,6 +145,59 @@ function issue(error: ErrorObject): CanonicalIssue {
     message: error.message ?? 'Schema validation failed' };
 }
 
+export function checkCapabilityValueBudget(value: unknown): CanonicalIssue | undefined {
+  const stack: ({ value: unknown; path: string; depth: number } | { exit: object })[] = [{ value, path: '', depth: 0 }];
+  const active = new Set<object>();
+  let nodes = 0;
+  let textLength = 0;
+  const fail = (path: string, keyword: string, message: string): CanonicalIssue => ({ path, keyword, message });
+  const pointer = (key: string): string => key.replaceAll('~', '~0').replaceAll('/', '~1');
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    if ('exit' in current) { active.delete(current.exit); continue; }
+    if (++nodes > MAX_VALUE_NODES) return fail(current.path, 'maxValueNodes', `must contain no more than ${MAX_VALUE_NODES} values`);
+    if (current.depth > MAX_VALUE_DEPTH) return fail(current.path, 'maxValueDepth', `must nest no deeper than ${MAX_VALUE_DEPTH} levels`);
+    const item = current.value;
+    if (typeof item === 'string') {
+      textLength += item.length;
+      if (textLength > MAX_VALUE_TEXT) return fail(current.path, 'maxValueText', `must contain no more than ${MAX_VALUE_TEXT} text characters`);
+      continue;
+    }
+    if (typeof item === 'number' && !Number.isFinite(item))
+      return fail(current.path, 'jsonValue', 'must contain finite numbers');
+    if (item === null || typeof item === 'boolean' || typeof item === 'number' || item === undefined) continue;
+    if (typeof item !== 'object') return fail(current.path, 'jsonValue', 'must contain only JSON-compatible values');
+    if (isProxy(item)) return fail(current.path, 'jsonValue', 'must not contain Proxy values');
+    const prototype = Object.getPrototypeOf(item);
+    if (prototype !== Object.prototype && prototype !== null && !(Array.isArray(item) && prototype === Array.prototype))
+      return fail(current.path, 'jsonValue', 'must contain only plain objects and arrays');
+    if (active.has(item)) return fail(current.path, 'jsonValue', 'must not contain cycles');
+    active.add(item);
+    stack.push({ exit: item });
+    if (Array.isArray(item)) {
+      if (item.length > MAX_VALUE_NODES) return fail(current.path, 'maxValueNodes', `array must contain no more than ${MAX_VALUE_NODES} items`);
+      for (let index = item.length - 1; index >= 0; index--) {
+        const descriptor = Object.getOwnPropertyDescriptor(item, String(index));
+        if (!descriptor) continue;
+        if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value'))
+          return fail(`${current.path}/${index}`, 'jsonValue', 'must contain only enumerable data properties');
+        stack.push({ value: descriptor.value, path: `${current.path}/${index}`, depth: current.depth + 1 });
+      }
+      continue;
+    }
+    const descriptors = Object.getOwnPropertyDescriptors(item);
+    for (const [key, descriptor] of Object.entries(descriptors)) {
+      const path = `${current.path}/${pointer(key)}`;
+      if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value'))
+        return fail(path, 'jsonValue', 'must contain only enumerable data properties');
+      textLength += key.length;
+      if (textLength > MAX_VALUE_TEXT) return fail(path, 'maxValueText', `must contain no more than ${MAX_VALUE_TEXT} text characters`);
+      stack.push({ value: descriptor.value, path, depth: current.depth + 1 });
+    }
+  }
+  return undefined;
+}
+
 export function compileCapabilitySchema(schema: CapabilityJsonSchema, rootObject: boolean): CompiledSchema {
   const copy = captureSchema(schema) as CapabilityJsonSchema;
   inspect(copy, '', 0, { nodes: 0, seen: new Set() });
@@ -150,6 +206,8 @@ export function compileCapabilitySchema(schema: CapabilityJsonSchema, rootObject
   return {
     schema: copy,
     validate(value) {
+      const budgetIssue = checkCapabilityValueBudget(value);
+      if (budgetIssue) return [budgetIssue];
       if (validate(value)) return [];
       return (validate.errors ?? []).map(issue);
     },

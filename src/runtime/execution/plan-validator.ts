@@ -2,7 +2,7 @@ import type { PlanAdmissionIssueCode } from './plan-admission-error.js';
 import { ExecutionStep } from '../planner/planner.js';
 import { Capability, type CapabilityJsonSchema } from '../registry/capability.js';
 import { capabilityRegistry } from '../registry/registry.js';
-import { compileCapabilitySchema, type CanonicalIssue } from '../registry/canonical-schema.js';
+import { checkCapabilityValueBudget, compileCapabilitySchema, type CanonicalIssue } from '../registry/canonical-schema.js';
 import { isResultReference, parseResultReference } from './result-reference.js';
 
 export interface PlanValidationError {
@@ -71,7 +71,8 @@ function validateInput(
 ): PlanValidationError[] {
   const canonical = capabilityRegistry.contract(step.capability)?.input;
   if (canonical) {
-    const issues = allowReferences && collectReferences(step.input).length > 0
+    const budgetIssue = checkCapabilityValueBudget(step.input);
+    const issues = budgetIssue ? [budgetIssue] : allowReferences && collectReferences(step.input).length > 0
       ? validateWithReferences(step.input, canonical.schema)
       : canonical.validate(step.input);
     return issues.map(issue => ({
@@ -198,7 +199,9 @@ export function validatePlan(
 
     errors.push(...validateInput(step, capability, true));
 
-    for (const reference of collectReferences(step.input)) {
+    const references = capabilityRegistry.contract(step.capability)?.input && checkCapabilityValueBudget(step.input)
+      ? [] : collectReferences(step.input);
+    for (const reference of references) {
       try {
         const { stepId } = parseResultReference(reference);
         if (!seenStepIds.has(stepId)) {
