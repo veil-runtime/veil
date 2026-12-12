@@ -19,6 +19,7 @@ export type {
   Capability,
   CapabilityDescriptor,
   CapabilityInputField,
+  CapabilityJsonSchema,
   CapabilityRisk,
 } from './runtime/registry/capability.js';
 export type { CapabilityModule } from './runtime/modules/capability-module.js';

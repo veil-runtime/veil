@@ -6,22 +6,15 @@ globalThis.console = new Console({ stdout: process.stderr, stderr: process.stder
 
 async function start(): Promise<void> {
   // Load runtime/provider modules only after diagnostic routing is installed.
-  const { StdioServerTransport } = await import('@modelcontextprotocol/sdk/server/stdio.js');
+  const { serveStdio }: typeof import('@modelcontextprotocol/server/stdio') =
+    require('@modelcontextprotocol/server/stdio');
   const { registerCapabilities } = await import('../../runtime/registry/register-capabilities.js');
   const { operatorRuntime } = await import('../../runtime/operator-runtime.js');
-  const { McpAdapter } = await import('./inbound/mcp-adapter.js');
+  const { createModernMcpServer } = await import('./inbound/modern-mcp-adapter.js');
 
   registerCapabilities();
 
-  const adapter =
-    new McpAdapter(operatorRuntime);
-
-  const transport =
-    new StdioServerTransport();
-
-  await adapter.server.connect(
-    transport
-  );
+  serveStdio(() => createModernMcpServer(operatorRuntime));
 }
 
 start().catch((error) => {

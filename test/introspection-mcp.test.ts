@@ -35,6 +35,11 @@ test('inbound MCP preserves construction-time inventory and governed invocation'
   assert.notEqual(result.isError, true);
   assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify({ value: 'hello' }, null, 2) }]);
   assert.deepEqual([authorizations, executions], [1, 1]);
+  for (const args of [{}, { value: 42 }]) {
+    const invalid = await client.callTool({ name: 'introspection.mcp.first', arguments: args });
+    assert.equal(invalid.isError, true);
+  }
+  assert.deepEqual([authorizations, executions], [1, 1]);
   // Empty string passes the MCP string schema but fails Veil's required-field admission.
   const rejected = await client.callTool({ name: 'introspection.mcp.first', arguments: { value: '' } });
   assert.deepEqual(rejected, { isError: true, content: [{ type: 'text',
@@ -50,7 +55,8 @@ for (const mode of ['deny', 'malformed', 'throw'] as const) {
     const runtime = new OperatorRuntime({ authorizer: {
       async authorize(context) {
         authorizations += 1;
-        assert.equal(context.caller, undefined);
+        assert.equal(context.caller?.metadata?.transport, 'mcp');
+        assert.equal(context.caller?.subject, undefined);
         assert.equal(context.capability.risk, 'write');
         if (mode === 'throw') throw new Error('Policy unavailable');
         if (mode === 'malformed') return {} as Awaited<ReturnType<ExecutionAuthorizer['authorize']>>;

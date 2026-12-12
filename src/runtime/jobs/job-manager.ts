@@ -29,6 +29,13 @@ import { JobLogSink } from '../logging/job-log-sink.js';
 import { reportLoggingFailure } from '../logging/logging-diagnostic.js';
 import { ExecutionSupervision } from '../execution/execution-supervision.js';
 import type { TrackExecutionWork } from '../execution/execution-supervision.js';
+import type { CanonicalIssue } from '../registry/canonical-schema.js';
+
+class OutputSchemaValidationError extends Error {
+  constructor(readonly schemaIssues: readonly CanonicalIssue[]) {
+    super(`Output schema validation failed after capability execution; external effects may have occurred: ${schemaIssues.map(issue => `${issue.path || '/'} ${issue.keyword}: ${issue.message}`).join('; ')}`);
+  }
+}
 
 class JobManager {
   async executePlan(
@@ -393,6 +400,14 @@ class JobManager {
 
             supervision?.checkpoint();
 
+            const outputContract = capabilityRegistry.contract(step.capability)?.output;
+            if (outputContract) {
+              const issues = outputContract.validate(result);
+              if (issues.length > 0) {
+                throw new OutputSchemaValidationError(issues);
+              }
+            }
+
             step.result = result;
             step.status = 'completed';
             step.completedAt = new Date().toISOString();
@@ -419,6 +434,8 @@ class JobManager {
               stepId: step.id,
               capability: step.capability,
               error: message,
+              ...(error instanceof OutputSchemaValidationError
+                ? { schemaIssues: error.schemaIssues } : {}),
             });
 
             throw error;

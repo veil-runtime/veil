@@ -16,6 +16,7 @@ import {
 
 import {
   createMcpInputSchema,
+  createCanonicalMcpInputSchema,
 } from './capability-schema.js';
 
 export class McpAdapter {
@@ -48,11 +49,13 @@ export class McpAdapter {
             capability.description,
 
           inputSchema:
-            createMcpInputSchema(
+            capability.inputJsonSchema ? createCanonicalMcpInputSchema(capability.inputJsonSchema) : createMcpInputSchema(
               capability.inputSchema
             ),
+          ...(capability.outputJsonSchema?.type === 'object'
+            ? { outputSchema: createCanonicalMcpInputSchema(capability.outputJsonSchema) } : {}),
         },
-        async (input) => {
+        async (input: Record<string, unknown>, extra: { signal: AbortSignal }) => {
           try {
             const plan: ExecutionPlan = {
               version: '1.0',
@@ -83,7 +86,8 @@ export class McpAdapter {
 
             const job =
               await this.runtime.executePlan(
-                plan
+                plan,
+                { caller: { metadata: { transport: 'mcp' } }, signal: extra.signal }
               );
 
             const step =
@@ -133,6 +137,8 @@ export class McpAdapter {
                     ),
                 },
               ],
+              ...(capability.outputJsonSchema?.type === 'object'
+                ? { structuredContent: step.result as Record<string, unknown> } : {}),
             };
           } catch (error) {
             const message =

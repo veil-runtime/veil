@@ -141,11 +141,11 @@
         },
         {
           "path": "package-lock.json",
-          "sha256": "f8945ddf09efa2a78a758eeb364d814bb61366ec14d6bc4c542fcfac0212b4d5"
+          "sha256": "b365763b77e4a55babff9673e11927f7d684bcd7eec5a87f59220f209f3b5a59"
         },
         {
           "path": "package.json",
-          "sha256": "2a019d2ed477c7ea4c4c131a7b9e03654bb08c82a2b726da750d477874cef9dd"
+          "sha256": "1d15b9724654c034376ad62040d5a1c9a7b0071441ee99cbfe34a00b38f2b026"
         },
         {
           "path": "src/api/routes/capabilities.routes.ts",
@@ -197,15 +197,19 @@
         },
         {
           "path": "src/index.ts",
-          "sha256": "a6236848a17c392fa525037b12dbf5fc0449903974397ebe4562660163102f98"
+          "sha256": "7faeef3cd443907268c04720e3458f79275bfaf4f9c57d77ac1c6c6365bf9e47"
         },
         {
           "path": "src/integrations/mcp/inbound/capability-schema.ts",
-          "sha256": "dfcf90f5c51bd364bd73e1f90e91948cc051d3f62482b24b649aa8f797674ee7"
+          "sha256": "033731ac5c75995b7a0e11403f99d24603cfaa690c9358e45e3be248e611df39"
         },
         {
           "path": "src/integrations/mcp/inbound/mcp-adapter.ts",
-          "sha256": "bb3dea377c145254a6e76b0470bdb64b3d6edd2a5c55031ff841a64aae86e068"
+          "sha256": "c99ff52317838547e233d54f8c9beb70c7de7b1194ebe4cc599679b73baeef82"
+        },
+        {
+          "path": "src/integrations/mcp/inbound/modern-mcp-adapter.ts",
+          "sha256": "4bc494cfdcf777d7bdd0782fb2e8d3cacddac0d43a34234500ee53a3c234dec1"
         },
         {
           "path": "src/integrations/mcp/outbound/mcp-capability.ts",
@@ -213,11 +217,11 @@
         },
         {
           "path": "src/integrations/mcp/outbound/mcp-provider.ts",
-          "sha256": "4b69f6a863e09f316b4d5c28ffe563100fa64889a84d80ce6495302effa8783b"
+          "sha256": "a2d80c80c5c111c040942628127ab59763ba212086231e05c20cce4b3b3f119e"
         },
         {
           "path": "src/integrations/mcp/stdio-server.ts",
-          "sha256": "706cbf3f6c8e0924d41a9542541d11f9f92e52c2cf47d9337f31637f57688ded"
+          "sha256": "d28ff6a20a1d65b48129b93c62560034734d1fb5d4143b924e063ba2b38949f7"
         },
         {
           "path": "src/integrations/mcp/test-client.ts",
@@ -305,11 +309,11 @@
         },
         {
           "path": "src/runtime/execution/plan-admission-error.ts",
-          "sha256": "1ddd62e6aaf9d9085ac55c6dbdf1410339410addb9d290f0b897c6326b74062f"
+          "sha256": "aec147cc5a59e89e86a9c3f092a9f4f758eae4148e94185b03d16008b3c94a40"
         },
         {
           "path": "src/runtime/execution/plan-validator.ts",
-          "sha256": "b57e5fe938f79aeddfbf8aca31e99bbbeb7f9c964095899a65b4dddabed306f6"
+          "sha256": "68c230482b3611757a6083581230a1dec3ab1c10d5d095c9547dfd9ef71dabf5"
         },
         {
           "path": "src/runtime/execution/result-reference.ts",
@@ -321,7 +325,7 @@
         },
         {
           "path": "src/runtime/jobs/job-manager.ts",
-          "sha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956"
+          "sha256": "ac08f4f332975877b5498056063b8694df827863a3c678b6fccc88d34bbf14f0"
         },
         {
           "path": "src/runtime/jobs/job-memory.ts",
@@ -476,8 +480,12 @@
           "sha256": "6d16594be146d5878a23d016dc07048180586b6266bc2b68ff963ea63f7a32dc"
         },
         {
+          "path": "src/runtime/registry/canonical-schema.ts",
+          "sha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b"
+        },
+        {
           "path": "src/runtime/registry/capability.ts",
-          "sha256": "bef8bda515c0f4c8f6fffcac5dae80d6f6c9cc9333b5985ecbfaf908566c5bbf"
+          "sha256": "0c65d5d9e606296bf6b87bf7d6faf97a388f270d29d2d56bb50625c30cdab87e"
         },
         {
           "path": "src/runtime/registry/register-capabilities.ts",
@@ -485,11 +493,11 @@
         },
         {
           "path": "src/runtime/registry/registry.ts",
-          "sha256": "1ceee360f91e0927f390149f3403abf557a2ba2e534b397cdac6dff14b75f774"
+          "sha256": "7b8b0bcbb3d850bc999a91c72d6a43c92d9872bcb49733a0258f4497ab9e7476"
         },
         {
           "path": "src/sdk/capability/capability-definition.ts",
-          "sha256": "c9008ddc960ca1992680ee76f493dd94f7196276071395c653f60f46d03ae1e6"
+          "sha256": "15dc075142bf583a06f2087a8daec21e9b31e826f170a468c816ccd480ebd930"
         },
         {
           "path": "src/sdk/capability/capability-middleware.ts",
@@ -497,7 +505,7 @@
         },
         {
           "path": "src/sdk/capability/create-capability.ts",
-          "sha256": "ddc9d17e19b0757952be16cf2970e2d1f6f7e58f7630eeb61228a4db26d42726"
+          "sha256": "915be0edbfda90362b4a228a3ca46b0d67e107880d5f2afd455ef3398b9421c0"
         },
         {
           "path": "src/sdk/capability/index.ts",
@@ -526,6 +534,10 @@
         {
           "path": "test/browser-session.test.ts",
           "sha256": "8ab364cff994c5971e40afee2ec7b14df92646addb751fe12b90d7311a8f9fac"
+        },
+        {
+          "path": "test/canonical-capability-schema.test.ts",
+          "sha256": "e2dcfa944fbf85de6a4c1ac601619a8430f244cef557a782d2eb8b7899f1eeaf"
         },
         {
           "path": "test/capability-introspection.test.ts",
@@ -605,7 +617,7 @@
         },
         {
           "path": "test/introspection-mcp.test.ts",
-          "sha256": "41c73beca8ae90ef228cb802bab82f9aaecb1b934c8ce78c07ed092da44140db"
+          "sha256": "ab680e336cf7c8cfc6972255b6bee0fef9536d473b15743136ac8697b48400a8"
         },
         {
           "path": "test/local-planner.test.ts",
@@ -622,6 +634,10 @@
         {
           "path": "test/memory-event-bus.test.ts",
           "sha256": "60aa95dcf96d06b77e661eb29410c1c041493cbb75e4eee755c7ed516eb019cf"
+        },
+        {
+          "path": "test/modern-mcp.test.ts",
+          "sha256": "9007bf59d8ee9ec7af8114e5d5ca07f44b7b305ed6fdab875a137b397d9e410b"
         },
         {
           "path": "test/outbound-mcp.test.ts",
@@ -870,7 +886,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G1: Retain the previously reviewed governed-value inspection authority. The v1 metadata changes do not affect array-length validation, descriptor access or the bounded-inspection contract. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G1 remains GOVERNED_MACHINERY: own array-length inspection and its bounds are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site.",
+      "rationale": "Renewal 2026-12-02, G1: Retain the previously reviewed governed-value inspection authority. The v1 metadata changes do not affect array-length validation, descriptor access or the bounded-inspection contract. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G1 remains GOVERNED_MACHINERY: own array-length inspection and its bounds are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G1 own array-length inspection remains bounded governed machinery; source and site unchanged, authority unchanged.",
       "approvedAt": "2026-12-12"
     },
     {
@@ -884,49 +900,49 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G2: Retain the previously reviewed property-descriptor inspection authority. Value accounting, structural validation and inspection boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G2 remains GOVERNED_MACHINERY: passive own-data-descriptor validation, value accounting and structural restrictions are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site.",
+      "rationale": "Renewal 2026-12-02, G2: Retain the previously reviewed property-descriptor inspection authority. Value accounting, structural validation and inspection boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G2 remains GOVERNED_MACHINERY: passive own-data-descriptor validation, value accounting and structural restrictions are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G2 own data-descriptor inspection remains bounded governed machinery; source and site unchanged, authority unchanged.",
       "approvedAt": "2026-12-12"
     },
     {
       "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721",
+      "anchor": "605a55703123349be9dee97590abdb4aeb6b0cbbf38c56a434fdd818f52b9123",
       "kind": "job-manager",
-      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "fileSha256": "ac08f4f332975877b5498056063b8694df827863a3c678b6fccc88d34bbf14f0",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G3: Retain the previously approved execution-plan delegation. Admission validation, capability version checks and supervised execution boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G3 remains GOVERNED_MACHINERY: admitted-plan delegation, caller, authorization, version, supervision and tracking are unchanged. The better-sqlite3 update leaves residual native storage compatibility risk outside the qualified platform.",
+      "rationale": "Renewal 2026-12-02, G3: Retain the previously approved execution-plan delegation. Admission validation, capability version checks and supervised execution boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G3 remains GOVERNED_MACHINERY: admitted-plan delegation, caller, authorization, version, supervision and tracking are unchanged. The better-sqlite3 update leaves residual native storage compatibility risk outside the qualified platform. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G3 private JobManager entrance remains governed by OperatorRuntime admission, caller and supervision; shifted anchor reviewed.",
       "approvedAt": "2026-12-12"
     },
     {
       "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21",
+      "anchor": "bf8122d141f2847d3a360077606cab1cd7d1accc3fa1206476dcd9662c65d839",
       "kind": "dynamic",
-      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "fileSha256": "ac08f4f332975877b5498056063b8694df827863a3c678b6fccc88d34bbf14f0",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G4: Retain the previously approved logger-disposal operation. Cleanup ownership and execution supervision are unaffected by the release metadata changes. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G4 remains GOVERNED_MACHINERY: the fixed invocation-owned logger disposal and cleanup containment are unchanged. No new site-specific authority is granted; native dependency compatibility remains limited to the qualified platform.",
+      "rationale": "Renewal 2026-12-02, G4: Retain the previously approved logger-disposal operation. Cleanup ownership and execution supervision are unaffected by the release metadata changes. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G4 remains GOVERNED_MACHINERY: the fixed invocation-owned logger disposal and cleanup containment are unchanged. No new site-specific authority is granted; native dependency compatibility remains limited to the qualified platform. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G4 fixed invocation-owned logger disposal remains governed cleanup; shifted anchor reviewed.",
       "approvedAt": "2026-12-12"
     },
     {
       "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234",
+      "anchor": "40b650502d4c9ee0a80ce8fb6eeaea000deaa0896aee7287c863fc99d99935c1",
       "kind": "execute",
-      "fileSha256": "482f04ee274be81fba538d0be1cd2aaf07093d372d9bd40fa91bcbfa7a5fe956",
+      "fileSha256": "ac08f4f332975877b5498056063b8694df827863a3c678b6fccc88d34bbf14f0",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G5: Retain the previously approved governed capability invocation. Input validation, authorization, terminal persistence and outcome publication remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G5 remains GOVERNED_MACHINERY: validated and explicitly authorized capability invocation and terminal persistence ordering are unchanged. The better-sqlite3 update leaves residual native persistence compatibility risk, including after external effects, outside the qualified platform.",
+      "rationale": "Renewal 2026-12-02, G5: Retain the previously approved governed capability invocation. Input validation, authorization, terminal persistence and outcome publication remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G5 remains GOVERNED_MACHINERY: validated and explicitly authorized capability invocation and terminal persistence ordering are unchanged. The better-sqlite3 update leaves residual native persistence compatibility risk, including after external effects, outside the qualified platform. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G5 capability invocation remains after input validation and authorization; output checks precede completion and cannot undo prior effects; shifted anchor reviewed.",
       "approvedAt": "2026-12-12"
     },
     {
@@ -940,7 +956,119 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G6: Retain the previously approved delegation into JobManager. Registration, host authorization and runtime execution authority remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G6 remains GOVERNED_MACHINERY: OperatorRuntime delegation retains host policy, caller capture, admission ownership, reservation and supervision. Updated Fastify routing and native SQLite storage remain bounded by the existing host and platform qualification.",
+      "rationale": "Renewal 2026-12-02, G6: Retain the previously approved delegation into JobManager. Registration, host authorization and runtime execution authority remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G6 remains GOVERNED_MACHINERY: OperatorRuntime delegation retains host policy, caller capture, admission ownership, reservation and supervision. Updated Fastify routing and native SQLite storage remain bounded by the existing host and platform qualification. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G6 OperatorRuntime delegation retains host policy, reservation and supervision; source and site unchanged, authority unchanged.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/execution/plan-validator.ts",
+      "anchor": "d23ec2bbc28ba54c0565034bbe93614cec8e8601bb5f8081603f1db0f8f92904",
+      "kind": "dynamic",
+      "fileSha256": "68c230482b3611757a6083581230a1dec3ab1c10d5d095c9547dfd9ef71dabf5",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved M1: fixed field-map type predicate lookup during validation; no capability dispatch or authorization authority.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/sdk/capability/create-capability.ts",
+      "anchor": "f22866f62b7987a6d3d6a61183db2509415c56a124402fc85e06675c92339309",
+      "kind": "execute",
+      "fileSha256": "915be0edbfda90362b4a228a3ca46b0d67e107880d5f2afd455ef3398b9421c0",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved S1: SDK middleware callback composed inside a registered capability; runtime remains the authorization and execution boundary.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/sdk/capability/create-capability.ts",
+      "anchor": "1076662fbb4d5c42b878c6fad5ee3db77d2650c39292c2e889df72688f1fb1ea",
+      "kind": "execute",
+      "fileSha256": "915be0edbfda90362b4a228a3ca46b0d67e107880d5f2afd455ef3398b9421c0",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved S2: author-defined capability callback invoked only through registered capability execution; no SDK authorization authority.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/registry/canonical-schema.ts",
+      "anchor": "75a66b37c0d834e7800c2027c172c029bf68b6c9db552ad1335efd211e36537d",
+      "kind": "dynamic",
+      "fileSha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved C1: registration-only array descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/registry/canonical-schema.ts",
+      "anchor": "cb3d32302ba498d66bad8f6964e82fcd3e330b1b0e391b841f845c2b51699724",
+      "kind": "dynamic",
+      "fileSha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved C2: registration-only plain-object descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/registry/canonical-schema.ts",
+      "anchor": "e897e633dca9f631b78f4fb0a8e15791f774d7b5110b576adc826ca59aca11e6",
+      "kind": "dynamic",
+      "fileSha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 maintainer-approved C3: inspection of a detached passive schema snapshot; no provider or capability execution authority.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/registry/canonical-schema.ts",
+      "anchor": "26d435b728034d31ba7a8f6cb861e846e98209ae263e5d37312474ede24fe655",
+      "kind": "dynamic",
+      "fileSha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 bounded-value authorization C4: array own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority.",
+      "approvedAt": "2026-12-12"
+    },
+    {
+      "path": "src/runtime/registry/canonical-schema.ts",
+      "anchor": "f73ea41d77b217a9c0923f48cd1ec2f42573d7d0c76e1b3948d2a193840985e3",
+      "kind": "dynamic",
+      "fileSha256": "0309ad754f224aaca3c8b12f62652c39cf44de57b1d0225f85866217db14c45b",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-02/WP-03 bounded-value authorization C5: object own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority.",
       "approvedAt": "2026-12-12"
     },
     {
@@ -954,7 +1082,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G7: Retain LEGITIMATE_NON_CAPABILITY_EXECUTE. This operation performs reasoning/planning and does not itself authorize capability execution. Its classification remains unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G7 remains LEGITIMATE_NON_CAPABILITY_EXECUTE: strategy reasoning still returns an ExecutionPlan before public executePlan admission; no capability or provider authority moves into planning.",
+      "rationale": "Renewal 2026-12-02, G7: Retain LEGITIMATE_NON_CAPABILITY_EXECUTE. This operation performs reasoning/planning and does not itself authorize capability execution. Its classification remains unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G7 remains LEGITIMATE_NON_CAPABILITY_EXECUTE: strategy reasoning still returns an ExecutionPlan before public executePlan admission; no capability or provider authority moves into planning. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G7 strategy execution performs planning only and returns an ExecutionPlan to runtime admission; no capability authority.",
       "approvedAt": "2026-12-12"
     }
   ]

@@ -586,25 +586,73 @@ test('complete relevant repository parses and current individual sites classify 
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "job-manager",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "92aac7987fa8112650576d4d831adb22647c4f0aff6e10646ffd8a62ad429721"
+    "anchor": "605a55703123349be9dee97590abdb4aeb6b0cbbf38c56a434fdd818f52b9123"
   },
   {
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "dynamic",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "83242c10a414556386a508077185d96061593f2000d5bbf11b611ddf4730ad21"
+    "anchor": "bf8122d141f2847d3a360077606cab1cd7d1accc3fa1206476dcd9662c65d839"
   },
   {
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "execute",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "25c73a7e79567ec4dc9cbd76bc991af9907f5d25bd7b47273c30b824e4bda234"
+    "anchor": "40b650502d4c9ee0a80ce8fb6eeaea000deaa0896aee7287c863fc99d99935c1"
   },
   {
     "path": "src/runtime/operator-runtime.ts",
     "kind": "job-manager",
     "proposedClassification": "GOVERNED_MACHINERY",
     "anchor": "b072c129feb6b580d3929a0cbfb53df86e06c303c4b5619ec73ca0134e356cb7"
+  },
+  {
+    "path": "src/runtime/execution/plan-validator.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "d23ec2bbc28ba54c0565034bbe93614cec8e8601bb5f8081603f1db0f8f92904"
+  },
+  {
+    "path": "src/sdk/capability/create-capability.ts",
+    "kind": "execute",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "f22866f62b7987a6d3d6a61183db2509415c56a124402fc85e06675c92339309"
+  },
+  {
+    "path": "src/sdk/capability/create-capability.ts",
+    "kind": "execute",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "1076662fbb4d5c42b878c6fad5ee3db77d2650c39292c2e889df72688f1fb1ea"
+  },
+  {
+    "path": "src/runtime/registry/canonical-schema.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "75a66b37c0d834e7800c2027c172c029bf68b6c9db552ad1335efd211e36537d"
+  },
+  {
+    "path": "src/runtime/registry/canonical-schema.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "cb3d32302ba498d66bad8f6964e82fcd3e330b1b0e391b841f845c2b51699724"
+  },
+  {
+    "path": "src/runtime/registry/canonical-schema.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "e897e633dca9f631b78f4fb0a8e15791f774d7b5110b576adc826ca59aca11e6"
+  },
+  {
+    "path": "src/runtime/registry/canonical-schema.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "26d435b728034d31ba7a8f6cb861e846e98209ae263e5d37312474ede24fe655"
+  },
+  {
+    "path": "src/runtime/registry/canonical-schema.ts",
+    "kind": "dynamic",
+    "proposedClassification": "GOVERNED_MACHINERY",
+    "anchor": "f73ea41d77b217a9c0923f48cd1ec2f42573d7d0c76e1b3948d2a193840985e3"
   },
   {
     "path": "src/runtime/operator-runtime.ts",
@@ -616,12 +664,12 @@ test('complete relevant repository parses and current individual sites classify 
   const core = approved.filter((site) => site.context === 'core-v1-hardening');
   assert.deepEqual(core.map(key).sort(), expectedCore.map(key).sort());
   assert.deepEqual(report.findings.map(key).sort(), [...sites, ...approved].map(key).sort());
-  assert.equal(sites.length, 24);
-  assert.equal(approved.length, 19);
+  assert.equal(sites.length, 21);
+  assert.equal(approved.length, 27);
   assert.equal(approved.filter((site) => site.context === 'ui-showcase-2026-11-13').length, 12);
   assert.ok(![...sites, ...approved].some((site) => site.path.startsWith('src/api/routes/')));
   assert.equal(sites.filter((site) => site.classification === 'LEGACY_BYPASS').length, 0);
-  assert.equal(sites.filter((site) => site.kind === 'dynamic').length, 16);
+  assert.equal(sites.filter((site) => site.kind === 'dynamic').length, 15);
   assert.equal(expectedCore.at(-1).proposedClassification, 'LEGITIMATE_NON_CAPABILITY_EXECUTE');
   assert.match(core.find((site) => key(site) === key(expectedCore.at(-1))).rationale,
     /LEGITIMATE_NON_CAPABILITY_EXECUTE/);
@@ -630,8 +678,8 @@ test('complete relevant repository parses and current individual sites classify 
     beforeRaw: file => readFileSync(join(root, file)),
     afterRaw: file => readFileSync(join(root, file)), candidateRoot: root });
   assert.equal(current.status, 0, current.output);
-  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 19);
-  console.log(`Parser compatibility: ${report.files} files; 24 legacy, seven Core and twelve UI sites; Node ${process.versions.node}.`);
+  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 27);
+  console.log(`Parser compatibility: ${report.files} files; 21 legacy, fifteen Core and twelve UI sites; Node ${process.versions.node}.`);
 });
 
 for (const source of [

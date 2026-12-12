@@ -1,6 +1,7 @@
 import {
   Capability,
   CapabilityInputField,
+  CapabilityJsonSchema,
   CapabilityRisk,
 } from '../../runtime/registry/capability.js';
 
@@ -31,6 +32,8 @@ export interface CapabilityDefinition<
     string,
     CapabilityInputField
   >;
+  inputJsonSchema?: CapabilityJsonSchema;
+  outputJsonSchema?: CapabilityJsonSchema;
 
   lifecycleLogging?: boolean;
 

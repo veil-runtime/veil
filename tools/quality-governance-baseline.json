@@ -9,32 +9,11 @@
       "reason": "Existing direct capability unit test; intentionally exercises the capability in isolation."
     },
     {
-      "path": "src/runtime/execution/plan-validator.ts",
-      "anchor": "56e72b010dc9a4c6c38fe49f317cebdf7bf52424d0bdc154a74214b5c867f0c4",
-      "kind": "dynamic",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "ADR-0012 inventory review M1 approved: existing TYPE_CHECKS schema predicate lookup/call is unchanged; source issue codes and import shift its enclosing-statement anchor. Validation only, no dispatch or authority change."
-    },
-    {
       "path": "src/runtime/execution/result-reference.ts",
       "anchor": "fa558518ddbff03dddc63d98f9496c264b3734a45dc09caea209ddc012cb7ffd",
       "kind": "dynamic",
       "classification": "GOVERNED_MACHINERY",
       "reason": "ADR-0013 implementation review R1: exact wrapper recognition inspects the own $ref descriptor to reject accessors and non-enumerable properties without invoking an ordinary-object getter. Proxy descriptor traps remain explicitly possible. The site cannot dispatch capabilities or access authorization, providers, registries, or result-path values."
-    },
-    {
-      "path": "src/sdk/capability/create-capability.ts",
-      "anchor": "0e58f16e6c26e79279fe0a35302a8c6c2f0194e689fda296fd424bbae98cc6b4",
-      "kind": "execute",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "Approved capability-definition callback or middleware delegation inside the SDK."
-    },
-    {
-      "path": "src/sdk/capability/create-capability.ts",
-      "anchor": "71ee6e7e30c08a8a46082da1658dd23de501f521b2d2a4cc359fb8ef80940ddf",
-      "kind": "execute",
-      "classification": "GOVERNED_MACHINERY",
-      "reason": "Approved capability-definition callback or middleware delegation inside the SDK."
     },
     {
       "path": "test/fixtures/package-consumer/verify.mjs",
