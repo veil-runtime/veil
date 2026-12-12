@@ -40,9 +40,9 @@ export interface RunJobOptions {
   planner?: string;
   strategy?: string;
   caller?: ExecutionCaller;
-  /** Cooperative cancellation of execution; does not cancel planning or undo effects. */
+  /** Cooperative cancellation from routing through execution; does not undo effects. */
   signal?: AbortSignal;
-  /** Execution budget in milliseconds, beginning at executePlan submission. */
+  /** End-to-end budget in milliseconds, beginning at run submission. */
   timeoutMs?: number;
 }
 
@@ -152,6 +152,16 @@ export class OperatorRuntime {
     plan: ExecutionPlan,
     options: ExecutePlanOptions = {}
   ): Promise<Job> {
+    return this.withSubmission(options, (supervision, trackWork, admissionOwner) =>
+      jobManager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork));
+  }
+
+  private async withSubmission<T>(
+    options: ExecutePlanOptions,
+    operation: (supervision: ExecutionSupervision | undefined,
+      trackWork: TrackExecutionWork | undefined, admissionOwner: object) => Promise<T>
+  ): Promise<T> {
     const admissionOwner = {};
     if (this.maxActiveExecutions !== undefined && this.activeExecutions >= this.maxActiveExecutions) {
       throw new Error('Active execution capacity exceeded');
@@ -184,16 +194,7 @@ export class OperatorRuntime {
       supervision = options.signal !== undefined || options.timeoutMs !== undefined
         ? new ExecutionSupervision(options.signal, options.timeoutMs)
         : undefined;
-      return await jobManager.executePlan(
-        plan,
-        immutableCaller(options.caller),
-        this.authorizer,
-        admissionOwner,
-        this.planVersions,
-        supervision,
-        this.maxPlanSteps,
-        trackWork
-      );
+      return await operation(supervision, trackWork, admissionOwner);
     } catch (error) {
       throw containForeignAdmissionError(admissionOwner, error);
     } finally {
@@ -212,48 +213,29 @@ export class OperatorRuntime {
     goal: string,
     options: RunJobOptions = {}
   ): Promise<Job> {
-    const router =
-      plannerRouterRegistry.getDefault();
-
-    if (!router) {
-      throw new Error(
-        'No default planner router registered'
-      );
-    }
-
-    const selection =
-      await router.select({
-        goal,
-        strategy:
-          options.strategy,
-        planner:
-          options.planner,
-      });
-
-    const strategy =
-      plannerStrategyRegistry.get(
-        selection.strategy
-      );
-
-    if (!strategy) {
-      throw new Error(
-        `Planner strategy not found: ${selection.strategy}`
-      );
-    }
-
-    const plan =
-      await strategy.execute({
-        goal,
-        planner:
-          options.planner,
-        context:
-          await jobMemory.getPlannerContext(goal),
-      });
-
-    return this.executePlan(
-      plan,
-      { caller: options.caller, signal: options.signal, timeoutMs: options.timeoutMs }
-    );
+    return this.withSubmission(options, async (supervision, trackWork, admissionOwner) => {
+      const wait = <T>(operation: () => Promise<T>): Promise<T> => {
+        const tracked = () => trackWork ? trackWork(operation) : operation();
+        return supervision ? supervision.wait(tracked) : tracked();
+      };
+      supervision?.checkpoint();
+      const router = plannerRouterRegistry.getDefault();
+      if (!router) throw new Error('No default planner router registered');
+      const selection = await wait(() => router.select({
+        goal, strategy: options.strategy, planner: options.planner,
+        ...(supervision ? { signal: supervision.signal } : {}),
+      }));
+      supervision?.checkpoint();
+      const strategy = plannerStrategyRegistry.get(selection.strategy);
+      if (!strategy) throw new Error(`Planner strategy not found: ${selection.strategy}`);
+      const context = await wait(() => jobMemory.getPlannerContext(goal));
+      const plan = await wait(() => strategy.execute({ goal, planner: options.planner, context,
+        ...(supervision ? { signal: supervision.signal } : {}),
+      }));
+      supervision?.checkpoint();
+      return jobManager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork);
+    });
   }
 
   async getJob(

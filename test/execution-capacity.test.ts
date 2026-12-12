@@ -303,7 +303,7 @@ test('persistence failure does not release the reservation while capability work
   assert.equal((await runtime.executePlan(plan)).status, 'completed');
 });
 
-test('run plans outside the reservation and then applies runtime admission limits', async t => {
+test('run owns capacity through planning and then applies runtime admission limits', async t => {
   const planning = deferred<void>();
   const planningEntered = deferred<void>();
   const { runtime, plan } = fixture('1.0', async () => 'ok', { maxActiveExecutions: 1, maxPlanSteps: 1 });
@@ -315,9 +315,31 @@ test('run plans outside the reservation and then applies runtime admission limit
   t.mock.method(plannerRouterRegistry, 'getDefault', () => ({ async select() { return { strategy }; } }));
   const pending = runtime.run('goal');
   await planningEntered.promise;
-  assert.equal((await runtime.executePlan(plan)).status, 'completed');
+  await rejectsWithoutJobs(runtime, () => runtime.executePlan(plan), capacityError);
   planning.resolve(); await assert.rejects(pending, /step limit exceeded/);
   assert.equal((await runtime.executePlan(plan)).status, 'completed');
+});
+
+test('cancelled noncooperative planning retains capacity until the planner settles', async t => {
+  const planning = deferred<void>();
+  const entered = deferred<void>();
+  let executions = 0;
+  const { runtime, plan } = fixture('1.0', async () => { executions++; return 'ok'; },
+    { maxActiveExecutions: 1 });
+  const strategy = `capacity.planning.${randomUUID()}`;
+  plannerStrategyRegistry.register({ id: strategy, type: 'test', async execute() {
+    entered.resolve(); await planning.promise; return plan;
+  } });
+  t.mock.method(plannerRouterRegistry, 'getDefault', () => ({ async select() { return { strategy }; } }));
+  const controller = new AbortController();
+  const pending = runtime.run('goal', { signal: controller.signal });
+  await entered.promise;
+  controller.abort();
+  await assert.rejects(pending, /Execution cancelled/);
+  await rejectsWithoutJobs(runtime, () => runtime.executePlan(plan), capacityError);
+  planning.resolve(); await settle();
+  assert.equal((await runtime.executePlan(plan)).status, 'completed');
+  assert.equal(executions, 1);
 });
 
 for (const version of ['1.0', '2.0'] as const) {
