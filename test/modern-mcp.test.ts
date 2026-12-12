@@ -63,3 +63,90 @@ test('outbound v2 provider invokes the modern stdio host', { timeout: 20_000 }, 
   assert.ok(result && typeof result === 'object' && 'content' in result);
   assert.ok(Array.isArray(result.content));
 });
+
+test('modern MCP preserves its inventory and rejects invalid input before governance', async t => {
+  let authorizations = 0;
+  let executions = 0;
+  const runtime = new OperatorRuntime({ authorizer: {
+    async authorize() { authorizations++; return { decision: 'allow' }; },
+  } });
+  const name = 'modern.validation';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', description: 'Validation fixture', risk: 'read',
+    inputSchema: { value: { type: 'string', required: true, description: 'Required value' },
+      count: { type: 'number', required: false, description: 'Optional count' } },
+    async execute(input) { executions++; return input; },
+  }] });
+  const server = createModernMcpServer(runtime);
+  const later = 'modern.validation.later';
+  runtime.use({ manifest: { name: later, version: '1', capabilities: [later] }, capabilities: [{
+    name: later, version: '1', description: 'Later fixture', risk: 'read',
+    async execute() { executions++; },
+  }] });
+  const client = new Client({ name: 'modern-validation-test', version: '1' },
+    { versionNegotiation: { mode: 'auto' } });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await client.close(); await server.close(); });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  const { tools } = await client.listTools();
+  assert.ok(tools.some(tool => tool.name === name));
+  assert.ok(!tools.some(tool => tool.name === later));
+  const tool = tools.find(tool => tool.name === name)!;
+  assert.deepEqual(tool.inputSchema.required, ['value']);
+  assert.equal((tool.inputSchema.properties?.count as { type?: string }).type, 'number');
+
+  for (const args of [{}, { value: 1 }, { value: 'ok', count: 'wrong' }]) {
+    const response = await client.callTool({ name, arguments: args });
+    assert.equal(response.isError, true);
+  }
+  assert.deepEqual([authorizations, executions], [0, 0]);
+  const empty = await client.callTool({ name, arguments: { value: '' } });
+  assert.equal(empty.isError, true);
+  assert.match(empty.content[0].type === 'text' ? empty.content[0].text : '',
+    /Required input 'value' is missing/);
+  assert.deepEqual([authorizations, executions], [0, 0]);
+  const valid = await client.callTool({ name, arguments: { value: 'ok', count: 2 } });
+  assert.notEqual(valid.isError, true);
+  assert.deepEqual([authorizations, executions], [1, 1]);
+});
+
+test('outbound v2 provider reports remote tool failure and can reconnect', { timeout: 20_000 }, async () => {
+  const provider = new McpProvider({ command: process.execPath,
+    args: [join(__dirname, '../src/integrations/mcp/stdio-server.js')],
+    cwd: process.cwd() });
+  await assert.rejects(provider.callTool('filesystem.file.read', { path: '__veil_missing_file__' }),
+    /MCP tool failed/);
+  const result = await provider.callTool('filesystem.file.read', { path: 'README.md' });
+  assert.ok(result && typeof result === 'object' && 'content' in result);
+});
+
+test('outbound v2 provider rejects a failed stdio connection', { timeout: 20_000 }, async () => {
+  const provider = new McpProvider({ command: '__veil_missing_executable__' });
+  await assert.rejects(provider.callTool('anything', {}));
+});
+
+test('modern MCP cannot turn a denied write into authority', async t => {
+  let executions = 0;
+  const runtime = new OperatorRuntime();
+  const name = 'modern.denied.write';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', description: 'Denied fixture', risk: 'write',
+    inputSchema: { approved: { type: 'boolean', required: false, description: 'Untrusted data' } },
+    async execute() { executions++; },
+  }] });
+  const server = createModernMcpServer(runtime);
+  const client = new Client({ name: 'modern-denial-test', version: '1' },
+    { versionNegotiation: { mode: 'auto' } });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await client.close(); await server.close(); });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  const response = await client.callTool({ name, arguments: { approved: true } });
+  assert.equal(response.isError, true);
+  assert.equal(executions, 0);
+  const [job] = await runtime.listJobs({ capability: name });
+  assert.equal(job.status, 'failed');
+  assert.ok(job.events.some(event => event.type === 'capability.denied'));
+  assert.ok(!job.events.some(event => event.type === 'capability.started'));
+});
