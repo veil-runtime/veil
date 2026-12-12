@@ -1,10 +1,9 @@
 # Changelog
 
-## 1.0.0 — Unpublished release candidate
+## 1.0.0 — Published 2026-12-06
 
 Merged to main at `5d14cd5b2d2168454d56d27a98c95d66695bd608` with renewed
-Core governance approval. Publication remains on hold.
-This candidate freezes the reviewed Core v1 contract without adding package-root
+Core governance approval. The release freezes the reviewed Core v1 contract without adding package-root
 exports. It hardens structural plan admission, atomic capability registration,
 bounded governed-value capture, cooperative cancellation and capacity tracking,
 terminal persistence ordering, storage failure containment, and MCP stdio
@@ -22,8 +21,9 @@ versions are independent.
 Core does not provide tenant or hostile-plugin isolation, hard termination,
 retries, recovery/resume, a durable event outbox, idempotency enforcement, or
 exactly-once external effects. See the
-[v1 candidate release notes](docs/getting-started/v1.0.0.md) for migration and
-qualification limits. This entry records a candidate, not publication.
+[v1 release notes](docs/getting-started/v1.0.0.md) for migration and
+qualification limits. See the [v1.0.0 GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.0.0)
+and [npm package](https://www.npmjs.com/package/@veil-runtime/core/v/1.0.0).
 
 ## 0.6.0 — Published 2026-11-03
 
