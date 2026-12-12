@@ -1,5 +1,11 @@
 # Veil Core v1 readiness register
 
+**Historical snapshot (2026-12-02).** The candidate described below was later
+published on [npm](https://www.npmjs.com/package/@veil-runtime/core/v/1.0.0) and
+as the [v1.0.0 GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.0.0)
+on 2026-12-06. The dated readiness findings below remain a record of the
+pre-release review.
+
 Updated 2026-12-02 for the v1.0.0 release candidate. This supersedes the older
 v0.4/v0.5 planning register. The reviewed hardening and governance adoption are
 present at trusted merge `87725a73bf2f1c7b575dd812b44c9e2410f7a415`.
