@@ -89,6 +89,33 @@ test('registration rejects unsupported schema keywords before adding a capabilit
   assert.equal(runtime.describeCapability(name), undefined);
 });
 
+test('registration rejects undeclared required fields, unsafe keys and active schema objects', () => {
+  const runtime = new OperatorRuntime();
+  let getterCalls = 0;
+  let proxyCalls = 0;
+  const active = { type: 'object', properties: Object.defineProperty({}, 'value', {
+    enumerable: true, get() { getterCalls++; return { type: 'string' }; },
+  }) };
+  const cases: [string, unknown, RegExp][] = [
+    ['missing', { type: 'object', required: ['missing'] }, /Required properties must be declared/],
+    ['unsafe', JSON.parse('{"type":"object","properties":{"__proto__":{"type":"string"}}}'), /Unsafe capability JSON Schema property/],
+    ['active', active, /accessor or hidden property/],
+    ['proxy', new Proxy({ type: 'object' }, { getOwnPropertyDescriptor() {
+      proxyCalls++; throw new Error('Proxy trap ran');
+    } }), /contains a Proxy/],
+    ['text-budget', { type: 'object', description: 'x'.repeat(65537) }, /text budget exceeded/],
+  ];
+  for (const [name, schema, error] of cases) {
+    assert.throws(() => runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+      name, version: '1', description: 'Invalid schema fixture', risk: 'read',
+      inputJsonSchema: schema as CapabilityJsonSchema, async execute() { return null; },
+    }] }), error);
+    assert.equal(runtime.describeCapability(name), undefined);
+  }
+  assert.equal(getterCalls, 0);
+  assert.equal(proxyCalls, 0);
+});
+
 test('modern MCP discovers nested canonical schema and leaves runtime as the governance boundary', async t => {
   let authorizations = 0;
   const runtime = new OperatorRuntime({ authorizer: { async authorize() { authorizations++; return { decision: 'allow' }; } } });

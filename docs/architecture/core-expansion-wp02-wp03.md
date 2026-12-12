@@ -5,6 +5,11 @@ title: Core expansion WP-02 and WP-03
 
 Status: implementation in `feature/core-capability-expansion`; no trusted-branch adoption or package release is claimed.
 
+The WP-03 boundary discussion and development checkpoint below record the
+pre-decision state. The maintainer decision in ADR-0012 governs the implemented
+canonical schema contract; the combined qualification review records its current
+verification and governance disposition.
+
 ## Verified protocol and migration basis
 
 The [MCP 2026-07-28 tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) requires discoverable tool schemas and per-request metadata. The [versioning specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) replaces the modern handshake with per-request version metadata and `server/discover`; legacy 2025 revisions retain `initialize`. The stable TypeScript SDK v2 line supplies `@modelcontextprotocol/server` and `@modelcontextprotocol/client`. Its [v1 to v2 guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2) calls for package and transport import migration, Standard Schema objects for tool input, and explicit protocol negotiation when a client needs the modern revision. `serveStdio` supports the modern and legacy eras on one endpoint.

@@ -55,7 +55,8 @@ for (const mode of ['deny', 'malformed', 'throw'] as const) {
     const runtime = new OperatorRuntime({ authorizer: {
       async authorize(context) {
         authorizations += 1;
-        assert.equal(context.caller, undefined);
+        assert.equal(context.caller?.metadata?.transport, 'mcp');
+        assert.equal(context.caller?.subject, undefined);
         assert.equal(context.capability.risk, 'write');
         if (mode === 'throw') throw new Error('Policy unavailable');
         if (mode === 'malformed') return {} as Awaited<ReturnType<ExecutionAuthorizer['authorize']>>;

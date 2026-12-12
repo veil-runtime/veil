@@ -11,7 +11,11 @@ test('modern MCP uses native discovery and governed execution', async t => {
   let authorizations = 0;
   let executions = 0;
   const runtime = new OperatorRuntime({ authorizer: {
-    async authorize() { authorizations += 1; return { decision: 'allow' }; },
+    async authorize(context) {
+      assert.equal(context.caller?.metadata?.transport, 'mcp');
+      assert.equal(context.caller?.subject, undefined);
+      authorizations += 1; return { decision: 'allow' };
+    },
   } });
   const capability: Capability = {
     name: 'modern.echo', version: '1', description: 'Echo a value', risk: 'read',
@@ -37,7 +41,7 @@ test('modern MCP uses native discovery and governed execution', async t => {
   assert.deepEqual([authorizations, executions], [0, 0]);
 
   const result = await client.callTool({ name: 'modern.echo', arguments: { value: 'hello' } });
-  assert.notEqual(result.isError, true);
+  assert.notEqual(result.isError, true, JSON.stringify(result));
   assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify({ value: 'hello' }, null, 2) }]);
   assert.deepEqual([authorizations, executions], [1, 1]);
 });
@@ -149,4 +153,36 @@ test('modern MCP cannot turn a denied write into authority', async t => {
   assert.equal(job.status, 'failed');
   assert.ok(job.events.some(event => event.type === 'capability.denied'));
   assert.ok(!job.events.some(event => event.type === 'capability.started'));
+});
+
+test('modern MCP cancellation reaches runtime supervision before capability entry', async t => {
+  let enterAuthorization!: () => void;
+  const entered = new Promise<void>(resolve => { enterAuthorization = resolve; });
+  let releaseAuthorization!: () => void;
+  const release = new Promise<void>(resolve => { releaseAuthorization = resolve; });
+  let executions = 0;
+  const runtime = new OperatorRuntime({ authorizer: { async authorize() {
+    enterAuthorization(); await release; return { decision: 'allow' };
+  } } });
+  const name = 'modern.cancel';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', description: 'Cancellation fixture', risk: 'read',
+    async execute() { executions++; return { ok: true }; },
+  }] });
+  const server = createModernMcpServer(runtime);
+  const client = new Client({ name: 'modern-cancellation-test', version: '1' },
+    { versionNegotiation: { mode: 'auto' } });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { releaseAuthorization(); await client.close(); await server.close(); });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  const controller = new AbortController();
+  const call = client.callTool({ name, arguments: {} }, { signal: controller.signal });
+  await entered;
+  controller.abort();
+  await assert.rejects(call);
+  releaseAuthorization();
+  const [job] = await runtime.listJobs({ capability: name });
+  assert.equal(job.status, 'failed');
+  assert.equal(executions, 0);
 });

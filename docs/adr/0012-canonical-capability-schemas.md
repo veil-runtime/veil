@@ -13,6 +13,11 @@ documents using this explicitly supported subset:
 `enum`, and `const`. Every node has one type. The input root is an object.
 `enum` and `const` accept only scalar values matching that type and cannot be
 combined with numeric or string bounds.
+Required names must appear in `properties`. Schema objects and arrays must be
+passive JSON data: accessors, Proxies, symbols, shared objects and cycles are rejected
+before compilation. Registration rejects `__proto__`, `constructor` and
+`prototype` property names, nesting beyond 32 schema nodes, and schemas with
+more than 512 schema nodes, 2048 total values or 65536 text characters.
 Remote references, combinators, format assertions, regular expressions,
 defaults, coercion, and arbitrary extension keywords are unsupported and
 rejected during registration. Schemas are compiled with Ajv 8 under Draft

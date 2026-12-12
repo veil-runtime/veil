@@ -55,7 +55,7 @@ export class McpAdapter {
           ...(capability.outputJsonSchema?.type === 'object'
             ? { outputSchema: createCanonicalMcpInputSchema(capability.outputJsonSchema) } : {}),
         },
-        async (input: Record<string, unknown>) => {
+        async (input: Record<string, unknown>, extra: { signal: AbortSignal }) => {
           try {
             const plan: ExecutionPlan = {
               version: '1.0',
@@ -86,7 +86,8 @@ export class McpAdapter {
 
             const job =
               await this.runtime.executePlan(
-                plan
+                plan,
+                { caller: { metadata: { transport: 'mcp' } }, signal: extra.signal }
               );
 
             const step =

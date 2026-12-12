@@ -17,7 +17,7 @@ export function createModernMcpServer(runtime: OperatorRuntime): McpServer {
         : z.object(createMcpInputSchema(capability.inputSchema)),
       ...(capability.outputJsonSchema?.type === 'object'
         ? { outputSchema: createCanonicalMcpInputSchema(capability.outputJsonSchema) } : {}),
-    }, async (input) => {
+    }, async (input, context) => {
       try {
         const plan: ExecutionPlan = {
           version: '1.0',
@@ -30,7 +30,10 @@ export function createModernMcpServer(runtime: OperatorRuntime): McpServer {
             reason: 'Requested through MCP',
           }],
         };
-        const job = await runtime.executePlan(plan);
+        const job = await runtime.executePlan(plan, {
+          caller: { metadata: { transport: 'mcp' } },
+          signal: context.mcpReq.signal,
+        });
         const step = job.steps[0];
         if (!step) {
           return { isError: true, content: [{ type: 'text', text:
