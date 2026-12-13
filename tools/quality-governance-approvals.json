@@ -137,11 +137,11 @@
         },
         {
           "path": "package-lock.json",
-          "sha256": "b365763b77e4a55babff9673e11927f7d684bcd7eec5a87f59220f209f3b5a59"
+          "sha256": "2263f58a3b42084e757c13eab9ece75fb1d60add4b5926c59711eb810cffee5d"
         },
         {
           "path": "package.json",
-          "sha256": "1d15b9724654c034376ad62040d5a1c9a7b0071441ee99cbfe34a00b38f2b026"
+          "sha256": "f0b776fc160d223044d129cb471e4f3b2516412b9c97638e931f59c0f4b7354d"
         },
         {
           "path": "README.md",
