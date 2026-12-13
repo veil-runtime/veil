@@ -123,7 +123,7 @@ export class OpenAICompatiblePlannerProvider implements PlannerProvider {
 
   async plan(goal: string, context?: PlannerContext, signal?: AbortSignal): Promise<ExecutionPlan> {
     if (typeof goal !== 'string' || !goal.trim()) throw new Error('Planner goal is required');
-    const capabilities = capabilityRegistry.list();
+    const capabilities = context?.capabilities ?? capabilityRegistry.list();
     const advertised = new Map(capabilities.map(item => [item.name, item]));
     const body = JSON.stringify({ model: this.model, temperature: 0,
       max_tokens: this.limits.maxOutputTokens, response_format: { type: 'json_object' }, messages: [

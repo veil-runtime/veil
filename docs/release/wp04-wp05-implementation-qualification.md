@@ -21,6 +21,9 @@ event delivery use the selected state. `subscribe` selects that runtime's bus.
 state; it is idempotent. Omitted `state` retains shared legacy services. Planner,
 router and strategy registrations remain shared internal host configuration;
 every resulting plan still enters the owning runtime's admission boundary.
+The adoption review additionally passes the selected runtime's capability
+catalogue to the source-server planner and releases instance subscriptions on
+disposal, including subscriptions to the legacy shared event bus.
 
 This is host-controlled state separation, not tenant or hostile-code security
 isolation. No durable persistence, crash recovery, idempotency enforcement,
@@ -45,3 +48,21 @@ Combined governance review and renewal remain deferred. The five unresolved
 sites are the validator's fixed schema check, JobManager's governed execution
 entrance and two dispatch references, and OperatorRuntime's plan delegation.
 They require individual maintainer disposition against this exact candidate.
+
+## Adoption-preparation review, 2026-12-13
+
+The immutable adopted code baseline remains PR #126 merge `6027a1c`, which is
+an ancestor of the current `origin/develop`; PR #127 added the WP-02/WP-03
+adoption record after that merge. Review found two defects within WP-05 scope:
+the source-server planner advertised global capabilities during isolated runs,
+and a disposed shared runtime retained its subscriptions. Both are corrected
+without changing execution admission, authorization, or provider authority.
+
+`npm run check` passed outside the sandbox: 554/554 tests, typecheck, package
+and consumer verification, and production audit. The sandbox run failed the
+same six process-level integration files recorded above. `npm run quality --
+--base 6027a1c` exited 2, review required: source 7140 to 7242 lines (net
++102), tests 6950 to 7146 (net +196), harness unchanged. The same four test
+files remain review-required controls; five Core scanner sites and invalidated
+context-bound approvals require maintainer renewal. The fixed base, scanner,
+allowances, and approval manifest were not changed.

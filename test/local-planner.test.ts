@@ -41,6 +41,21 @@ test('local planner: bounded request advertises passive metadata, pins versions 
   assert.equal((await runtime.executePlan(plan)).status, 'completed');
 });
 
+test('local planner: runtime catalogue overrides shared capability discovery', async t => {
+  const isolatedName = 'isolated.catalogue.fixture';
+  t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+    const body = JSON.parse(options.body as string);
+    const data = JSON.parse(body.messages[1].content);
+    assert.deepEqual(data.capabilities.map((item: { name: string }) => item.name), [isolatedName]);
+    return response({ steps: [{ capability: isolatedName }] });
+  });
+  const plan = await planner().plan('Inspect isolated fixture', {
+    capabilities: [{ name: isolatedName, version: '1', risk: 'read', description: 'isolated', inputSchema: {} }],
+  });
+  assert.equal(plan.steps[0]?.capability, isolatedName);
+  assert.equal(plan.steps[0]?.capabilityVersion, '1');
+});
+
 test('local planner: model writes remain default-denied and input validation precedes authority', async t => {
   t.mock.method(globalThis, 'fetch', async () => response({ steps: [{ capability: write, input: {} }] }));
   const before = starts;

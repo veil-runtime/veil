@@ -105,6 +105,7 @@ export class OperatorRuntime {
   private disposed = false;
   private submissions = 0;
   private pendingWork = 0;
+  private readonly subscriptions = new Set<() => void>();
 
   constructor(
     options: OperatorRuntimeOptions = {}
@@ -263,6 +264,7 @@ export class OperatorRuntime {
       const strategy = plannerStrategyRegistry.get(selection.strategy);
       if (!strategy) throw new Error(`Planner strategy not found: ${selection.strategy}`);
       const context = await wait(() => this.memory.getPlannerContext(goal));
+      context.capabilities = this.registry.list();
       const plan = await wait(() => strategy.execute({ goal, planner: options.planner, context,
         ...(supervision ? { signal: supervision.signal } : {}),
       }));
@@ -308,7 +310,13 @@ export class OperatorRuntime {
 
   subscribe(type: RuntimeEventType | '*', handler: EventSubscriber): () => void {
     this.assertOpen();
-    return this.events.subscribe(type, handler);
+    const unsubscribe = this.events.subscribe(type, handler);
+    const owned = () => {
+      if (!this.subscriptions.delete(owned)) return;
+      unsubscribe();
+    };
+    this.subscriptions.add(owned);
+    return owned;
   }
 
   dispose(): void {
@@ -317,6 +325,7 @@ export class OperatorRuntime {
       throw new Error('Runtime has active work');
     }
     this.disposed = true;
+    for (const unsubscribe of this.subscriptions) unsubscribe();
     if (this.ownedStore) {
       this.events.clear();
       this.registry.clear();

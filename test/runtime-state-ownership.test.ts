@@ -101,3 +101,38 @@ test('isolated run draws planning history from its own Job store', async t => {
   assert.deepEqual(observed, [0, 1]);
   a.dispose(); b.dispose();
 });
+
+test('isolated run passes only its capability catalogue to planning', async t => {
+  const a = new OperatorRuntime({ state: 'isolated' });
+  const b = new OperatorRuntime({ state: 'isolated' });
+  const nameA = `owned.catalogue.a.${randomUUID()}`;
+  const nameB = `owned.catalogue.b.${randomUUID()}`;
+  const plan = fixture(a, nameA, async () => 'A');
+  fixture(b, nameB, async () => 'B');
+  const strategy = `owned.catalogue.${randomUUID()}`;
+  plannerStrategyRegistry.register({ id: strategy, type: 'test', async execute(request) {
+    assert.deepEqual(request.context?.capabilities?.map(item => item.name), [nameA]);
+    return plan;
+  } });
+  t.mock.method(plannerRouterRegistry, 'getDefault', () => ({ async select() { return { strategy }; } }));
+  assert.equal((await a.run('catalogue')).result, 'A');
+  a.dispose(); b.dispose();
+});
+
+test('disposing a shared runtime releases only its subscriptions', async () => {
+  const a = new OperatorRuntime();
+  const b = new OperatorRuntime();
+  const name = `shared.subscription.${randomUUID()}`;
+  const plan = fixture(b, name, async () => 'done');
+  let deliveriesA = 0;
+  let deliveriesB = 0;
+  const unsubscribeA = a.subscribe('job.completed', () => { deliveriesA++; });
+  b.subscribe('job.completed', () => { deliveriesB++; });
+  a.dispose();
+  unsubscribeA();
+  await b.executePlan(plan);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(deliveriesA, 0);
+  assert.equal(deliveriesB, 1);
+  b.dispose();
+});
