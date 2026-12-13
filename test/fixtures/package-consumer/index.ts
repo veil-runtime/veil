@@ -12,7 +12,13 @@ import {
   type ExecutionPlan,
   type OperatorRuntimeOptions,
   type ExecutePlanOptions,
+  type EffectDeclaration,
+  type EventSubscriber,
+  type JobEventType,
+  type JobListFilter,
+  type RecoveryRecord,
   type RunJobOptions,
+  type RuntimeEventType,
 } from '@veil-runtime/core';
 
 const capability = createCapability<{ value: string }, string>({
@@ -56,6 +62,10 @@ const authorizer: ExecutionAuthorizer = {
 
 const runtimeOptions: OperatorRuntimeOptions = { authorizer, maxPlanSteps: 1, maxActiveExecutions: 1 };
 const runtime = new OperatorRuntime(runtimeOptions);
+const effect: EffectDeclaration = { sideEffects: 'none', replaySafety: 'safe' };
+const recover: () => Promise<RecoveryRecord[]> = () => runtime.reconcileInterrupted();
+void effect;
+void recover;
 runtime.use(fixtureModule);
 export const mcpAdapter = new McpAdapter(runtime);
 
@@ -78,9 +88,24 @@ export async function validateConsumer(): Promise<void> {
     const diagnostic: PlanAdmissionError = error;
     if (diagnostic.issues[0].code !== 'EMPTY_PLAN') throw new Error('Wrong issue');
   }
+  const eventType: RuntimeEventType = 'job.completed';
+  const correlations: string[] = [];
+  const observer: EventSubscriber = event => {
+    if (event.type === eventType && event.jobId) correlations.push(event.jobId);
+  };
+  const unsubscribe = runtime.subscribe(eventType, observer);
   const job = await runtime.executePlan(plan);
+  unsubscribe();
   if (job.status !== 'completed') {
     throw new Error(`Unexpected status: ${job.status}: ${job.error ?? 'unknown error'}`);
+  }
+  const filter: JobListFilter = { status: 'completed', capability: capability.name };
+  if (!(await runtime.listJobs(filter)).some(item => item.id === job.id)) {
+    throw new Error('Public Job filtering failed');
+  }
+  const jobEvent: JobEventType = 'job.completed';
+  if (eventType !== jobEvent || correlations.length !== 1 || correlations[0] !== job.id) {
+    throw new Error('Public event correlation failed');
   }
   const controller = new AbortController();
   controller.abort();
