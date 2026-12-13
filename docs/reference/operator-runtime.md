@@ -176,8 +176,50 @@ runtime.dispose();
 
 The host constructs and disposes the isolated runtime. Disposal refuses to clear
 state while submissions or tracked work remain active; retry after the work
-settles. In-memory Jobs disappear on disposal. Durable persistence and recovery
-are outside this option.
+settles. In-memory Jobs disappear on disposal.
+
+## Optional durable execution state (WP-06/WP-07 development)
+
+`OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path } })`
+owns a durable SQLite Job store at the trusted host path. The runtime closes it
+on disposal; a second runtime in the same process cannot open that path while
+the first owns it. Hosts must arrange exclusive ownership across processes
+before calling `reconcileInterrupted()`. Different paths remain isolated.
+Omitting `persistence` preserves the existing in-memory/shared behavior and
+requires no new service.
+
+For this mode, a trusted host may pass `idempotencyKey` in `run` or `executePlan`
+options. It must be a nonempty string of at most 256 characters. Job creation
+and key reservation commit in one SQLite transaction. A duplicate rejects with
+`code: 'DUPLICATE_EXECUTION'` and the reserved `jobId`, including after reopen;
+it never enters a second capability. The plan's existing `idempotencyKey` and
+step keys remain metadata and do not reserve anything. A `run` request can
+perform routing and planning before duplicate reservation; it cannot dispatch
+a duplicate capability. Keys are scoped to one database path and are never
+automatically released or reused.
+
+The trusted host can declare per-capability effects in `effects`, keyed by
+registered capability name, using `{ sideEffects: 'none' | 'possible',
+replaySafety: 'safe' | 'unsafe' }`. Omitted entries are conservatively
+`possible`/`unsafe`; `none` requires `safe`. These declarations inform recovery
+reports only. They do not lower capability risk, grant authorization or prove
+that the actual provider operation had no effects.
+
+The durable store checkpoints the executing state before step entry, records
+an invocation receipt before `capability.execute`, and records settlement after
+successful output validation. `reconcileInterrupted()` classifies persisted
+Jobs as completed, failed, interrupted or uncertain and marks unfinished Jobs
+failed/inconclusive. Each report includes all observed invocation/settlement
+receipts so an interrupted Job still exposes earlier steps that may have had
+external effects. An invocation without a settled receipt is **uncertain**
+even when declared replay safe. Reconciliation never invokes a capability or
+retries a Job. A returned failure can have external effects; terminal write
+failure can leave an earlier checkpoint for later reconciliation. SQLite uses
+JSON snapshots and does not guarantee round trips for arbitrary V1 values.
+The live admitted Job supplies authorization and capability input; stored JSON
+is never reloaded as an instruction for that execution.
+There is no exactly-once external execution claim, distributed path lock,
+durable event outbox, automatic retry or crash-proof result notification.
 
 Related: [execution lifecycle](../architecture/execution-lifecycle.html), [authorization](../concepts/authorization.html), [jobs](../concepts/jobs-and-outcomes.html).
 
