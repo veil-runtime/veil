@@ -338,3 +338,14 @@ authorization denial, post-admission resolution and provider failures are not
 admission diagnostics. Persistence failures can still reject after invocation.
 `run` planning errors precede this boundary and must not be classified as current
 submission evidence merely by applying the predicate.
+
+### Explicit graph execution (development WP-08)
+
+`OperatorRuntimeOptions.maxConcurrentSteps` bounds simultaneously active steps
+within one explicitly dependent plan; the default is 1. Legacy plans without
+`dependsOn` continue sequentially. The existing per-submission deadline,
+cancellation and `maxActiveExecutions` capacity apply to the entire graph.
+Each step passes the same input validation and authorizer gate before entry.
+Durable graph invocations record per-step receipts through the Job's serialized
+transition owner. Cancellation or failure prevents new entry, but cannot undo
+or prove settlement of already invoked external work.

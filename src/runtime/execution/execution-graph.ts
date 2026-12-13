@@ -33,19 +33,28 @@ export function validateExecutionGraph(steps: readonly GraphStep[]): readonly Gr
     }
     edges.push(valid);
   }
-  const state = new Uint8Array(steps.length);
-  const visit = (position: number): void => {
-    if (state[position] === 2) return;
-    state[position] = 1;
-    for (const dependency of edges[position]) {
-      const predecessor = index.get(dependency)!;
-      if (state[predecessor] === 1) {
-        issues.push({ stepIndex: position, dependency, code: 'CYCLIC_DEPENDENCY' });
-      } else if (state[predecessor] === 0) visit(predecessor);
+  const indegree = edges.map(dependencies => dependencies.length);
+  const successors = steps.map(() => [] as number[]);
+  for (const [position, dependencies] of edges.entries()) {
+    for (const dependency of dependencies) successors[index.get(dependency)!].push(position);
+  }
+  const ready: number[] = [];
+  for (let position = 0; position < steps.length; position++) {
+    if (indegree[position] === 0) ready.push(position);
+  }
+  let visited = 0;
+  for (let cursor = 0; cursor < ready.length; cursor++) {
+    const position = ready[cursor];
+    visited++;
+    for (const successor of successors[position]) {
+      if (--indegree[successor] === 0) ready.push(successor);
     }
-    state[position] = 2;
-  };
-  for (let position = 0; position < steps.length; position++) if (state[position] === 0) visit(position);
+  }
+  if (visited !== steps.length) {
+    const position = indegree.findIndex(value => value > 0);
+    const dependency = edges[position].find(id => indegree[index.get(id)!] > 0);
+    issues.push({ stepIndex: position, dependency, code: 'CYCLIC_DEPENDENCY' });
+  }
   return issues;
 }
 

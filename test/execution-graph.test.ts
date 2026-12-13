@@ -23,7 +23,7 @@ test('rejects a cycle across forward declared steps', () => {
     { id: 'a', dependsOn: ['b'] },
     { id: 'b', dependsOn: ['c'] },
     { id: 'c', dependsOn: ['a'] },
-  ]), [{ stepIndex: 2, dependency: 'a', code: 'CYCLIC_DEPENDENCY' }]);
+  ]), [{ stepIndex: 0, dependency: 'b', code: 'CYCLIC_DEPENDENCY' }]);
 });
 
 test('bounded scheduler overlaps independent work and waits for prerequisites', async () => {

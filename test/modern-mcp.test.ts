@@ -213,3 +213,20 @@ test('descriptor resources require an explicit bounded allowlist and never execu
   assert.deepEqual(JSON.parse('text' in content ? content.text : ''), runtime.describeCapability(name));
   assert.equal(executions, 0);
 });
+
+test('opt-in descriptor resource remains readable on modern protocol revision', async t => {
+  const client = new Client({ name: 'resource-modern-test', version: '1' },
+    { versionNegotiation: { mode: { pin: '2026-07-28' } } });
+  const transport = new StdioClientTransport({ command: process.execPath,
+    args: [join(__dirname, '../src/integrations/mcp/stdio-server.js')],
+    cwd: process.cwd(),
+    env: { ...process.env, VEIL_MCP_RESOURCE_CAPABILITIES: '["filesystem.file.read"]' } as Record<string, string> });
+  t.after(async () => { await client.close(); });
+  await client.connect(transport);
+  const { resources } = await client.listResources();
+  assert.deepEqual(resources.map(resource => resource.name), ['filesystem.file.read']);
+  const result = await client.readResource({ uri: resources[0].uri });
+  assert.equal(result.contents[0].mimeType, 'application/json');
+  assert.equal(JSON.parse('text' in result.contents[0] ? result.contents[0].text : '').name,
+    'filesystem.file.read');
+});

@@ -162,7 +162,8 @@ export function validateStepInput(
 
 export function validatePlan(
   steps: readonly ExecutionStep[],
-  registry: CapabilityRegistry = capabilityRegistry
+  registry: CapabilityRegistry = capabilityRegistry,
+  graph = false
 ): PlanValidationResult {
   const errors: PlanValidationError[] = [];
   const seenStepIds = new Set<string>();
@@ -207,7 +208,11 @@ export function validatePlan(
     for (const reference of references) {
       try {
         const { stepId } = parseResultReference(reference);
-        if (!seenStepIds.has(stepId)) {
+        if (graph && !(Array.isArray(step.dependsOn) && step.dependsOn.includes(stepId))) {
+          errors.push({ stepId: step.id, capability: step.capability,
+            code: 'RESULT_REFERENCE_NOT_DEPENDENCY',
+            message: `Graph result reference requires dependency on ${stepId}` });
+        } else if (!seenStepIds.has(stepId) && !graph) {
           errors.push({
             stepId: step.id,
             capability: step.capability,

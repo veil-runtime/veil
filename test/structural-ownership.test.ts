@@ -203,7 +203,7 @@ test('proxies retain single structural reads without freezing or enumerating cal
   const job = await new OperatorRuntime().executePlan(proxied);
   assert.equal(job.status, 'completed');
   assert.equal(stepsReads, 1);
-  assert.deepEqual(reads, ['id', 'capability', 'capabilityVersion', 'input', 'reason', 'idempotencyKey']);
+  assert.deepEqual(reads, ['id', 'capability', 'capabilityVersion', 'input', 'reason', 'idempotencyKey', 'dependsOn']);
 });
 
 for (const field of ['steps', 'goal', 'idempotencyKey', 'id', 'capability', 'capabilityVersion', 'input', 'reason']) {

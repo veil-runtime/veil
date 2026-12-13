@@ -71,6 +71,8 @@ export interface OperatorRuntimeOptions {
   readonly maxPlanSteps?: number;
   /** Trusted host limit on active submissions owned by this runtime instance. */
   readonly maxActiveExecutions?: number;
+  /** Trusted maximum simultaneous graph steps per Job. */
+  readonly maxConcurrentSteps?: number;
   /** Opt in to instance-owned in-memory capabilities, jobs, and events. */
   readonly state?: 'shared' | 'isolated';
   /** Optional instance-owned durable Job and execution receipt database. */
@@ -106,6 +108,7 @@ export class OperatorRuntime {
   private readonly planVersions: ReadonlySet<string>;
   private readonly maxPlanSteps?: number;
   private readonly maxActiveExecutions?: number;
+  private readonly maxConcurrentSteps: number;
   private activeExecutions = 0;
   private readonly registry: CapabilityRegistry;
   private readonly manager: JobManager;
@@ -130,6 +133,9 @@ export class OperatorRuntime {
     }
     validateLimit('maxPlanSteps', options.maxPlanSteps);
     validateLimit('maxActiveExecutions', options.maxActiveExecutions);
+    if (options.maxConcurrentSteps !== undefined && (!Number.isSafeInteger(options.maxConcurrentSteps) || options.maxConcurrentSteps < 1)) {
+      throw new Error('maxConcurrentSteps must be a positive safe integer');
+    }
     const versions = options.planVersions ?? ['1.0'];
     if (!Array.isArray(versions) || versions.length === 0 ||
       versions.findIndex(version => version !== '1.0' && version !== '2.0') !== -1 ||
@@ -164,6 +170,7 @@ export class OperatorRuntime {
     const maxActiveExecutions = options.maxActiveExecutions;
     this.maxPlanSteps = maxPlanSteps;
     this.maxActiveExecutions = maxActiveExecutions;
+    this.maxConcurrentSteps = options.maxConcurrentSteps ?? 1;
     this.authorizer =
       options.authorizer ??
       defaultExecutionAuthorizer;
@@ -209,7 +216,7 @@ export class OperatorRuntime {
   ): Promise<Job> {
     return this.withSubmission(options, (supervision, trackWork, admissionOwner) =>
       this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey));
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey, this.maxConcurrentSteps));
   }
 
   private async withSubmission<T>(
@@ -297,7 +304,7 @@ export class OperatorRuntime {
       }));
       supervision?.checkpoint();
       return this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey);
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey, this.maxConcurrentSteps);
     });
   }
 

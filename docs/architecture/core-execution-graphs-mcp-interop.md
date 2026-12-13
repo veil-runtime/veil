@@ -42,8 +42,40 @@ Resource exposure may project only existing explicitly exposed, bounded capabili
 
 The v2 inbound adapter optionally accepts `resourceCapabilities`, an explicit list of at most 32 names from its construction-time capability inventory. Each selected name registers one static `veil://capabilities/` JSON resource containing the same detached `CapabilityDescriptor` returned by runtime discovery. The descriptor is limited to 65536 JSON characters. Reads neither invoke nor authorize a capability and cannot claim a caller identity. Without the option the resource inventory is empty. Existing tool inventory, v1 adapter, transports and execution governance are unchanged. Templates and prompts have no natural Veil contract source and remain deferred.
 
-## WP-08 scheduler development checkpoint
+## WP-08 scheduler development checkpoint (superseded by integrated boundary)
 
 A bounded internal graph scheduler now overlaps independent callbacks, waits for declared prerequisites, and stops new callback admission after failure or a failed supervision checkpoint. It returns completed, failed and skipped indices in declared order. It is not yet connected to `JobManager`: doing so requires moving each callback's validation/authorization, durable invocation and settlement receipts, event publication and terminal selection behind the authorized single transition owner. Until that integration is complete, existing plans retain their sequential behavior and no graph capability is exposed.
 
 Verification at `b090b75`: `npm run check` passed outside the restricted sandbox, including 566/566 tests, typecheck and installed package checks. `npm run quality -- --base dac4e0e` exited 2, review required. Compared with that fixed trusted base, source is net +382 physical lines, tests net +264, harness net 0; the graph and modern MCP tests require review, alongside pre-adoption WP-06/WP-07 governance findings. This does not renew governance or qualify integration.
+
+## Integrated development boundary
+
+Graph plans now extend `ExecutionStep` with optional `dependsOn` and use the
+existing `JobManager` step body. Legacy plans retain its sequential loop. The
+bounded scheduler invokes the same step body for ready graph nodes, while one
+serialized transition queue owns Job mutation, event insertion, invocation and
+settlement checkpoint writes. Dependants wait for recorded successful
+settlement. Cancellation, deadline and failure stop new scheduling; tracked
+external work retains host capacity after logical termination. A missing
+settlement receipt or unsettled capability yields an inconclusive failure, and
+recovery never replays effects. `maxConcurrentSteps` is a trusted host limit.
+
+For MCP, [the TypeScript SDK resource guide](https://ts.sdk.modelcontextprotocol.io/v2/servers/resources)
+identifies fixed-URI registration and URI-echoing read contents; the adapter
+uses that path for bounded descriptor snapshots. The 2026-07-28 response cache
+hints default to private/immediately stale in the SDK, consistent with the
+conservative disclosure boundary. Both 2025 and 2026 protocol tests read the
+opt-in descriptor. The descriptor is an existing discovery projection, not a
+new identity claim or execution grant. No resource template or prompt has a
+Veil-owned source, so neither is registered.
+
+## Local qualification of integrated candidate
+
+`npm run check` passed on the integrated candidate: 575/575 tests, typecheck,
+package and installed-consumer verification, byte-identical repeat pack and
+production audit with zero vulnerabilities. `npm run quality -- --base dac4e0e`
+exited 2, review required. Source is net +455 physical lines, tests net +453,
+harness net 0 against the unchanged trusted base. The new graph runtime test
+and changed graph, MCP and structural tests require verification-control review.
+Pre-adoption WP-06/WP-07 governance context remains invalidated. No approval
+renewal, hosted adoption or integration qualification is claimed.
