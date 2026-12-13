@@ -47,4 +47,19 @@ control changes. Source growth was +102 net physical lines, tests +196 and
 harness -6 (the exact-inventory assertion). The comparison base was not moved
 to make the gate pass.
 
-PR and post-adoption evidence will be recorded after hosted qualification.
+## Hosted adoption and immutable verification
+
+PR #128 merged into `develop` on 2026-12-13 as
+`ab8b8f8912d8d02b63cf71cccf4139eb2eb260ff`. Hosted CI passed the Node 24
+build and filesystem security jobs on Ubuntu, macOS and Windows before merge.
+The merge includes this governance record and the exact reviewed source and
+control changes; it is the immutable synchronized development baseline for
+coordinated WP-06 and WP-07 work.
+
+After synchronizing local `develop` to that exact commit, `npm run check`
+passed again with 554/554 tests and package verification.
+`npm run quality -- --base ab8b8f8912d8d02b63cf71cccf4139eb2eb260ff`
+exited 0 with zero source, test and harness delta. This post-adoption result
+does not erase the fixed-`6027a1c` pre-adoption exit 2. The scanner and trusted
+comparison baseline were not changed to produce a passing candidate result.
+No package was published or released.
