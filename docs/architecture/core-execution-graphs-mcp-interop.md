@@ -41,3 +41,7 @@ Resource exposure may project only existing explicitly exposed, bounded capabili
 ## WP-09 descriptor resource implementation
 
 The v2 inbound adapter optionally accepts `resourceCapabilities`, an explicit list of at most 32 names from its construction-time capability inventory. Each selected name registers one static `veil://capabilities/` JSON resource containing the same detached `CapabilityDescriptor` returned by runtime discovery. The descriptor is limited to 65536 JSON characters. Reads neither invoke nor authorize a capability and cannot claim a caller identity. Without the option the resource inventory is empty. Existing tool inventory, v1 adapter, transports and execution governance are unchanged. Templates and prompts have no natural Veil contract source and remain deferred.
+
+## WP-08 scheduler development checkpoint
+
+A bounded internal graph scheduler now overlaps independent callbacks, waits for declared prerequisites, and stops new callback admission after failure or a failed supervision checkpoint. It returns completed, failed and skipped indices in declared order. It is not yet connected to `JobManager`: doing so requires moving each callback's validation/authorization, durable invocation and settlement receipts, event publication and terminal selection behind the authorized single transition owner. Until that integration is complete, existing plans retain their sequential behavior and no graph capability is exposed.

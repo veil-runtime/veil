@@ -48,3 +48,50 @@ export function validateExecutionGraph(steps: readonly GraphStep[]): readonly Gr
   for (let position = 0; position < steps.length; position++) if (state[position] === 0) visit(position);
   return issues;
 }
+
+/** Bounded scheduler; callers retain sole ownership of state transitions in runStep. */
+export async function scheduleExecutionGraph(
+  steps: readonly GraphStep[],
+  limit: number,
+  runStep: (stepIndex: number) => Promise<void>,
+  checkpoint: () => void = () => {}
+): Promise<{ readonly completed: readonly number[]; readonly failed: readonly number[]; readonly skipped: readonly number[] }> {
+  if (!Number.isSafeInteger(limit) || limit < 1) throw new Error('Graph concurrency limit must be positive');
+  const issues = validateExecutionGraph(steps);
+  if (issues.length) throw new Error(`Invalid execution graph: ${issues[0].code}`);
+  const completed = new Set<number>();
+  const failed = new Set<number>();
+  const skipped = new Set<number>();
+  const active = new Map<number, Promise<void>>();
+  const positions = new Map(steps.map((step, position) => [step.id, position]));
+  let stopped = false;
+  while (completed.size + failed.size + skipped.size < steps.length) {
+    try { checkpoint(); } catch { stopped = true; }
+    if (!stopped) {
+      for (const [position, step] of steps.entries()) {
+        if (active.size >= limit) break;
+        if (completed.has(position) || failed.has(position) || skipped.has(position) || active.has(position)) continue;
+        const predecessors = (step.dependsOn ?? []).map(id => positions.get(id)!);
+        if (predecessors.some(index => failed.has(index) || skipped.has(index))) {
+          skipped.add(position); continue;
+        }
+        if (!predecessors.every(index => completed.has(index))) continue;
+        try { checkpoint(); } catch { stopped = true; break; }
+        const work = Promise.resolve().then(() => runStep(position)).then(
+          () => { completed.add(position); },
+          () => { failed.add(position); stopped = true; }
+        ).finally(() => { active.delete(position); });
+        active.set(position, work);
+      }
+    }
+    if (active.size === 0) {
+      for (let position = 0; position < steps.length; position++) {
+        if (!completed.has(position) && !failed.has(position)) skipped.add(position);
+      }
+      break;
+    }
+    await Promise.race(active.values());
+  }
+  return { completed: [...completed].sort((a, b) => a - b),
+    failed: [...failed].sort((a, b) => a - b), skipped: [...skipped].sort((a, b) => a - b) };
+}
