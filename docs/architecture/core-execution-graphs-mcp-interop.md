@@ -37,3 +37,7 @@ A single Job transition owner serializes all step state changes, durable receipt
 ## Maintainer architecture decision — MCP mapping
 
 Resource exposure may project only existing explicitly exposed, bounded capability metadata or canonical schemas, with the same visibility and no execution authority. Resource templates and prompts remain deferred if no Veil-owned source maps naturally. Improve only applicable discovery and lifecycle behavior within the current transport and caller provenance boundary.
+
+## WP-09 descriptor resource implementation
+
+The v2 inbound adapter optionally accepts `resourceCapabilities`, an explicit list of at most 32 names from its construction-time capability inventory. Each selected name registers one static `veil://capabilities/` JSON resource containing the same detached `CapabilityDescriptor` returned by runtime discovery. The descriptor is limited to 65536 JSON characters. Reads neither invoke nor authorize a capability and cannot claim a caller identity. Without the option the resource inventory is empty. Existing tool inventory, v1 adapter, transports and execution governance are unchanged. Templates and prompts have no natural Veil contract source and remain deferred.

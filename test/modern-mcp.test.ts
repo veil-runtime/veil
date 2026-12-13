@@ -186,3 +186,30 @@ test('modern MCP cancellation reaches runtime supervision before capability entr
   assert.equal(job.status, 'failed');
   assert.equal(executions, 0);
 });
+
+test('descriptor resources require an explicit bounded allowlist and never execute', async t => {
+  let executions = 0;
+  const runtime = new OperatorRuntime({ state: 'isolated' });
+  const name = 'resource.echo';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', description: 'Read-only descriptor', risk: 'write',
+    inputJsonSchema: { type: 'object', properties: { value: { type: 'string' } } },
+    async execute() { executions++; },
+  }] });
+  assert.throws(() => createModernMcpServer(runtime, { resourceCapabilities: ['unknown'] }), /not exposed/);
+  assert.throws(() => createModernMcpServer(runtime, { resourceCapabilities: [name, name] }), /allowlist/);
+  const server = createModernMcpServer(runtime, { resourceCapabilities: [name] });
+  const client = new Client({ name: 'resource-test', version: '1' },
+    { versionNegotiation: { mode: 'auto' } });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  t.after(async () => { await client.close(); await server.close(); runtime.dispose(); });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  const { resources } = await client.listResources();
+  assert.deepEqual(resources.map(resource => resource.name), [name]);
+  const read = await client.readResource({ uri: resources[0].uri });
+  const content = read.contents[0];
+  assert.equal(content.mimeType, 'application/json');
+  assert.deepEqual(JSON.parse('text' in content ? content.text : ''), runtime.describeCapability(name));
+  assert.equal(executions, 0);
+});
