@@ -7,6 +7,8 @@ import { JobListFilter } from './jobs/job-store.js';
 import { JobManager, jobManager } from './jobs/job-manager.js';
 import { JobMemory, jobMemory } from './jobs/job-memory.js';
 import { InMemoryJobStore } from './jobs/job-store.js';
+import { DurableSQLiteJobStore } from '../providers/storage/sqlite-job-store.js';
+import type { EffectDeclaration, RecoveryRecord } from './jobs/durable-execution-store.js';
 import { MemoryEventBus, runtimeEventBus } from './events/memory-event-bus.js';
 import type { RuntimeEventType } from './events/runtime-event.js';
 import type { EventSubscriber } from './events/event-subscriber.js';
@@ -48,6 +50,8 @@ export interface RunJobOptions {
   signal?: AbortSignal;
   /** End-to-end budget in milliseconds, beginning at run submission. */
   timeoutMs?: number;
+  /** Trusted host reservation key; requires optional durable persistence. */
+  idempotencyKey?: string;
 }
 
 export interface ExecutePlanOptions {
@@ -56,6 +60,8 @@ export interface ExecutePlanOptions {
   signal?: AbortSignal;
   /** Integer execution budget from 0 through 2147483647 milliseconds. */
   timeoutMs?: number;
+  /** Trusted host reservation key; requires optional durable persistence. */
+  idempotencyKey?: string;
 }
 
 export interface OperatorRuntimeOptions {
@@ -67,6 +73,10 @@ export interface OperatorRuntimeOptions {
   readonly maxActiveExecutions?: number;
   /** Opt in to instance-owned in-memory capabilities, jobs, and events. */
   readonly state?: 'shared' | 'isolated';
+  /** Optional instance-owned durable Job and execution receipt database. */
+  readonly persistence?: { readonly kind: 'sqlite'; readonly path: string };
+  /** Trusted per-capability effect claims used only for recovery reports. */
+  readonly effects?: Readonly<Record<string, EffectDeclaration>>;
 }
 
 function validateLimit(name: string, value: number | undefined): void {
@@ -102,6 +112,8 @@ export class OperatorRuntime {
   private readonly memory: JobMemory;
   private readonly events: MemoryEventBus;
   private readonly ownedStore?: InMemoryJobStore;
+  private readonly durable?: DurableSQLiteJobStore;
+  private readonly ownsState: boolean;
   private disposed = false;
   private submissions = 0;
   private pendingWork = 0;
@@ -113,12 +125,35 @@ export class OperatorRuntime {
     if (options.state !== undefined && options.state !== 'shared' && options.state !== 'isolated') {
       throw new Error('state must be shared or isolated');
     }
+    if (options.persistence && (options.state !== 'isolated' || options.persistence.kind !== 'sqlite')) {
+      throw new Error('Durable persistence requires isolated state and sqlite kind');
+    }
+    validateLimit('maxPlanSteps', options.maxPlanSteps);
+    validateLimit('maxActiveExecutions', options.maxActiveExecutions);
+    const versions = options.planVersions ?? ['1.0'];
+    if (!Array.isArray(versions) || versions.length === 0 ||
+      versions.findIndex(version => version !== '1.0' && version !== '2.0') !== -1 ||
+      new Set(versions).size !== versions.length) {
+      throw new Error('planVersions must contain unique supported semantic versions');
+    }
+    const effects = new Map<string, EffectDeclaration>();
+    for (const [name, effect] of Object.entries(options.effects ?? {})) {
+      if (!name || !effect || !['none', 'possible'].includes(effect.sideEffects) ||
+        !['safe', 'unsafe'].includes(effect.replaySafety) ||
+        (effect.sideEffects === 'none' && effect.replaySafety !== 'safe')) {
+        throw new Error('Invalid capability effect declaration');
+      }
+      effects.set(name, Object.freeze({ sideEffects: effect.sideEffects, replaySafety: effect.replaySafety }));
+    }
+    this.ownsState = options.state === 'isolated';
     if (options.state === 'isolated') {
       this.registry = new CapabilityRegistry();
-      this.ownedStore = new InMemoryJobStore();
+      if (options.persistence) this.durable = new DurableSQLiteJobStore(options.persistence.path);
+      else this.ownedStore = new InMemoryJobStore();
+      const store = this.durable ?? this.ownedStore!;
       this.events = new MemoryEventBus();
-      this.manager = new JobManager(this.registry, this.ownedStore, this.events);
-      this.memory = new JobMemory(this.ownedStore);
+      this.manager = new JobManager(this.registry, store, this.events, this.durable, effects);
+      this.memory = new JobMemory(store);
     } else {
       this.registry = capabilityRegistry;
       this.manager = jobManager;
@@ -127,22 +162,11 @@ export class OperatorRuntime {
     }
     const maxPlanSteps = options.maxPlanSteps;
     const maxActiveExecutions = options.maxActiveExecutions;
-    validateLimit('maxPlanSteps', maxPlanSteps);
-    validateLimit('maxActiveExecutions', maxActiveExecutions);
     this.maxPlanSteps = maxPlanSteps;
     this.maxActiveExecutions = maxActiveExecutions;
     this.authorizer =
       options.authorizer ??
       defaultExecutionAuthorizer;
-    const versions = options.planVersions ?? ['1.0'];
-    if (
-      !Array.isArray(versions) ||
-      versions.length === 0 ||
-      versions.findIndex((version) => version !== '1.0' && version !== '2.0') !== -1 ||
-      new Set(versions).size !== versions.length
-    ) {
-      throw new Error('planVersions must contain unique supported semantic versions');
-    }
     this.planVersions = new Set(versions);
   }
 
@@ -185,7 +209,7 @@ export class OperatorRuntime {
   ): Promise<Job> {
     return this.withSubmission(options, (supervision, trackWork, admissionOwner) =>
       this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork));
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey));
   }
 
   private async withSubmission<T>(
@@ -194,6 +218,9 @@ export class OperatorRuntime {
       trackWork: TrackExecutionWork | undefined, admissionOwner: object) => Promise<T>
   ): Promise<T> {
     this.assertOpen();
+    if (options.idempotencyKey !== undefined && !this.durable) {
+      throw new Error('Idempotency reservation requires durable persistence');
+    }
     const admissionOwner = {};
     if (this.maxActiveExecutions !== undefined && this.activeExecutions >= this.maxActiveExecutions) {
       throw new Error('Active execution capacity exceeded');
@@ -209,7 +236,7 @@ export class OperatorRuntime {
         this.activeExecutions--;
       }
     };
-    const trackWork: TrackExecutionWork | undefined = reservationHeld || this.ownedStore ? operation => {
+    const trackWork: TrackExecutionWork | undefined = reservationHeld || this.ownsState ? operation => {
       pendingWork++;
       this.pendingWork++;
       const settled = () => { pendingWork--; this.pendingWork--; releaseIfSettled(); };
@@ -270,7 +297,7 @@ export class OperatorRuntime {
       }));
       supervision?.checkpoint();
       return this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork);
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey);
     });
   }
 
@@ -319,6 +346,14 @@ export class OperatorRuntime {
     return owned;
   }
 
+  /** Reconcile persisted unfinished Jobs without replaying capability work. */
+  async reconcileInterrupted(): Promise<RecoveryRecord[]> {
+    this.assertOpen();
+    if (!this.durable) throw new Error('Recovery requires durable persistence');
+    if (this.submissions !== 0 || this.pendingWork !== 0) throw new Error('Runtime has active work');
+    return this.durable.reconcile();
+  }
+
   dispose(): void {
     if (this.disposed) return;
     if (this.submissions !== 0 || this.activeExecutions !== 0 || this.pendingWork !== 0) {
@@ -326,10 +361,11 @@ export class OperatorRuntime {
     }
     this.disposed = true;
     for (const unsubscribe of this.subscriptions) unsubscribe();
-    if (this.ownedStore) {
+    if (this.ownsState) {
       this.events.clear();
       this.registry.clear();
-      this.ownedStore.clear();
+      this.ownedStore?.clear();
+      this.durable?.close();
     }
   }
 

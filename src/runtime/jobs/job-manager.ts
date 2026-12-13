@@ -31,6 +31,7 @@ import { reportLoggingFailure } from '../logging/logging-diagnostic.js';
 import { ExecutionSupervision } from '../execution/execution-supervision.js';
 import type { TrackExecutionWork } from '../execution/execution-supervision.js';
 import type { CanonicalIssue } from '../registry/canonical-schema.js';
+import type { DurableExecutionStore, EffectDeclaration } from './durable-execution-store.js';
 
 class OutputSchemaValidationError extends Error {
   constructor(readonly schemaIssues: readonly CanonicalIssue[]) {
@@ -42,7 +43,9 @@ export class JobManager {
   constructor(
     private readonly registry: CapabilityRegistry = capabilityRegistry,
     private readonly store: JobStore = jobStore,
-    private readonly events: EventBus = runtimeEventBus
+    private readonly events: EventBus = runtimeEventBus,
+    private readonly durability?: DurableExecutionStore,
+    private readonly effects: ReadonlyMap<string, EffectDeclaration> = new Map()
   ) {}
   async executePlan(
     plan: ExecutionPlan,
@@ -53,8 +56,13 @@ export class JobManager {
     enabledVersions: ReadonlySet<string> = new Set(['1.0']),
     supervision?: ExecutionSupervision,
     maxPlanSteps?: number,
-    trackWork?: TrackExecutionWork
+    trackWork?: TrackExecutionWork,
+    reservationKey?: string
   ): Promise<Job> {
+    if (reservationKey !== undefined &&
+      (typeof reservationKey !== 'string' || reservationKey.length === 0 || reservationKey.length > 256)) {
+      throw new Error('idempotencyKey must be a nonempty string of at most 256 characters');
+    }
     const version = plan?.version;
     if ((version !== '1.0' && version !== '2.0') || !enabledVersions.has(version)) {
       throw issuePlanAdmissionError(
@@ -137,11 +145,10 @@ export class JobManager {
       capturedGoal?.trim() ||
       'External execution plan';
 
-    const job = await this.create(
-      goal
-    );
+    const job = this.durability ? this.newJob(goal) : await this.create(goal);
+    const createdEvent = this.durability ? this.addEvent(job, 'job.created', { goal }, false) : undefined;
 
-    job.idempotencyKey = idempotencyKey;
+    job.idempotencyKey = reservationKey ?? idempotencyKey;
     job.steps = steps.map((step) => ({
       ...step,
       status: 'pending',
@@ -150,7 +157,12 @@ export class JobManager {
     job.updatedAt =
       new Date().toISOString();
 
-    await this.store.update(job);
+    if (this.durability) {
+      await this.durability.admit(job, reservationKey);
+      this.publishEvent(createdEvent!);
+    } else {
+      await this.store.update(job);
+    }
 
     return this.execute(
       job.id,
@@ -158,7 +170,8 @@ export class JobManager {
       authorizer,
       version,
       supervision,
-      trackWork
+      trackWork,
+      this.durability ? job : undefined
     );
   }
 
@@ -170,18 +183,7 @@ export class JobManager {
       throw new Error('Job goal is required');
     }
 
-    const now = new Date().toISOString();
-
-    const job: Job = {
-      id: randomUUID(),
-      goal: goal.trim(),
-      planner,
-      status: 'created',
-      createdAt: now,
-      updatedAt: now,
-      steps: [],
-      events: [],
-    };
+    const job = this.newJob(goal, planner);
 
     this.addEvent(job, 'job.created', {
       goal: job.goal,
@@ -190,6 +192,12 @@ export class JobManager {
     await this.store.create(job);
 
     return job;
+  }
+
+  private newJob(goal: string, planner?: string): Job {
+    const now = new Date().toISOString();
+    return { id: randomUUID(), goal: goal.trim(), planner, status: 'created',
+      createdAt: now, updatedAt: now, steps: [], events: [] };
   }
 
   async get(id: string): Promise<Job | undefined> {
@@ -227,9 +235,11 @@ export class JobManager {
       defaultExecutionAuthorizer,
     semanticVersion: '1.0' | '2.0' = '1.0',
     supervision?: ExecutionSupervision,
-    trackWork?: TrackExecutionWork
+    trackWork?: TrackExecutionWork,
+    admittedJob?: Job
   ): Promise<Job> {
-    const job = await this.store.get(id);
+    // Durable JSON is a recovery snapshot, never the live authorization input.
+    const job = admittedJob ?? await this.store.get(id);
 
     if (!job) {
       throw new Error(`Job not found: ${id}`);
@@ -243,7 +253,11 @@ export class JobManager {
     job.startedAt = new Date().toISOString();
     job.updatedAt = job.startedAt;
 
-    this.addEvent(job, 'execution.started');
+    const startedEvent = this.addEvent(job, 'execution.started', undefined, !this.durability);
+    if (this.durability) {
+      await this.durability.checkpoint(job, undefined, 'executing');
+      this.publishEvent(startedEvent);
+    }
 
     const logSink = new JobLogSink();
     const sink = new CompositeLogSink([new ConsoleLogSink(), logSink]);
@@ -370,10 +384,16 @@ export class JobManager {
             step.status = 'running';
             step.startedAt = new Date().toISOString();
 
-            this.addEvent(job, 'capability.started', {
+            const capabilityStarted = this.addEvent(job, 'capability.started', {
               stepId: step.id,
               capability: step.capability,
-            });
+            }, !this.durability);
+
+            if (this.durability) {
+              await this.durability.checkpoint(job, step.id, 'invoking',
+                this.effects.get(capability.name));
+              this.publishEvent(capabilityStarted);
+            }
 
             const logger = new ConsoleExecutionLogger(
               job.id,
@@ -419,10 +439,14 @@ export class JobManager {
             step.status = 'completed';
             step.completedAt = new Date().toISOString();
 
-            this.addEvent(job, 'capability.completed', {
+            const capabilityCompleted = this.addEvent(job, 'capability.completed', {
               stepId: step.id,
               capability: step.capability,
-            });
+            }, !this.durability);
+            if (this.durability) {
+              await this.durability.checkpoint(job, step.id, 'settled');
+              this.publishEvent(capabilityCompleted);
+            }
           } catch (error) {
             if (error instanceof AuthorizationDeniedError) {
               throw error;
