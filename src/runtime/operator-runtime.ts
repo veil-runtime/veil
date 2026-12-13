@@ -4,8 +4,12 @@ import type { TrackExecutionWork } from './execution/execution-supervision.js';
 import type { Capability, CapabilityDescriptor } from './registry/capability.js';
 import { Job } from './jobs/job.js';
 import { JobListFilter } from './jobs/job-store.js';
-import { jobManager } from './jobs/job-manager.js';
-import { jobMemory } from './jobs/job-memory.js';
+import { JobManager, jobManager } from './jobs/job-manager.js';
+import { JobMemory, jobMemory } from './jobs/job-memory.js';
+import { InMemoryJobStore } from './jobs/job-store.js';
+import { MemoryEventBus, runtimeEventBus } from './events/memory-event-bus.js';
+import type { RuntimeEventType } from './events/runtime-event.js';
+import type { EventSubscriber } from './events/event-subscriber.js';
 import { ExecutionCaller } from './execution/execution-context.js';
 import {
   defaultExecutionAuthorizer,
@@ -17,7 +21,7 @@ import {
 } from './modules/capability-module.js';
 
 import {
-  capabilityRegistry,
+  CapabilityRegistry, capabilityRegistry,
 } from './registry/registry.js';
 
 import {
@@ -40,9 +44,9 @@ export interface RunJobOptions {
   planner?: string;
   strategy?: string;
   caller?: ExecutionCaller;
-  /** Cooperative cancellation of execution; does not cancel planning or undo effects. */
+  /** Cooperative cancellation from routing through execution; does not undo effects. */
   signal?: AbortSignal;
-  /** Execution budget in milliseconds, beginning at executePlan submission. */
+  /** End-to-end budget in milliseconds, beginning at run submission. */
   timeoutMs?: number;
 }
 
@@ -61,6 +65,8 @@ export interface OperatorRuntimeOptions {
   readonly maxPlanSteps?: number;
   /** Trusted host limit on active submissions owned by this runtime instance. */
   readonly maxActiveExecutions?: number;
+  /** Opt in to instance-owned in-memory capabilities, jobs, and events. */
+  readonly state?: 'shared' | 'isolated';
 }
 
 function validateLimit(name: string, value: number | undefined): void {
@@ -91,10 +97,34 @@ export class OperatorRuntime {
   private readonly maxPlanSteps?: number;
   private readonly maxActiveExecutions?: number;
   private activeExecutions = 0;
+  private readonly registry: CapabilityRegistry;
+  private readonly manager: JobManager;
+  private readonly memory: JobMemory;
+  private readonly events: MemoryEventBus;
+  private readonly ownedStore?: InMemoryJobStore;
+  private disposed = false;
+  private submissions = 0;
+  private pendingWork = 0;
+  private readonly subscriptions = new Set<() => void>();
 
   constructor(
     options: OperatorRuntimeOptions = {}
   ) {
+    if (options.state !== undefined && options.state !== 'shared' && options.state !== 'isolated') {
+      throw new Error('state must be shared or isolated');
+    }
+    if (options.state === 'isolated') {
+      this.registry = new CapabilityRegistry();
+      this.ownedStore = new InMemoryJobStore();
+      this.events = new MemoryEventBus();
+      this.manager = new JobManager(this.registry, this.ownedStore, this.events);
+      this.memory = new JobMemory(this.ownedStore);
+    } else {
+      this.registry = capabilityRegistry;
+      this.manager = jobManager;
+      this.memory = jobMemory;
+      this.events = runtimeEventBus;
+    }
     const maxPlanSteps = options.maxPlanSteps;
     const maxActiveExecutions = options.maxActiveExecutions;
     validateLimit('maxPlanSteps', maxPlanSteps);
@@ -119,6 +149,7 @@ export class OperatorRuntime {
   use(
     module: CapabilityModule
   ): void {
+    this.assertOpen();
     const declared =
       new Set(
         module.manifest.capabilities
@@ -140,23 +171,35 @@ export class OperatorRuntime {
         );
       }
 
-      if (pending.has(name) || capabilityRegistry.get(name)) {
+      if (pending.has(name) || this.registry.get(name)) {
         throw new Error(`Capability already registered: ${name}`);
       }
       pending.set(name, capability);
     }
-    capabilityRegistry.registerBatch(pending);
+    this.registry.registerBatch(pending);
   }
 
   async executePlan(
     plan: ExecutionPlan,
     options: ExecutePlanOptions = {}
   ): Promise<Job> {
+    return this.withSubmission(options, (supervision, trackWork, admissionOwner) =>
+      this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork));
+  }
+
+  private async withSubmission<T>(
+    options: ExecutePlanOptions,
+    operation: (supervision: ExecutionSupervision | undefined,
+      trackWork: TrackExecutionWork | undefined, admissionOwner: object) => Promise<T>
+  ): Promise<T> {
+    this.assertOpen();
     const admissionOwner = {};
     if (this.maxActiveExecutions !== undefined && this.activeExecutions >= this.maxActiveExecutions) {
       throw new Error('Active execution capacity exceeded');
     }
     let reservationHeld = this.maxActiveExecutions !== undefined;
+    this.submissions++;
     if (reservationHeld) this.activeExecutions++;
     let submissionSettled = false;
     let pendingWork = 0;
@@ -166,9 +209,10 @@ export class OperatorRuntime {
         this.activeExecutions--;
       }
     };
-    const trackWork: TrackExecutionWork | undefined = reservationHeld ? operation => {
+    const trackWork: TrackExecutionWork | undefined = reservationHeld || this.ownedStore ? operation => {
       pendingWork++;
-      const settled = () => { pendingWork--; releaseIfSettled(); };
+      this.pendingWork++;
+      const settled = () => { pendingWork--; this.pendingWork--; releaseIfSettled(); };
       try {
         const work = Promise.resolve(operation());
         // Observe both outcomes even if supervision has already returned a failed Job.
@@ -184,16 +228,7 @@ export class OperatorRuntime {
       supervision = options.signal !== undefined || options.timeoutMs !== undefined
         ? new ExecutionSupervision(options.signal, options.timeoutMs)
         : undefined;
-      return await jobManager.executePlan(
-        plan,
-        immutableCaller(options.caller),
-        this.authorizer,
-        admissionOwner,
-        this.planVersions,
-        supervision,
-        this.maxPlanSteps,
-        trackWork
-      );
+      return await operation(supervision, trackWork, admissionOwner);
     } catch (error) {
       throw containForeignAdmissionError(admissionOwner, error);
     } finally {
@@ -204,6 +239,7 @@ export class OperatorRuntime {
         // work still owns the slot until its tracked promise settles.
         submissionSettled = true;
         releaseIfSettled();
+        this.submissions--;
       }
     }
   }
@@ -212,77 +248,93 @@ export class OperatorRuntime {
     goal: string,
     options: RunJobOptions = {}
   ): Promise<Job> {
-    const router =
-      plannerRouterRegistry.getDefault();
-
-    if (!router) {
-      throw new Error(
-        'No default planner router registered'
-      );
-    }
-
-    const selection =
-      await router.select({
-        goal,
-        strategy:
-          options.strategy,
-        planner:
-          options.planner,
-      });
-
-    const strategy =
-      plannerStrategyRegistry.get(
-        selection.strategy
-      );
-
-    if (!strategy) {
-      throw new Error(
-        `Planner strategy not found: ${selection.strategy}`
-      );
-    }
-
-    const plan =
-      await strategy.execute({
-        goal,
-        planner:
-          options.planner,
-        context:
-          await jobMemory.getPlannerContext(goal),
-      });
-
-    return this.executePlan(
-      plan,
-      { caller: options.caller, signal: options.signal, timeoutMs: options.timeoutMs }
-    );
+    return this.withSubmission(options, async (supervision, trackWork, admissionOwner) => {
+      const wait = <T>(operation: () => Promise<T>): Promise<T> => {
+        const tracked = () => trackWork ? trackWork(operation) : operation();
+        return supervision ? supervision.wait(tracked) : tracked();
+      };
+      supervision?.checkpoint();
+      const router = plannerRouterRegistry.getDefault();
+      if (!router) throw new Error('No default planner router registered');
+      const selection = await wait(() => router.select({
+        goal, strategy: options.strategy, planner: options.planner,
+        ...(supervision ? { signal: supervision.signal } : {}),
+      }));
+      supervision?.checkpoint();
+      const strategy = plannerStrategyRegistry.get(selection.strategy);
+      if (!strategy) throw new Error(`Planner strategy not found: ${selection.strategy}`);
+      const context = await wait(() => this.memory.getPlannerContext(goal));
+      context.capabilities = this.registry.list();
+      const plan = await wait(() => strategy.execute({ goal, planner: options.planner, context,
+        ...(supervision ? { signal: supervision.signal } : {}),
+      }));
+      supervision?.checkpoint();
+      return this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork);
+    });
   }
 
   async getJob(
     id: string
   ): Promise<Job | undefined> {
-    return jobManager.get(id);
+    this.assertOpen();
+    return this.manager.get(id);
   }
 
   async listJobs(
     filter?: JobListFilter
   ): Promise<Job[]> {
-    return jobManager.list(
+    this.assertOpen();
+    return this.manager.list(
       filter
     );
   }
 
   listCapabilities(): CapabilityDescriptor[] {
-    return capabilityRegistry.list();
+    this.assertOpen();
+    return this.registry.list();
   }
 
   describeCapability(
     name: string,
     version?: string
   ): CapabilityDescriptor | undefined {
-    return capabilityRegistry.describe(name, version);
+    this.assertOpen();
+    return this.registry.describe(name, version);
   }
 
   listPlanners() {
+    this.assertOpen();
     return plannerRegistry.list();
+  }
+
+  subscribe(type: RuntimeEventType | '*', handler: EventSubscriber): () => void {
+    this.assertOpen();
+    const unsubscribe = this.events.subscribe(type, handler);
+    const owned = () => {
+      if (!this.subscriptions.delete(owned)) return;
+      unsubscribe();
+    };
+    this.subscriptions.add(owned);
+    return owned;
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    if (this.submissions !== 0 || this.activeExecutions !== 0 || this.pendingWork !== 0) {
+      throw new Error('Runtime has active work');
+    }
+    this.disposed = true;
+    for (const unsubscribe of this.subscriptions) unsubscribe();
+    if (this.ownedStore) {
+      this.events.clear();
+      this.registry.clear();
+      this.ownedStore.clear();
+    }
+  }
+
+  private assertOpen(): void {
+    if (this.disposed) throw new Error('Runtime is disposed');
   }
 }
 

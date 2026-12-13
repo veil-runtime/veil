@@ -1,7 +1,7 @@
 import type { PlanAdmissionIssueCode } from './plan-admission-error.js';
 import { ExecutionStep } from '../planner/planner.js';
 import { Capability, type CapabilityJsonSchema } from '../registry/capability.js';
-import { capabilityRegistry } from '../registry/registry.js';
+import { capabilityRegistry, type CapabilityRegistry } from '../registry/registry.js';
 import { checkCapabilityValueBudget, compileCapabilitySchema, type CanonicalIssue } from '../registry/canonical-schema.js';
 import { isResultReference, parseResultReference } from './result-reference.js';
 
@@ -67,9 +67,10 @@ function validateWithReferences(value: unknown, schema: CapabilityJsonSchema, pa
 function validateInput(
   step: ExecutionStep,
   capability: Capability,
-  allowReferences: boolean
+  allowReferences: boolean,
+  registry: CapabilityRegistry
 ): PlanValidationError[] {
-  const canonical = capabilityRegistry.contract(step.capability)?.input;
+  const canonical = registry.contract(step.capability)?.input;
   if (canonical) {
     const budgetIssue = checkCapabilityValueBudget(step.input);
     const issues = budgetIssue ? [budgetIssue] : allowReferences && collectReferences(step.input).length > 0
@@ -139,9 +140,10 @@ function collectReferences(value: unknown): string[] {
 
 export function validateStepInput(
   step: ExecutionStep,
-  input: unknown
+  input: unknown,
+  registry: CapabilityRegistry = capabilityRegistry
 ): PlanValidationResult {
-  const capability = capabilityRegistry.get(step.capability);
+  const capability = registry.get(step.capability);
   if (!capability) {
     return {
       valid: false,
@@ -154,12 +156,13 @@ export function validateStepInput(
     };
   }
 
-  const errors = validateInput({ ...step, input }, capability, false);
+  const errors = validateInput({ ...step, input }, capability, false, registry);
   return { valid: errors.length === 0, errors };
 }
 
 export function validatePlan(
-  steps: readonly ExecutionStep[]
+  steps: readonly ExecutionStep[],
+  registry: CapabilityRegistry = capabilityRegistry
 ): PlanValidationResult {
   const errors: PlanValidationError[] = [];
   const seenStepIds = new Set<string>();
@@ -175,7 +178,7 @@ export function validatePlan(
       });
     }
 
-    const capability = capabilityRegistry.get(step.capability);
+    const capability = registry.get(step.capability);
     if (!capability) {
       errors.push({
         stepId: step.id,
@@ -197,9 +200,9 @@ export function validatePlan(
       });
     }
 
-    errors.push(...validateInput(step, capability, true));
+    errors.push(...validateInput(step, capability, true, registry));
 
-    const references = capabilityRegistry.contract(step.capability)?.input && checkCapabilityValueBudget(step.input)
+    const references = registry.contract(step.capability)?.input && checkCapabilityValueBudget(step.input)
       ? [] : collectReferences(step.input);
     for (const reference of references) {
       try {

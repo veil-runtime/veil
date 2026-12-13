@@ -1,5 +1,5 @@
 import { Job } from './job.js';
-import { jobStore } from './job-store.js';
+import { jobStore, type JobStore } from './job-store.js';
 import { PlannerContext } from '../planner/planner.js';
 
 const STOP_WORDS = new Set([
@@ -74,11 +74,12 @@ function scoreJob(
   return score;
 }
 
-class JobMemory {
+export class JobMemory {
+  constructor(private readonly store: JobStore = jobStore) {}
   async getPlannerContext(
     goal: string
   ): Promise<PlannerContext> {
-    const jobs = await jobStore.list({
+    const jobs = await this.store.list({
       status: 'completed',
     });
 

@@ -1,4 +1,6 @@
 export interface PlannerContext {
+  /** Capability catalogue selected by the owning runtime. */
+  capabilities?: import('../registry/capability.js').CapabilityDescriptor[];
   previousJobs?: Array<{
     goal: string;
     status: string;

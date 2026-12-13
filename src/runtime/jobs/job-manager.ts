@@ -1,7 +1,7 @@
 import { AdmissionOwner, issuePlanAdmissionError } from '../execution/plan-admission-error.js';
 import { randomUUID } from 'node:crypto';
 
-import { capabilityRegistry } from '../registry/registry.js';
+import { capabilityRegistry, type CapabilityRegistry } from '../registry/registry.js';
 import type { Capability } from '../registry/capability.js';
 import {
   defaultExecutionAuthorizer,
@@ -16,11 +16,12 @@ import {
   copyGovernedValue,
 } from '../execution/governed-value.js';
 import { runtimeEventBus } from '../events/memory-event-bus.js';
+import type { EventBus } from '../events/event-bus.js';
 
 import { Job, JobOutcome } from './job.js';
 import { JobEvent, JobEventType } from './job-event.js';
 import { JobStatus } from './job-status.js';
-import { JobListFilter, jobStore } from './job-store.js';
+import { JobListFilter, jobStore, type JobStore } from './job-store.js';
 
 import { ConsoleExecutionLogger } from '../execution/console-execution-logger.js';
 import { ConsoleLogSink } from '../logging/console-log-sink.js';
@@ -37,7 +38,12 @@ class OutputSchemaValidationError extends Error {
   }
 }
 
-class JobManager {
+export class JobManager {
+  constructor(
+    private readonly registry: CapabilityRegistry = capabilityRegistry,
+    private readonly store: JobStore = jobStore,
+    private readonly events: EventBus = runtimeEventBus
+  ) {}
   async executePlan(
     plan: ExecutionPlan,
     caller?: ExecutionCaller,
@@ -116,7 +122,7 @@ class JobManager {
       );
     }
 
-    const validation = validatePlan(steps);
+    const validation = validatePlan(steps, this.registry);
     if (!validation.valid) {
       throw issuePlanAdmissionError(
         admissionOwner,
@@ -144,7 +150,7 @@ class JobManager {
     job.updatedAt =
       new Date().toISOString();
 
-    await jobStore.update(job);
+    await this.store.update(job);
 
     return this.execute(
       job.id,
@@ -181,26 +187,26 @@ class JobManager {
       goal: job.goal,
     });
 
-    await jobStore.create(job);
+    await this.store.create(job);
 
     return job;
   }
 
   async get(id: string): Promise<Job | undefined> {
-    return jobStore.get(id);
+    return this.store.get(id);
   }
 
   async list(
     filter?: JobListFilter
   ): Promise<Job[]> {
-    return jobStore.list(filter);
+    return this.store.list(filter);
   }
 
   async setStatus(
     id: string,
     status: JobStatus
   ): Promise<Job> {
-    const job = await jobStore.get(id);
+    const job = await this.store.get(id);
 
     if (!job) {
       throw new Error(`Job not found: ${id}`);
@@ -209,7 +215,7 @@ class JobManager {
     job.status = status;
     job.updatedAt = new Date().toISOString();
 
-    await jobStore.update(job);
+    await this.store.update(job);
 
     return job;
   }
@@ -223,7 +229,7 @@ class JobManager {
     supervision?: ExecutionSupervision,
     trackWork?: TrackExecutionWork
   ): Promise<Job> {
-    const job = await jobStore.get(id);
+    const job = await this.store.get(id);
 
     if (!job) {
       throw new Error(`Job not found: ${id}`);
@@ -254,7 +260,7 @@ class JobManager {
       try {
         for (const step of job.steps) {
           supervision?.checkpoint();
-          const capability = capabilityRegistry.get(step.capability);
+          const capability = this.registry.get(step.capability);
 
           if (!capability) {
             throw new Error(
@@ -279,7 +285,8 @@ class JobManager {
               : resolvedInput;
             const inputValidation = validateStepInput(
               step,
-              governedInput
+              governedInput,
+              this.registry
             );
 
             if (!inputValidation.valid) {
@@ -400,7 +407,7 @@ class JobManager {
 
             supervision?.checkpoint();
 
-            const outputContract = capabilityRegistry.contract(step.capability)?.output;
+            const outputContract = this.registry.contract(step.capability)?.output;
             if (outputContract) {
               const issues = outputContract.validate(result);
               if (issues.length > 0) {
@@ -473,7 +480,7 @@ class JobManager {
         job.status === 'completed' ? { stepCount: job.steps.length } : { error: job.error },
         false
       );
-      await jobStore.update(job);
+      await this.store.update(job);
       this.publishEvent(terminal);
       return job;
     } finally {
@@ -490,7 +497,7 @@ class JobManager {
     outcome: JobOutcome,
     notes?: string
   ): Promise<Job> {
-    const job = await jobStore.get(id);
+    const job = await this.store.get(id);
 
     if (!job) {
       throw new Error(`Job not found: ${id}`);
@@ -504,7 +511,7 @@ class JobManager {
       notes,
     });
 
-    await jobStore.update(job);
+    await this.store.update(job);
 
     return job;
   }
@@ -531,7 +538,7 @@ class JobManager {
   }
 
   private publishEvent(event: JobEvent): void {
-    void runtimeEventBus.publish({
+    void this.events.publish({
       id: event.id,
       type: event.type,
       timestamp: event.timestamp,

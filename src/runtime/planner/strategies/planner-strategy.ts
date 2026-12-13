@@ -5,6 +5,8 @@ import {
 
 export interface PlannerStrategyRequest {
   goal: string;
+  /** Host supervision signal for cooperative planning cancellation. */
+  signal?: AbortSignal;
 
   planner?: string;
 

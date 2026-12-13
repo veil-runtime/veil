@@ -43,8 +43,9 @@ There is no global tenant budget or execution queue.
 
 ## Security and advanced features
 
-The capability registry, Job services, storage and event bus are process-global.
-Separate runtime instances do not isolate tenants. Hosts own transport security,
+The default runtime mode shares the capability registry, Job store and event bus.
+An opt-in isolated runtime owns separate in-memory services but is not a tenant
+security boundary. Hosts own transport security,
 redaction, filesystem/network restrictions and provider credentials. Core does not
 sandbox hostile code. Do not deploy the unauthenticated development HTTP host or
 the laboratory Express server as production infrastructure.

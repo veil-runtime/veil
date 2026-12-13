@@ -330,7 +330,7 @@ test('omitting supervision preserves absent context.signal and result identity',
   assert.equal(job.result, result);
 });
 
-test('run forwards execution supervision after planning has completed', async t => {
+test('run applies one deadline to planning and execution', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const controller = new AbortController();
   const planning = deferred<void>();
@@ -345,16 +345,16 @@ test('run forwards execution supervision after planning has completed', async t 
     return { strategy };
   } }));
   const pending = runtime.run('planned goal', { signal: controller.signal, timeoutMs: 1000 });
+  const deadline = assert.rejects(pending, /Execution deadline exceeded/);
   await planningEntered.promise;
   t.mock.timers.tick(2000);
   planning.resolve();
-  const completed = await pending;
-  assert.equal(completed.status, 'completed');
-  assert.equal(calls, 2);
+  await deadline;
+  assert.equal(calls, 0);
   controller.abort();
-  const cancelled = await runtime.run('pre-cancelled goal', { signal: controller.signal });
-  assert.equal(cancelled.error, 'Execution cancelled');
-  assert.equal(calls, 2);
+  await assert.rejects(runtime.run('pre-cancelled goal', { signal: controller.signal }),
+    /Execution cancelled/);
+  assert.equal(calls, 0);
 });
 
 test('deadline checkpoint prevents entry after synchronous input work delays the timer', async () => {

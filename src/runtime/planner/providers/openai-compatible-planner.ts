@@ -47,8 +47,11 @@ export class OpenAICompatiblePlannerProvider implements PlannerProvider {
     this.baseUrl = endpoint.href.replace(/\/$/, '');
   }
 
-  private async request(path: string, timeoutMs: number, body?: string): Promise<unknown> {
+  private async request(path: string, timeoutMs: number, body?: string, hostSignal?: AbortSignal): Promise<unknown> {
     const controller = new AbortController();
+    const cancelFromHost = () => controller.abort();
+    hostSignal?.addEventListener('abort', cancelFromHost, { once: true });
+    if (hostSignal?.aborted) cancelFromHost();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const operation = async () => {
       const response = await fetch(`${this.baseUrl}/${path}`, {
@@ -98,7 +101,11 @@ export class OpenAICompatiblePlannerProvider implements PlannerProvider {
       if (error instanceof Error && ['Planner request timed out', 'Planner response exceeds byte limit',
         'Planner returned invalid JSON', 'Planner HTTP request failed'].includes(error.message)) throw error;
       throw new Error('Planner transport failed');
-    } finally { clearTimeout(timer); controller.abort(); }
+    } finally {
+      clearTimeout(timer);
+      hostSignal?.removeEventListener('abort', cancelFromHost);
+      controller.abort();
+    }
   }
 
   async healthCheck(): Promise<PlannerHealthResult> {
@@ -114,9 +121,9 @@ export class OpenAICompatiblePlannerProvider implements PlannerProvider {
     }
   }
 
-  async plan(goal: string, context?: PlannerContext): Promise<ExecutionPlan> {
+  async plan(goal: string, context?: PlannerContext, signal?: AbortSignal): Promise<ExecutionPlan> {
     if (typeof goal !== 'string' || !goal.trim()) throw new Error('Planner goal is required');
-    const capabilities = capabilityRegistry.list();
+    const capabilities = context?.capabilities ?? capabilityRegistry.list();
     const advertised = new Map(capabilities.map(item => [item.name, item]));
     const body = JSON.stringify({ model: this.model, temperature: 0,
       max_tokens: this.limits.maxOutputTokens, response_format: { type: 'json_object' }, messages: [
@@ -124,7 +131,7 @@ export class OpenAICompatiblePlannerProvider implements PlannerProvider {
         { role: 'user', content: JSON.stringify({ goal, capabilities, previousJobs: context?.previousJobs ?? [] }) },
       ] });
     if (Buffer.byteLength(body) > this.limits.maxRequestBytes) throw new Error('Planner request exceeds byte limit');
-    const payload = await this.request('chat/completions', this.limits.timeoutMs, body);
+    const payload = await this.request('chat/completions', this.limits.timeoutMs, body, signal);
     if (!record(payload) || !Array.isArray(payload.choices) || payload.choices.length !== 1 ||
         !record(payload.choices[0]) || !record(payload.choices[0].message)) throw new Error('Invalid planner response');
     if (payload.choices[0].finish_reason !== undefined && payload.choices[0].finish_reason !== 'stop') {

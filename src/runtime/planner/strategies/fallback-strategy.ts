@@ -32,6 +32,7 @@ export class FallbackStrategy
     const failures: string[] = [];
 
     for (const plannerId of plannerIds) {
+      if (request.signal?.aborted) throw new Error('Execution cancelled');
       await plannerRegistry.refreshHealth(
         plannerId
       );
@@ -65,9 +66,11 @@ export class FallbackStrategy
       try {
         return await planner.plan(
           request.goal,
-          request.context
+          request.context,
+          request.signal
         );
       } catch (error) {
+        if (request.signal?.aborted) throw new Error('Execution cancelled');
         const reason =
           error instanceof Error
             ? error.message

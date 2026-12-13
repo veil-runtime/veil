@@ -14,7 +14,8 @@ export interface PlannerProvider {
 
   plan(
     goal: string,
-    context?: PlannerContext
+    context?: PlannerContext,
+    signal?: AbortSignal
   ): Promise<ExecutionPlan>;
 
   healthCheck?(): Promise<PlannerHealthResult>;
