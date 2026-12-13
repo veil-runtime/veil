@@ -137,15 +137,15 @@
         },
         {
           "path": "package-lock.json",
-          "sha256": "b365763b77e4a55babff9673e11927f7d684bcd7eec5a87f59220f209f3b5a59"
+          "sha256": "2263f58a3b42084e757c13eab9ece75fb1d60add4b5926c59711eb810cffee5d"
         },
         {
           "path": "package.json",
-          "sha256": "1d15b9724654c034376ad62040d5a1c9a7b0071441ee99cbfe34a00b38f2b026"
+          "sha256": "f0b776fc160d223044d129cb471e4f3b2516412b9c97638e931f59c0f4b7354d"
         },
         {
           "path": "README.md",
-          "sha256": "4e7dde90a4c44e4f4e844cc23eaf572a9a0079361134d45a28d4b35733e4b9d3"
+          "sha256": "bca97d395f2b17b41712be6a6ea76f2e1c40b70449a09996e84bfa5cf9215f0f"
         },
         {
           "path": "src/api/routes/capabilities.routes.ts",
@@ -197,7 +197,7 @@
         },
         {
           "path": "src/index.ts",
-          "sha256": "7faeef3cd443907268c04720e3458f79275bfaf4f9c57d77ac1c6c6365bf9e47"
+          "sha256": "11cb9159b271126d69d65c7b4b25c6e386fa6eabca7f50ba86e96d0617fbcf4c"
         },
         {
           "path": "src/integrations/mcp/inbound/capability-schema.ts",
@@ -205,11 +205,11 @@
         },
         {
           "path": "src/integrations/mcp/inbound/mcp-adapter.ts",
-          "sha256": "c99ff52317838547e233d54f8c9beb70c7de7b1194ebe4cc599679b73baeef82"
+          "sha256": "bbf89ffbee905ab19ce1b974101fc3d23bdcf7cd39616f7d377c9191e7e77f44"
         },
         {
           "path": "src/integrations/mcp/inbound/modern-mcp-adapter.ts",
-          "sha256": "69aac4c611a5e3a41dee20f0979ae8ef0490a88f10056f170437801aba1ca66e"
+          "sha256": "f1f3e9de454431100a29e4d52ecf9914ca2ac816f43f09aed28b130d95c9c645"
         },
         {
           "path": "src/integrations/mcp/outbound/mcp-capability.ts",
@@ -280,8 +280,12 @@
           "sha256": "110083903af800fbfb78f7b92ab4553b05d72b2ee3a8765b695883f2c46bcf48"
         },
         {
+          "path": "src/runtime/events/lifecycle-event.ts",
+          "sha256": "314a28413f6e8110e45a8973f6dc96f23dca7c19a9c83ac1b40088461d58eddc"
+        },
+        {
           "path": "src/runtime/events/memory-event-bus.ts",
-          "sha256": "056be2d7ecfe92a793611c620c8386f79d23b8ff1f618a28457209533cd06b16"
+          "sha256": "0bcc571f824199fcce6f05ac4af37fcada402fd07d87686a43d41dc2a5fc25ee"
         },
         {
           "path": "src/runtime/events/runtime-event.ts",
@@ -333,7 +337,7 @@
         },
         {
           "path": "src/runtime/jobs/job-manager.ts",
-          "sha256": "2df00cdf66af02c89db3aac3d1492ce52d11955e84d70cfd22b787640faf6a33"
+          "sha256": "17d82faaca3c9f982e4635301c4b1ec151f69a3c2292454c626ebd375304d8b1"
         },
         {
           "path": "src/runtime/jobs/job-memory.ts",
@@ -393,7 +397,7 @@
         },
         {
           "path": "src/runtime/operator-runtime.ts",
-          "sha256": "dd823278ab38e1c1089123dd6fed024190d705357d878650463e4598ebe4642a"
+          "sha256": "9ff83dbe9b5fe72ec7f40a9962f586bf5066cd5eb2eaef8c80577940eea5f827"
         },
         {
           "path": "src/runtime/permissions/command-policy.ts",
@@ -533,7 +537,7 @@
         },
         {
           "path": "test/adversarial-qualification.test.ts",
-          "sha256": "bb024175b2a1fe43112a7a7374455f2620eea7ed99a0aecc82cc5b299238cecf"
+          "sha256": "8a52d1734b1002701bc599f0f2922871445bafc9f3cda8fc709d8c2b4d095c03"
         },
         {
           "path": "test/atomic-registration.test.ts",
@@ -601,7 +605,7 @@
         },
         {
           "path": "test/fixtures/package-consumer/index.ts",
-          "sha256": "a865f0c161874c97f58eb00c03d048c39c8b4d0f87307f18b5b1297f9e156f44"
+          "sha256": "ebac81e10f53e07ecf652f7e65c9fd0bb2448bfaa56f55b939cdf384eecbc69a"
         },
         {
           "path": "test/fixtures/package-consumer/package.json",
@@ -637,7 +641,11 @@
         },
         {
           "path": "test/introspection-mcp.test.ts",
-          "sha256": "ab680e336cf7c8cfc6972255b6bee0fef9536d473b15743136ac8697b48400a8"
+          "sha256": "dc1b18a62a7fb63707058ac33858a72a26c3df4a8631f62cddaf1464772ae169"
+        },
+        {
+          "path": "test/lifecycle-observability.test.ts",
+          "sha256": "f3680baab0bcc9ef36f7bc9d79e3f3d1ac4a5afb4069424100fa3ec80a18df8d"
         },
         {
           "path": "test/local-planner.test.ts",
@@ -646,6 +654,10 @@
         {
           "path": "test/logging-reliability.test.ts",
           "sha256": "69f43e077058a334a0af5563077b0f55c27301daeea25bb8d89bf1bd7eaac7f7"
+        },
+        {
+          "path": "test/mcp-error-safety.test.ts",
+          "sha256": "4eea3ef69f10f8b2d68c42c0ea03f750543230fd46bcd82f9680bd9c3f24d6c8"
         },
         {
           "path": "test/mcp-stdio.test.ts",
@@ -657,7 +669,7 @@
         },
         {
           "path": "test/modern-mcp.test.ts",
-          "sha256": "735e992393897da6f84530a16d4244814c3e8ae946aff1f5bc8bf3431b46977a"
+          "sha256": "747cf1b17d53a03f2472bc8359062b68d53ee0e4e2462a4dfd7ee82534b0ac24"
         },
         {
           "path": "test/outbound-mcp.test.ts",
@@ -910,7 +922,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G1: Retain the previously reviewed governed-value inspection authority. The v1 metadata changes do not affect array-length validation, descriptor access or the bounded-inspection contract. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G1 remains GOVERNED_MACHINERY: own array-length inspection and its bounds are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G1 own array-length inspection remains bounded governed machinery; source and site unchanged, authority unchanged. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "Renewal 2026-12-02, G1: Retain the previously reviewed governed-value inspection authority. The v1 metadata changes do not affect array-length validation, descriptor access or the bounded-inspection contract. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G1 remains GOVERNED_MACHINERY: own array-length inspection and its bounds are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G1 own array-length inspection remains bounded governed machinery; source and site unchanged, authority unchanged. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -924,7 +936,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "Renewal 2026-12-02, G2: Retain the previously reviewed property-descriptor inspection authority. Value accounting, structural validation and inspection boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G2 remains GOVERNED_MACHINERY: passive own-data-descriptor validation, value accounting and structural restrictions are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G2 own data-descriptor inspection remains bounded governed machinery; source and site unchanged, authority unchanged. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "Renewal 2026-12-02, G2: Retain the previously reviewed property-descriptor inspection authority. Value accounting, structural validation and inspection boundaries remain unchanged. Context 4cd8a2a577f5576c224a369873a9e074b1adaa70342fcb83b09cd17618764790; no authority expansion. Renewal 2026-12-06: Maintainer-reviewed Task 41 README-only context change; Core context 757e726ae61a4028dd77b60b50ce7726ac67ac4c76841b9804031503e642c9e5. Execution-site bytes, identity and authority are unchanged. Task 50 renewal (approved 2026-12-06): The README qualification statement distinguishes the package's declared Node >=24 installation eligibility from demonstrated full qualification on Linux x64 with Node 24.18.1; other Node 24+ versions are not independently qualified. This README-only correction leaves this execution site's source bytes, identity, scope, and authority unchanged. Core context ca227e2ab4ad4d80b5a6ff941fb444651d73194b882539a007cf9c981ea68fc3. WP-01 renewal (approved 2026-12-12): Maintainer reviewed the exact combined 140-member Core context after the five dependency updates and published-v1 README correction. Linux x64 with Node 24.18.1 remains the sole fully qualified execution platform; no broader support or authority is approved. G2 remains GOVERNED_MACHINERY: passive own-data-descriptor validation, value accounting and structural restrictions are unchanged. The updated Babel parser affects governance scanning, not this execution site; the existing scanner identifies the same site. WP-02/WP-03 combined adoption (maintainer approved 2026-12-12): G2 own data-descriptor inspection remains bounded governed machinery; source and site unchanged, authority unchanged. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -938,63 +950,63 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved M1: fixed field-map type predicate lookup during validation; no capability dispatch or authorization authority. WP-04/WP-05 approval: fixed field-map type predicate selection during validation. It cannot dispatch a capability or authorize work. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved M1: fixed field-map type predicate lookup during validation; no capability dispatch or authorization authority. WP-04/WP-05 approval: fixed field-map type predicate selection during validation. It cannot dispatch a capability or authorize work. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
       "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "802c95afef68b9fa1b904f6b9d7d802a318a72087a250cd175cd1eebafe4bfe2",
-      "kind": "job-manager",
-      "fileSha256": "2df00cdf66af02c89db3aac3d1492ce52d11955e84d70cfd22b787640faf6a33",
-      "context": "core-v1-hardening",
-      "reviewer": {
-        "name": "Mustapha Keraan",
-        "identity": "https://github.com/mustaphakeraan-OR"
-      },
-      "decision": "approve",
-      "rationale": "WP-08/WP-09 governance renewal authorized 2026-12-13: Graph admission, cleanup and invocation remain inside OperatorRuntime-owned JobManager authority; no external authority expansion. Existing admission, authorization, supervision and settlement boundaries remain authoritative; no authority expansion.",
-      "approvedAt": "2026-12-13"
-    },
-    {
-      "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "b13e8edcabe9e8aa9d9252c4227ffbe34ac939b001bdb9c97c26098422a0f6e3",
+      "anchor": "78492cd68ea4e67fc18c10f0e131a55d0ffa610a15c0d62210191fa20db9c695",
       "kind": "execute",
-      "fileSha256": "2df00cdf66af02c89db3aac3d1492ce52d11955e84d70cfd22b787640faf6a33",
+      "fileSha256": "17d82faaca3c9f982e4635301c4b1ec151f69a3c2292454c626ebd375304d8b1",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-08/WP-09 governance renewal authorized 2026-12-13: Graph admission, cleanup and invocation remain inside OperatorRuntime-owned JobManager authority; no external authority expansion. Existing admission, authorization, supervision and settlement boundaries remain authoritative; no authority expansion.",
+      "rationale": "WP-10/WP-11 governance renewal authorized 2026-12-13: Job admission, cleanup and governed invocation remain inside OperatorRuntime-owned authority; durable and lifecycle reporting do not authorize external work. Admission, authorization, supervision, settlement and runtime isolation remain authoritative; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
       "path": "src/runtime/jobs/job-manager.ts",
-      "anchor": "f6315b350af5cef50ab0c4576729a7a47412b9e14809025e7081a8c10ce58c89",
-      "kind": "dynamic",
-      "fileSha256": "2df00cdf66af02c89db3aac3d1492ce52d11955e84d70cfd22b787640faf6a33",
+      "anchor": "826991d189388a0b044efef98ca2fb2cb4c33dc0aabee5edd692d9100ec9c237",
+      "kind": "job-manager",
+      "fileSha256": "17d82faaca3c9f982e4635301c4b1ec151f69a3c2292454c626ebd375304d8b1",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-08/WP-09 governance renewal authorized 2026-12-13: Graph admission, cleanup and invocation remain inside OperatorRuntime-owned JobManager authority; no external authority expansion. Existing admission, authorization, supervision and settlement boundaries remain authoritative; no authority expansion.",
+      "rationale": "WP-10/WP-11 governance renewal authorized 2026-12-13: Job admission, cleanup and governed invocation remain inside OperatorRuntime-owned authority; durable and lifecycle reporting do not authorize external work. Admission, authorization, supervision, settlement and runtime isolation remain authoritative; no authority expansion.",
+      "approvedAt": "2026-12-13"
+    },
+    {
+      "path": "src/runtime/jobs/job-manager.ts",
+      "anchor": "ca7cdeb9ef4f4a402bb5407f9d5f9822eedf87063d9aff6f9d07eaf8e93da1b6",
+      "kind": "dynamic",
+      "fileSha256": "17d82faaca3c9f982e4635301c4b1ec151f69a3c2292454c626ebd375304d8b1",
+      "context": "core-v1-hardening",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "WP-10/WP-11 governance renewal authorized 2026-12-13: Job admission, cleanup and governed invocation remain inside OperatorRuntime-owned authority; durable and lifecycle reporting do not authorize external work. Admission, authorization, supervision, settlement and runtime isolation remain authoritative; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
       "path": "src/runtime/operator-runtime.ts",
-      "anchor": "100f5e70d9f95ae732383bbcc3d73ab8ee8c692bd2fbdc2db3530ee01c298888",
+      "anchor": "393ddbcbacde3670215ee326199b7a6a258c3e0dd11412aa80af39fca6931b88",
       "kind": "execute",
-      "fileSha256": "dd823278ab38e1c1089123dd6fed024190d705357d878650463e4598ebe4642a",
+      "fileSha256": "9ff83dbe9b5fe72ec7f40a9962f586bf5066cd5eb2eaef8c80577940eea5f827",
       "context": "core-v1-hardening",
       "reviewer": {
         "name": "Mustapha Keraan",
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-08/WP-09 governance renewal authorized 2026-12-13: Planning returns an ExecutionPlan; it does not dispatch capabilities or grant execution authority. Existing admission, authorization, supervision and settlement boundaries remain authoritative; no authority expansion.",
+      "rationale": "WP-10/WP-11 governance renewal authorized 2026-12-13: Planning and lifecycle routing return governed plans/observations without dispatching capabilities or granting authority. Admission, authorization, supervision, settlement and runtime isolation remain authoritative; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1008,7 +1020,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 bounded-value authorization C4: array own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 bounded-value authorization C4: array own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1022,7 +1034,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved C1: registration-only array descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved C1: registration-only array descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1036,7 +1048,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved C2: registration-only plain-object descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved C2: registration-only plain-object descriptor capture after Proxy rejection; rejects accessors and does not invoke capability work. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1050,7 +1062,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved C3: inspection of a detached passive schema snapshot; no provider or capability execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved C3: inspection of a detached passive schema snapshot; no provider or capability execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1064,7 +1076,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 bounded-value authorization C5: object own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 bounded-value authorization C5: object own-data-descriptor read before canonical Ajv traversal; returns a structured rejection on accessors and grants no execution authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1078,7 +1090,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved S2: author-defined capability callback invoked only through registered capability execution; no SDK authorization authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved S2: author-defined capability callback invoked only through registered capability execution; no SDK authorization authority. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     },
     {
@@ -1092,7 +1104,7 @@
         "identity": "https://github.com/mustaphakeraan-OR"
       },
       "decision": "approve",
-      "rationale": "WP-02/WP-03 maintainer-approved S1: SDK middleware callback composed inside a registered capability; runtime remains the authorization and execution boundary. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired.",
+      "rationale": "WP-02/WP-03 maintainer-approved S1: SDK middleware callback composed inside a registered capability; runtime remains the authorization and execution boundary. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion.",
       "approvedAt": "2026-12-13"
     }
   ]

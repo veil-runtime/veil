@@ -18,6 +18,7 @@ import {
 } from '../execution/governed-value.js';
 import { runtimeEventBus } from '../events/memory-event-bus.js';
 import type { EventBus } from '../events/event-bus.js';
+import type { LifecycleReport } from '../events/lifecycle-event.js';
 
 import { Job, JobOutcome } from './job.js';
 import { JobEvent, JobEventType } from './job-event.js';
@@ -59,7 +60,8 @@ export class JobManager {
     maxPlanSteps?: number,
     trackWork?: TrackExecutionWork,
     reservationKey?: string,
-    maxConcurrentSteps = 1
+    maxConcurrentSteps = 1,
+    reportLifecycle: (event: LifecycleReport) => void = () => {}
   ): Promise<Job> {
     if (reservationKey !== undefined &&
       (typeof reservationKey !== 'string' || reservationKey.length === 0 || reservationKey.length > 256)) {
@@ -178,6 +180,8 @@ export class JobManager {
     } else {
       await this.store.update(job);
     }
+    reportLifecycle({ type: 'admission.accepted', scope: 'job', jobId: job.id,
+      count: job.steps.length });
 
     return this.execute(
       job.id,
@@ -187,7 +191,8 @@ export class JobManager {
       supervision,
       trackWork,
       this.durability ? job : undefined,
-      graph ? maxConcurrentSteps : undefined
+      graph ? maxConcurrentSteps : undefined,
+      reportLifecycle
     );
   }
 
@@ -253,7 +258,8 @@ export class JobManager {
     supervision?: ExecutionSupervision,
     trackWork?: TrackExecutionWork,
     admittedJob?: Job,
-    graphConcurrency?: number
+    graphConcurrency?: number,
+    reportLifecycle: (event: LifecycleReport) => void = () => {}
   ): Promise<Job> {
     // Durable JSON is a recovery snapshot, never the live authorization input.
     const job = admittedJob ?? await this.store.get(id);
@@ -391,6 +397,8 @@ export class JobManager {
                   stepId: step.id, capability: capability.name, risk: capability.risk, reason,
                 });
               });
+              reportLifecycle({ type: 'step.failed', scope: 'step', jobId: job.id,
+                stepId: step.id });
 
               throw new AuthorizationDeniedError(message);
             }
@@ -416,6 +424,8 @@ export class JobManager {
                 uncertainSteps.add(step.id);
                 this.publishEvent(capabilityStarted);
               }
+              reportLifecycle({ type: 'step.started', scope: 'step', jobId: job.id,
+                stepId: step.id });
             });
 
             const logger = new ConsoleExecutionLogger(
@@ -435,18 +445,21 @@ export class JobManager {
               }
             );
             const execute = () => trackWork ? trackWork(invokeCapability) : invokeCapability();
+            const beginWork = () => {
+              const work = Promise.resolve(execute());
+              unsettledCapabilities.add(work);
+              // Late settlement only releases ownership and reports observation.
+              const settled = () => {
+                unsettledCapabilities.delete(work);
+                reportLifecycle({ type: 'work.settled', scope: 'step', jobId: job.id,
+                  stepId: step.id });
+              };
+              void work.then(settled, settled);
+              return work;
+            };
             const result = supervision
-              ? await supervision.wait(() => {
-                  const work = Promise.resolve(execute());
-                  unsettledCapabilities.add(work);
-                  // Only release ownership here; late values never touch Job state.
-                  void work.then(
-                    () => { unsettledCapabilities.delete(work); },
-                    () => { unsettledCapabilities.delete(work); }
-                  );
-                  return work;
-                })
-              : await execute();
+              ? await supervision.wait(beginWork)
+              : await beginWork();
 
             supervision?.checkpoint();
 
@@ -470,6 +483,8 @@ export class JobManager {
                 uncertainSteps.delete(step.id);
                 this.publishEvent(capabilityCompleted);
               }
+              reportLifecycle({ type: 'step.settled', scope: 'step', jobId: job.id,
+                stepId: step.id });
             });
           } catch (error) {
             if (error instanceof AuthorizationDeniedError) {
@@ -491,18 +506,30 @@ export class JobManager {
                   ? { schemaIssues: error.schemaIssues } : {}),
               });
             });
+            reportLifecycle({ type: 'step.failed', scope: 'step', jobId: job.id,
+              stepId: step.id });
 
             throw error;
           }
         };
         if (graphConcurrency === undefined) {
-          for (const step of job.steps) await runStep(step);
+          for (const step of job.steps) {
+            reportLifecycle({ type: 'step.scheduled', scope: 'step', jobId: job.id,
+              stepId: step.id });
+            await runStep(step);
+          }
         } else {
           const outcome = await scheduleExecutionGraph(job.steps, graphConcurrency,
-            index => runStep(job.steps[index]), () => supervision?.checkpoint());
+            index => {
+              reportLifecycle({ type: 'step.scheduled', scope: 'step', jobId: job.id,
+                stepId: job.steps[index].id });
+              return runStep(job.steps[index]);
+            }, () => supervision?.checkpoint());
           for (const index of outcome.skipped) {
             job.steps[index].status = 'skipped';
             job.steps[index].completedAt = new Date().toISOString();
+            reportLifecycle({ type: 'step.skipped', scope: 'step', jobId: job.id,
+              stepId: job.steps[index].id });
           }
           if (outcome.failed.length || outcome.skipped.length) {
             supervision?.checkpoint();
@@ -532,6 +559,10 @@ export class JobManager {
         job.error = message;
         job.completedAt = new Date().toISOString();
         job.updatedAt = job.completedAt;
+        if (supervision?.signal.aborted && error === supervision.signal.reason) {
+          reportLifecycle({ type: supervision.signal.reason?.message === 'Execution deadline exceeded'
+            ? 'execution.deadline' : 'execution.cancelled', scope: 'job', jobId: job.id });
+        }
       }
 
       // Select the execution outcome once. Storage failure must not reclassify
@@ -543,6 +574,12 @@ export class JobManager {
       );
       await this.store.update(job);
       this.publishEvent(terminal);
+      if (unsettledCapabilities.size > 0 || uncertainSteps.size > 0) {
+        reportLifecycle({ type: 'execution.unsettled', scope: 'job', jobId: job.id,
+          count: unsettledCapabilities.size || uncertainSteps.size });
+      }
+      reportLifecycle({ type: 'execution.terminal', scope: 'job', jobId: job.id,
+        code: job.outcome ?? 'failed' });
       return job;
     } finally {
       if (unsettledCapabilities.size > 0) {

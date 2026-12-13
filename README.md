@@ -56,6 +56,13 @@ The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24
 
 The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
 
+The local [SDK observability example](examples/sdk-observability.mjs) demonstrates
+isolated subscriptions, Job correlation and typed Job filtering. Run
+`npm run build` then `node examples/sdk-observability.mjs` from this checkout.
+WP-06 through WP-11 expansion work remains a local implementation candidate
+pending hosted adoption and governance review; see the
+[qualification record](docs/release/wp10-wp11-release-qualification.md).
+
 ## Contributing
 
 See [development setup](docs/contributing/development-setup.md), [testing](docs/contributing/testing.md), and the [architecture rules](docs/contributing/architecture-rules.md).

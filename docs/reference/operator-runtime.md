@@ -168,11 +168,18 @@ security-enforced tenant isolation or a hostile-code sandbox.
 ```ts
 const runtime = new OperatorRuntime({ state: 'isolated' });
 const unsubscribe = runtime.subscribe('*', event => { /* observe this instance */ });
+const stopLifecycle = runtime.subscribeLifecycle('*', event => { /* opt-in v1 phases */ });
 runtime.use(module);
 const job = await runtime.executePlan(plan);
 unsubscribe();
+stopLifecycle();
 runtime.dispose();
 ```
+
+`subscribeLifecycle()` is a separate, versioned, best-effort observer channel.
+It leaves legacy `subscribe()` event names and Job history unchanged. See
+[runtime events](runtime-events.html) for correlation, disclosure and delivery
+limits.
 
 The host constructs and disposes the isolated runtime. Disposal refuses to clear
 state while submissions or tracked work remain active; retry after the work
@@ -301,8 +308,10 @@ issue records and array are frozen; the whole Error is not.
 
 Codes: `UNSUPPORTED_PLAN_VERSION`, `EMPTY_PLAN`, `DUPLICATE_STEP_ID`, `UNKNOWN_CAPABILITY`,
 `CAPABILITY_VERSION_MISMATCH`, `REQUIRED_INPUT_MISSING`, `INPUT_TYPE_MISMATCH`,
-`UNSUPPORTED_INPUT_SCHEMA`, `INVALID_RESULT_REFERENCE`,
-`RESULT_REFERENCE_NOT_EARLIER`.
+`INPUT_SCHEMA_MISMATCH`, `UNSUPPORTED_INPUT_SCHEMA`, `INVALID_RESULT_REFERENCE`,
+`RESULT_REFERENCE_NOT_EARLIER`, `INVALID_DEPENDENCIES`, `UNKNOWN_DEPENDENCY`,
+`DUPLICATE_DEPENDENCY`, `SELF_DEPENDENCY`, `CYCLIC_DEPENDENCY`, and
+`RESULT_REFERENCE_NOT_DEPENDENCY`.
 
 ```ts
 import { isPlanAdmissionError } from '@veil-runtime/core';
