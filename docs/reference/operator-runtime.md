@@ -16,6 +16,7 @@ interface OperatorRuntimeOptions {
   readonly planVersions?: readonly string[];
   readonly maxPlanSteps?: number;
   readonly maxActiveExecutions?: number;
+  readonly state?: 'shared' | 'isolated';
 }
 ```
 
@@ -56,8 +57,8 @@ plan behavior. The limit does not bound nested input size or traversal cost.
 and before creating a supervision scope. A full runtime rejects immediately,
 without a queue, Job or execution events. Zero rejects every submission.
 Capacity rejection takes precedence over plan validation, cancellation and timeout
-validation when the instance is full. `run` plans first, then submits to the same
-boundary; planning itself does not reserve a slot.
+validation when the instance is full. `run` reserves the same slot before routing
+and retains it through planning, admission and execution.
 
 An admitted reservation is held through setup, authorization, capability work and
 final persistence. Cancellation/deadline expiry can return a failed Job while
@@ -83,7 +84,7 @@ termination of external effects. See the [Phase 3 review](https://github.com/vei
 
 ## Public methods
 
-use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then globally registers the validated batch atomically. Duplicate names (including different versions), undeclared names, or a late validation failure leave this batch unregistered; trusted reentrant host code can still register its own batch. Registered capability objects remain host-owned and must be treated as stable. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs over internal global services.
+use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then registers the validated batch atomically in this runtime's selected registry. Duplicate names (including different versions), undeclared names, or a late validation failure leave this batch unregistered; trusted reentrant host code can still register its own batch. Registered capability objects remain host-owned and must be treated as stable. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs. subscribe(type, handler) observes the selected event bus; dispose() ends use of the instance.
 
 ## Caller
 
@@ -110,7 +111,8 @@ const job = await pending;
 rejects before submission work. Its monotonic budget begins when `executePlan`
 is entered, including admission and Job setup, and is checked before scheduling
 and after awaited work. Zero permits admission but prevents capability entry.
-`run` forwards these options after planning; neither option interrupts planning.
+`run` applies the same options from submission through routing, planning and execution.
+Planning cancellation returns a rejected promise because no Job has been admitted.
 Persisting an admitted Job is still awaited and is outside the interruptible wait.
 There is no hard bound on response latency when the event loop or storage blocks.
 
@@ -150,7 +152,32 @@ executePlan throws for empty or invalid plans before creating a job. Once a vali
 
 ## Important scope detail
 
-Authorizers are runtime instance state, so two runtimes sharing a capability can make different decisions. The capability registry and job services are not runtime-instance isolated in this release. Do not assume use creates a private runtime sandbox.
+Authorizers are runtime instance state. By default, runtimes retain the historical
+shared capability registry, Job store and event bus. `state: 'isolated'` creates
+private in-memory instances of those services and uses them for registration,
+admission, authorization input validation, execution, Job reads and event delivery.
+Two isolated runtimes may register the same capability name independently.
+`dispose()` rejects while a submission or tracked work is active, then clears
+only instance-owned registrations, Jobs and subscribers. It is idempotent and
+later runtime operations reject. Disposing a shared runtime does not clear the
+shared services. Planning router, planner and strategy registrations remain
+internal shared host configuration; an isolated runtime's plan still enters its
+own registry and admission boundary. This is trusted-host state separation, not
+security-enforced tenant isolation or a hostile-code sandbox.
+
+```ts
+const runtime = new OperatorRuntime({ state: 'isolated' });
+const unsubscribe = runtime.subscribe('*', event => { /* observe this instance */ });
+runtime.use(module);
+const job = await runtime.executePlan(plan);
+unsubscribe();
+runtime.dispose();
+```
+
+The host constructs and disposes the isolated runtime. Disposal refuses to clear
+state while submissions or tracked work remain active; retry after the work
+settles. In-memory Jobs disappear on disposal. Durable persistence and recovery
+are outside this option.
 
 Related: [execution lifecycle](../architecture/execution-lifecycle.html), [authorization](../concepts/authorization.html), [jobs](../concepts/jobs-and-outcomes.html).
 

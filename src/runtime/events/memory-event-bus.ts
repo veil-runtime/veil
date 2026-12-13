@@ -72,6 +72,10 @@ export class MemoryEventBus
       )
     );
   }
+
+  clear(): void {
+    this.subscribers.clear();
+  }
 }
 
 export const runtimeEventBus =

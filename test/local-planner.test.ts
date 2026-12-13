@@ -123,6 +123,27 @@ test('local planner: deadlines cover stalled fetch and stalled body without requ
   assert.equal(cancelled, true);
 });
 
+test('local planner: host cancellation aborts transport and releases its listener', async t => {
+  const controller = new AbortController();
+  const remove = t.mock.method(controller.signal, 'removeEventListener');
+  let transportSignal: AbortSignal | undefined;
+  let entered!: () => void;
+  const started = new Promise<void>(resolve => { entered = resolve; });
+  t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+    transportSignal = options.signal as AbortSignal;
+    entered();
+    return new Promise<Response>((_resolve, reject) => {
+      transportSignal!.addEventListener('abort', () => reject(new Error('transport stopped')), { once: true });
+    });
+  });
+  const pending = planner().plan('Inspect', undefined, controller.signal);
+  await started;
+  controller.abort();
+  assert.equal(transportSignal?.aborted, true);
+  await assert.rejects(pending, /Planner transport failed/);
+  assert.equal(remove.mock.callCount(), 1);
+});
+
 test('local planner: bounded health failures and transport errors expose no provider content', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ data: [{ id: 'fixture-model' }] })));
   assert.deepEqual(await planner().healthCheck(), { healthy: true, available: true });

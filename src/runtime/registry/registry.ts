@@ -1,7 +1,7 @@
 import { Capability, CapabilityDescriptor } from './capability.js';
 import { compileCapabilitySchema, copyCapabilitySchema, type CompiledSchema } from './canonical-schema.js';
 
-class CapabilityRegistry {
+export class CapabilityRegistry {
   private capabilities = new Map<string, Capability>();
   private contracts = new Map<string, { input?: CompiledSchema; output?: CompiledSchema }>();
 
@@ -47,6 +47,11 @@ class CapabilityRegistry {
 
   list(): CapabilityDescriptor[] {
     return Array.from(this.capabilities.values(), capability => describeCapability(capability, this.contracts.get(capability.name)));
+  }
+
+  clear(): void {
+    this.capabilities.clear();
+    this.contracts.clear();
   }
 }
 
