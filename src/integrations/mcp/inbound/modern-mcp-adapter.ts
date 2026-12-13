@@ -4,6 +4,7 @@ import { z } from 'zod/v4';
 import { OperatorRuntime } from '../../../runtime/operator-runtime.js';
 import { ExecutionPlan } from '../../../runtime/planner/planner.js';
 import { createMcpInputSchema, createCanonicalMcpInputSchema } from './capability-schema.js';
+import { projectMcpToolError } from './mcp-adapter.js';
 
 /** MCP v2 transport for the existing, construction-time capability inventory. */
 export function createModernMcpServer(
@@ -53,20 +54,15 @@ export function createModernMcpServer(
           signal: context.mcpReq.signal,
         });
         const step = job.steps[0];
-        if (!step) {
-          return { isError: true, content: [{ type: 'text', text:
-            'Veil execution completed without a job step result' }] };
-        }
+        if (!step) return projectMcpToolError({ job });
         if (job.status === 'failed' || step.status === 'failed') {
-          return { isError: true, content: [{ type: 'text', text: step.error ?? job.error ??
-            'Veil capability execution failed' }] };
+          return projectMcpToolError({ job, step });
         }
         return { content: [{ type: 'text', text: JSON.stringify(step.result ?? null, null, 2) }],
           ...(capability.outputJsonSchema?.type === 'object'
             ? { structuredContent: step.result as Record<string, unknown> } : {}) };
       } catch (error) {
-        return { isError: true, content: [{ type: 'text', text:
-          error instanceof Error ? error.message : 'Unknown Veil execution error' }] };
+        return projectMcpToolError({ error });
       }
     });
   }

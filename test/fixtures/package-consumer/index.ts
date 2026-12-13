@@ -16,6 +16,9 @@ import {
   type EventSubscriber,
   type JobEventType,
   type JobListFilter,
+  type LifecycleEvent,
+  type LifecycleEventType,
+  type LifecycleSubscriber,
   type RecoveryRecord,
   type RunJobOptions,
   type RuntimeEventType,
@@ -89,6 +92,10 @@ export async function validateConsumer(): Promise<void> {
     if (diagnostic.issues[0].code !== 'EMPTY_PLAN') throw new Error('Wrong issue');
   }
   const eventType: RuntimeEventType = 'job.completed';
+  const lifecycleType: LifecycleEventType = 'execution.terminal';
+  const lifecycle: LifecycleEvent[] = [];
+  const lifecycleObserver: LifecycleSubscriber = event => { lifecycle.push(event); };
+  const unsubscribeLifecycle = runtime.subscribeLifecycle(lifecycleType, lifecycleObserver);
   const correlations: string[] = [];
   const observer: EventSubscriber = event => {
     if (event.type === eventType && event.jobId) correlations.push(event.jobId);
@@ -96,6 +103,7 @@ export async function validateConsumer(): Promise<void> {
   const unsubscribe = runtime.subscribe(eventType, observer);
   const job = await runtime.executePlan(plan);
   unsubscribe();
+  unsubscribeLifecycle();
   if (job.status !== 'completed') {
     throw new Error(`Unexpected status: ${job.status}: ${job.error ?? 'unknown error'}`);
   }
@@ -106,6 +114,9 @@ export async function validateConsumer(): Promise<void> {
   const jobEvent: JobEventType = 'job.completed';
   if (eventType !== jobEvent || correlations.length !== 1 || correlations[0] !== job.id) {
     throw new Error('Public event correlation failed');
+  }
+  if (lifecycle.length !== 1 || lifecycle[0].jobId !== job.id || !lifecycle[0].submissionId) {
+    throw new Error('Public lifecycle correlation failed');
   }
   const controller = new AbortController();
   controller.abort();

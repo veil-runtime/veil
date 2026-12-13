@@ -18,3 +18,22 @@ The standalone stdio host accepts the trusted JSON-array environment setting
 the existing detached descriptor; they never invoke or authorize a capability.
 The published compatibility adapter still exposes tools only. Resource
 templates and prompts have no Veil-owned contract to project and remain deferred.
+
+### Tool failure disclosure
+
+Both inbound adapters use the same safe error projection. A governed tool call
+that fails returns an MCP tool result with `isError: true`, a fixed client-facing
+message and machine-readable `structuredContent.code`. Locally branded admission
+rejections include sanitized issue codes and fixed messages, without submitted
+field names or raw plan text. Denial, cancellation, deadline and capability
+failure use stable codes where the runtime can classify them; unknown internal
+failures use `INTERNAL_ERROR`. Provider exceptions, authorizer reasons, Job error
+text, stacks, credentials and internal paths are never copied to the tool result.
+The host retains its own Job diagnostics for trusted investigation.
+
+Malformed protocol requests and transport failures remain MCP protocol errors;
+the tool projection does not turn those into successful tool calls. MCP transport
+metadata still does not authenticate a caller. Clients should inspect the safe
+code, then ask the trusted host to examine a Job before retrying an uncertain
+effect. Success results remain the capability's declared output and should be
+exposed only when the capability itself is deliberately offered to that client.

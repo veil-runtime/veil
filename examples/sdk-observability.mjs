@@ -20,6 +20,10 @@ const unsubscribe = runtime.subscribe('*', event => {
   // Keep observer output to correlation IDs and event type. Do not forward data.
   console.log(event.type, event.jobId, event.stepId ?? '');
 });
+const unsubscribeLifecycle = runtime.subscribeLifecycle('*', event => {
+  // This opt-in v1 stream reports phases that legacy Job events do not cover.
+  console.log(event.type, event.submissionId ?? '', event.jobId ?? '', event.stepId ?? '');
+});
 
 try {
   const job = await runtime.executePlan({
@@ -31,5 +35,6 @@ try {
   console.log((await runtime.listJobs({ status: 'completed' })).length);
 } finally {
   unsubscribe();
+  unsubscribeLifecycle();
   runtime.dispose();
 }

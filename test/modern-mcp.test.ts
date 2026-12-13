@@ -107,8 +107,10 @@ test('modern MCP preserves its inventory and rejects invalid input before govern
   assert.deepEqual([authorizations, executions], [0, 0]);
   const empty = await client.callTool({ name, arguments: { value: '' } });
   assert.equal(empty.isError, true);
-  assert.match(empty.content[0].type === 'text' ? empty.content[0].text : '',
-    /Required input 'value' is missing/);
+  assert.equal((empty.structuredContent as { code?: string } | undefined)?.code,
+    'PLAN_ADMISSION_REJECTED');
+  assert.deepEqual((empty.structuredContent as { issues?: { code: string }[] } | undefined)?.issues?.map(issue => issue.code),
+    ['REQUIRED_INPUT_MISSING']);
   assert.deepEqual([authorizations, executions], [0, 0]);
   const valid = await client.callTool({ name, arguments: { value: 'ok', count: 2 } });
   assert.notEqual(valid.isError, true);

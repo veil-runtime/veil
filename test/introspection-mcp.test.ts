@@ -42,9 +42,12 @@ test('inbound MCP preserves construction-time inventory and governed invocation'
   assert.deepEqual([authorizations, executions], [1, 1]);
   // Empty string passes the MCP string schema but fails Veil's required-field admission.
   const rejected = await client.callTool({ name: 'introspection.mcp.first', arguments: { value: '' } });
-  assert.deepEqual(rejected, { isError: true, content: [{ type: 'text',
-    text: "Execution plan failed validation: Required input 'value' is missing for capability 'introspection.mcp.first'",
-  }] });
+  assert.deepEqual(rejected, { isError: true,
+    content: [{ type: 'text', text: 'Execution plan rejected. Check the reported issue codes.' }],
+    structuredContent: { code: 'PLAN_ADMISSION_REJECTED', issues: [{
+      code: 'REQUIRED_INPUT_MISSING', message: 'A required input field is missing.', stepIndex: 0,
+    }] },
+  });
   assert.deepEqual([authorizations, executions], [1, 1]);
 });
 

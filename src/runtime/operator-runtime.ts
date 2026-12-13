@@ -1,4 +1,6 @@
 import { containForeignAdmissionError } from './execution/plan-admission-error.js';
+import { isPlanAdmissionError } from './execution/plan-admission-error.js';
+import { randomUUID } from 'node:crypto';
 import { ExecutionSupervision } from './execution/execution-supervision.js';
 import type { TrackExecutionWork } from './execution/execution-supervision.js';
 import type { Capability, CapabilityDescriptor } from './registry/capability.js';
@@ -12,6 +14,7 @@ import type { EffectDeclaration, RecoveryRecord } from './jobs/durable-execution
 import { MemoryEventBus, runtimeEventBus } from './events/memory-event-bus.js';
 import type { RuntimeEventType } from './events/runtime-event.js';
 import type { EventSubscriber } from './events/event-subscriber.js';
+import type { LifecycleEventType, LifecycleReport, LifecycleSubscriber } from './events/lifecycle-event.js';
 import { ExecutionCaller } from './execution/execution-context.js';
 import {
   defaultExecutionAuthorizer,
@@ -214,21 +217,47 @@ export class OperatorRuntime {
     plan: ExecutionPlan,
     options: ExecutePlanOptions = {}
   ): Promise<Job> {
-    return this.withSubmission(options, (supervision, trackWork, admissionOwner) =>
-      this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey, this.maxConcurrentSteps));
+    return this.withSubmission(options, (supervision, trackWork, admissionOwner, submissionId) =>
+      this.submitPlan(plan, options, supervision, trackWork, admissionOwner, submissionId));
+  }
+
+  private async submitPlan(plan: ExecutionPlan, options: ExecutePlanOptions,
+    supervision: ExecutionSupervision | undefined, trackWork: TrackExecutionWork | undefined,
+    admissionOwner: object, submissionId: string): Promise<Job> {
+    let admitted = false;
+    const report = (event: LifecycleReport) => {
+      if (event.type === 'admission.accepted') admitted = true;
+      this.publishLifecycle(event, submissionId);
+    };
+    report({ type: 'admission.started', scope: 'submission' });
+    try {
+      return await this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
+        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork,
+        options.idempotencyKey, this.maxConcurrentSteps, report);
+    } catch (error) {
+      if (!admitted) report({ type: 'admission.rejected', scope: 'submission',
+        code: isPlanAdmissionError(error) ? error.issues[0]?.code ?? 'PLAN_ADMISSION_REJECTED'
+          : 'ADMISSION_FAILED' });
+      throw error;
+    }
+  }
+
+  private publishLifecycle(event: LifecycleReport, submissionId?: string): void {
+    void this.events.publishLifecycle({ version: '1.0', id: randomUUID(),
+      timestamp: new Date().toISOString(), ...(submissionId ? { submissionId } : {}), ...event });
   }
 
   private async withSubmission<T>(
     options: ExecutePlanOptions,
     operation: (supervision: ExecutionSupervision | undefined,
-      trackWork: TrackExecutionWork | undefined, admissionOwner: object) => Promise<T>
+      trackWork: TrackExecutionWork | undefined, admissionOwner: object, submissionId: string) => Promise<T>
   ): Promise<T> {
     this.assertOpen();
     if (options.idempotencyKey !== undefined && !this.durable) {
       throw new Error('Idempotency reservation requires durable persistence');
     }
     const admissionOwner = {};
+    const submissionId = randomUUID();
     if (this.maxActiveExecutions !== undefined && this.activeExecutions >= this.maxActiveExecutions) {
       throw new Error('Active execution capacity exceeded');
     }
@@ -262,8 +291,12 @@ export class OperatorRuntime {
       supervision = options.signal !== undefined || options.timeoutMs !== undefined
         ? new ExecutionSupervision(options.signal, options.timeoutMs)
         : undefined;
-      return await operation(supervision, trackWork, admissionOwner);
+      return await operation(supervision, trackWork, admissionOwner, submissionId);
     } catch (error) {
+      if (supervision?.signal.aborted && error === supervision.signal.reason) {
+        this.publishLifecycle({ type: supervision.signal.reason?.message === 'Execution deadline exceeded'
+          ? 'execution.deadline' : 'execution.cancelled', scope: 'submission' }, submissionId);
+      }
       throw containForeignAdmissionError(admissionOwner, error);
     } finally {
       try {
@@ -282,29 +315,51 @@ export class OperatorRuntime {
     goal: string,
     options: RunJobOptions = {}
   ): Promise<Job> {
-    return this.withSubmission(options, async (supervision, trackWork, admissionOwner) => {
+    return this.withSubmission(options, async (supervision, trackWork, admissionOwner, submissionId) => {
+      const report = (event: LifecycleReport) => this.publishLifecycle(event, submissionId);
       const wait = <T>(operation: () => Promise<T>): Promise<T> => {
         const tracked = () => trackWork ? trackWork(operation) : operation();
         return supervision ? supervision.wait(tracked) : tracked();
       };
       supervision?.checkpoint();
+      report({ type: 'routing.started', scope: 'run' });
       const router = plannerRouterRegistry.getDefault();
-      if (!router) throw new Error('No default planner router registered');
-      const selection = await wait(() => router.select({
-        goal, strategy: options.strategy, planner: options.planner,
-        ...(supervision ? { signal: supervision.signal } : {}),
-      }));
+      if (!router) {
+        report({ type: 'routing.failed', scope: 'run' });
+        throw new Error('No default planner router registered');
+      }
+      let selection;
+      try {
+        selection = await wait(() => router.select({
+          goal, strategy: options.strategy, planner: options.planner,
+          ...(supervision ? { signal: supervision.signal } : {}),
+        }));
+      } catch (error) {
+        report({ type: 'routing.failed', scope: 'run' });
+        throw error;
+      }
+      report({ type: 'routing.completed', scope: 'run' });
       supervision?.checkpoint();
       const strategy = plannerStrategyRegistry.get(selection.strategy);
-      if (!strategy) throw new Error(`Planner strategy not found: ${selection.strategy}`);
-      const context = await wait(() => this.memory.getPlannerContext(goal));
-      context.capabilities = this.registry.list();
-      const plan = await wait(() => strategy.execute({ goal, planner: options.planner, context,
-        ...(supervision ? { signal: supervision.signal } : {}),
-      }));
+      if (!strategy) {
+        report({ type: 'planning.failed', scope: 'run' });
+        throw new Error(`Planner strategy not found: ${selection.strategy}`);
+      }
+      report({ type: 'planning.started', scope: 'run' });
+      let plan;
+      try {
+        const context = await wait(() => this.memory.getPlannerContext(goal));
+        context.capabilities = this.registry.list();
+        plan = await wait(() => strategy.execute({ goal, planner: options.planner, context,
+          ...(supervision ? { signal: supervision.signal } : {}),
+        }));
+      } catch (error) {
+        report({ type: 'planning.failed', scope: 'run' });
+        throw error;
+      }
+      report({ type: 'planning.completed', scope: 'run' });
       supervision?.checkpoint();
-      return this.manager.executePlan(plan, immutableCaller(options.caller), this.authorizer,
-        admissionOwner, this.planVersions, supervision, this.maxPlanSteps, trackWork, options.idempotencyKey, this.maxConcurrentSteps);
+      return this.submitPlan(plan, options, supervision, trackWork, admissionOwner, submissionId);
     });
   }
 
@@ -353,12 +408,31 @@ export class OperatorRuntime {
     return owned;
   }
 
+  /** Opt-in lifecycle v1 observations; legacy subscriptions keep their closed event union. */
+  subscribeLifecycle(type: LifecycleEventType | '*', handler: LifecycleSubscriber): () => void {
+    this.assertOpen();
+    const unsubscribe = this.events.subscribeLifecycle(type, handler);
+    const owned = () => {
+      if (!this.subscriptions.delete(owned)) return;
+      unsubscribe();
+    };
+    this.subscriptions.add(owned);
+    return owned;
+  }
+
   /** Reconcile persisted unfinished Jobs without replaying capability work. */
   async reconcileInterrupted(): Promise<RecoveryRecord[]> {
     this.assertOpen();
     if (!this.durable) throw new Error('Recovery requires durable persistence');
     if (this.submissions !== 0 || this.pendingWork !== 0) throw new Error('Runtime has active work');
-    return this.durable.reconcile();
+    this.publishLifecycle({ type: 'recovery.started', scope: 'recovery' });
+    const records = await this.durable.reconcile();
+    for (const record of records) {
+      this.publishLifecycle({ type: record.kind === 'uncertain' ? 'recovery.uncertain' : 'recovery.completed',
+        scope: 'recovery', jobId: record.jobId, code: record.kind,
+        ...(record.stepId ? { stepId: record.stepId } : {}) });
+    }
+    return records;
   }
 
   dispose(): void {

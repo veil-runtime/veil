@@ -52,6 +52,7 @@ The issuer, ownership context and containment helpers are not root exports.
 - JobListFilter: typed filters for `listJobs`.
 - EffectDeclaration: trusted host effect claim used by `OperatorRuntimeOptions.effects`.
 - RecoveryRecord, RecoveryKind: typed outcomes from `reconcileInterrupted()`, including observed step invocation and settlement receipts.
+- LifecycleEvent, LifecycleEventType, LifecycleScope, LifecycleCode, LifecycleSubscriber: opt-in versioned lifecycle observations from `subscribeLifecycle()`; the established Job and RuntimeEvent unions do not expand.
 
 ## SDK exports
 

@@ -32,6 +32,7 @@ export type { JobListFilter } from './runtime/jobs/job-store.js';
 export type { EffectDeclaration, RecoveryKind, RecoveryRecord } from './runtime/jobs/durable-execution-store.js';
 export type { RuntimeEvent, RuntimeEventType } from './runtime/events/runtime-event.js';
 export type { EventSubscriber } from './runtime/events/event-subscriber.js';
+export type { LifecycleEvent, LifecycleEventType, LifecycleScope, LifecycleCode, LifecycleSubscriber } from './runtime/events/lifecycle-event.js';
 export { McpAdapter } from './integrations/mcp/inbound/mcp-adapter.js';
 
 export * from './sdk/index.js';
