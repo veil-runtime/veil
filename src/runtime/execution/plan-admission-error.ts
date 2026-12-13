@@ -10,7 +10,13 @@ export type PlanAdmissionIssueCode =
   | 'INPUT_SCHEMA_MISMATCH'
   | 'UNSUPPORTED_INPUT_SCHEMA'
   | 'INVALID_RESULT_REFERENCE'
-  | 'RESULT_REFERENCE_NOT_EARLIER';
+  | 'RESULT_REFERENCE_NOT_EARLIER'
+  | 'INVALID_DEPENDENCIES'
+  | 'UNKNOWN_DEPENDENCY'
+  | 'DUPLICATE_DEPENDENCY'
+  | 'SELF_DEPENDENCY'
+  | 'CYCLIC_DEPENDENCY'
+  | 'RESULT_REFERENCE_NOT_DEPENDENCY';
 
 export interface PlanAdmissionIssue {
   readonly code: PlanAdmissionIssueCode;
@@ -36,6 +42,12 @@ const messages: Record<PlanAdmissionIssueCode, string> = {
   UNSUPPORTED_INPUT_SCHEMA: 'An input field cannot be validated with the declared schema.',
   INVALID_RESULT_REFERENCE: 'A result reference was not accepted by the admission parser.',
   RESULT_REFERENCE_NOT_EARLIER: 'A result reference must target an earlier declared step.',
+  INVALID_DEPENDENCIES: 'Step dependencies must be an array of identifiers.',
+  UNKNOWN_DEPENDENCY: 'A step dependency is not declared.',
+  DUPLICATE_DEPENDENCY: 'A step dependency is repeated.',
+  SELF_DEPENDENCY: 'A step cannot depend on itself.',
+  CYCLIC_DEPENDENCY: 'Execution graph contains a cycle.',
+  RESULT_REFERENCE_NOT_DEPENDENCY: 'A graph result reference requires an explicit dependency.',
 };
 
 // Internal only: never expose ownership through plans, contexts, errors or events.

@@ -9,6 +9,7 @@ import {
 } from '../permissions/execution-authorizer.js';
 import { ExecutionPlan, ExecutionStep } from '../planner/planner.js';
 import { validatePlan, validateStepInput } from '../execution/plan-validator.js';
+import { validateExecutionGraph, scheduleExecutionGraph } from '../execution/execution-graph.js';
 import { ExecutionCaller } from '../execution/execution-context.js';
 import { resolveResultReferences } from '../execution/result-reference.js';
 import {
@@ -57,7 +58,8 @@ export class JobManager {
     supervision?: ExecutionSupervision,
     maxPlanSteps?: number,
     trackWork?: TrackExecutionWork,
-    reservationKey?: string
+    reservationKey?: string,
+    maxConcurrentSteps = 1
   ): Promise<Job> {
     if (reservationKey !== undefined &&
       (typeof reservationKey !== 'string' || reservationKey.length === 0 || reservationKey.length > 256)) {
@@ -112,13 +114,18 @@ export class JobManager {
       if (typeof capability !== 'string' || capability.length === 0) {
         throw new TypeError(`Execution plan step at index ${index} must have a nonempty string capability`);
       }
+      const capabilityVersion = step.capabilityVersion;
+      const input = step.input;
+      const reason = step.reason;
+      const stepIdempotencyKey = step.idempotencyKey;
+      const dependsOn = step.dependsOn;
+      if (Array.isArray(dependsOn) && dependsOn.length > stepCount) {
+        throw new TypeError(`Execution plan step at index ${index} has too many dependencies`);
+      }
       steps[index] = {
-        id,
-        capability,
-        capabilityVersion: step.capabilityVersion,
-        input: step.input,
-        reason: step.reason,
-        idempotencyKey: step.idempotencyKey,
+        id, capability, capabilityVersion, input, reason,
+        idempotencyKey: stepIdempotencyKey,
+        ...(dependsOn === undefined ? {} : { dependsOn: Array.isArray(dependsOn) ? [...dependsOn] : dependsOn }),
       };
     }
 
@@ -130,7 +137,8 @@ export class JobManager {
       );
     }
 
-    const validation = validatePlan(steps, this.registry);
+    const graph = steps.some(step => step.dependsOn !== undefined);
+    const validation = validatePlan(steps, this.registry, graph);
     if (!validation.valid) {
       throw issuePlanAdmissionError(
         admissionOwner,
@@ -139,6 +147,13 @@ export class JobManager {
           .join('; ')}`,
         validation.errors
       );
+    }
+
+    if (graph) {
+      const graphIssues = validateExecutionGraph(steps);
+      if (graphIssues.length) throw issuePlanAdmissionError(admissionOwner,
+        'Execution graph failed validation', graphIssues.map(issue => ({ code: issue.code,
+          stepIndex: issue.stepIndex })));
     }
 
     const goal =
@@ -171,7 +186,8 @@ export class JobManager {
       version,
       supervision,
       trackWork,
-      this.durability ? job : undefined
+      this.durability ? job : undefined,
+      graph ? maxConcurrentSteps : undefined
     );
   }
 
@@ -236,7 +252,8 @@ export class JobManager {
     semanticVersion: '1.0' | '2.0' = '1.0',
     supervision?: ExecutionSupervision,
     trackWork?: TrackExecutionWork,
-    admittedJob?: Job
+    admittedJob?: Job,
+    graphConcurrency?: number
   ): Promise<Job> {
     // Durable JSON is a recovery snapshot, never the live authorization input.
     const job = admittedJob ?? await this.store.get(id);
@@ -261,7 +278,14 @@ export class JobManager {
 
     const logSink = new JobLogSink();
     const sink = new CompositeLogSink([new ConsoleLogSink(), logSink]);
-    let unsettledCapability: Promise<unknown> | undefined;
+    const unsettledCapabilities = new Set<Promise<unknown>>();
+    const uncertainSteps = new Set<string>();
+    let transitionTail = Promise.resolve();
+    const transition = <T>(change: () => T | Promise<T>): Promise<T> => {
+      const pending = transitionTail.then(change);
+      transitionTail = pending.then(() => undefined, () => undefined);
+      return pending;
+    };
     const disposeLogs = () => {
       try {
         logSink[Symbol.dispose]();
@@ -272,7 +296,7 @@ export class JobManager {
 
     try {
       try {
-        for (const step of job.steps) {
+        const runStep = async (step: Job['steps'][number]): Promise<void> => {
           supervision?.checkpoint();
           const capability = this.registry.get(step.capability);
 
@@ -283,10 +307,10 @@ export class JobManager {
           }
 
           try {
-            const completedSteps = job.steps.slice(
+            const completedSteps = graphConcurrency === undefined ? job.steps.slice(
               0,
               job.steps.indexOf(step)
-            );
+            ) : job.steps;
             // ADR-0011 begins after the existing resolver. Reference traversal
             // may retain its legacy getter/Proxy behavior; capture governs only
             // the representation returned by that resolver.
@@ -359,15 +383,13 @@ export class JobManager {
                 reason ??
                 `Capability not permitted: ${step.capability}`;
 
-              step.status = 'failed';
-              step.error = message;
-              step.completedAt = new Date().toISOString();
-
-              this.addEvent(job, 'capability.denied', {
-                stepId: step.id,
-                capability: capability.name,
-                risk: capability.risk,
-                reason,
+              await transition(() => {
+                step.status = 'failed';
+                step.error = message;
+                step.completedAt = new Date().toISOString();
+                this.addEvent(job, 'capability.denied', {
+                  stepId: step.id, capability: capability.name, risk: capability.risk, reason,
+                });
               });
 
               throw new AuthorizationDeniedError(message);
@@ -381,19 +403,20 @@ export class JobManager {
 
             supervision?.checkpoint();
 
-            step.status = 'running';
-            step.startedAt = new Date().toISOString();
-
-            const capabilityStarted = this.addEvent(job, 'capability.started', {
-              stepId: step.id,
-              capability: step.capability,
-            }, !this.durability);
-
-            if (this.durability) {
-              await this.durability.checkpoint(job, step.id, 'invoking',
-                this.effects.get(capability.name));
-              this.publishEvent(capabilityStarted);
-            }
+            await transition(async () => {
+              supervision?.checkpoint();
+              step.status = 'running';
+              step.startedAt = new Date().toISOString();
+              const capabilityStarted = this.addEvent(job, 'capability.started', {
+                stepId: step.id, capability: step.capability,
+              }, !this.durability);
+              if (this.durability) {
+                await this.durability.checkpoint(job, step.id, 'invoking',
+                  this.effects.get(capability.name));
+                uncertainSteps.add(step.id);
+                this.publishEvent(capabilityStarted);
+              }
+            });
 
             const logger = new ConsoleExecutionLogger(
               job.id,
@@ -415,11 +438,11 @@ export class JobManager {
             const result = supervision
               ? await supervision.wait(() => {
                   const work = Promise.resolve(execute());
-                  unsettledCapability = work;
+                  unsettledCapabilities.add(work);
                   // Only release ownership here; late values never touch Job state.
                   void work.then(
-                    () => { unsettledCapability = undefined; },
-                    () => { unsettledCapability = undefined; }
+                    () => { unsettledCapabilities.delete(work); },
+                    () => { unsettledCapabilities.delete(work); }
                   );
                   return work;
                 })
@@ -435,18 +458,19 @@ export class JobManager {
               }
             }
 
-            step.result = result;
-            step.status = 'completed';
-            step.completedAt = new Date().toISOString();
-
-            const capabilityCompleted = this.addEvent(job, 'capability.completed', {
-              stepId: step.id,
-              capability: step.capability,
-            }, !this.durability);
-            if (this.durability) {
-              await this.durability.checkpoint(job, step.id, 'settled');
-              this.publishEvent(capabilityCompleted);
-            }
+            await transition(async () => {
+              step.result = result;
+              step.status = 'completed';
+              step.completedAt = new Date().toISOString();
+              const capabilityCompleted = this.addEvent(job, 'capability.completed', {
+                stepId: step.id, capability: step.capability,
+              }, !this.durability);
+              if (this.durability) {
+                await this.durability.checkpoint(job, step.id, 'settled');
+                uncertainSteps.delete(step.id);
+                this.publishEvent(capabilityCompleted);
+              }
+            });
           } catch (error) {
             if (error instanceof AuthorizationDeniedError) {
               throw error;
@@ -457,19 +481,32 @@ export class JobManager {
                 ? error.message
                 : 'Unknown capability execution error';
 
-            step.status = 'failed';
-            step.error = message;
-            step.completedAt = new Date().toISOString();
-
-            this.addEvent(job, 'capability.failed', {
-              stepId: step.id,
-              capability: step.capability,
-              error: message,
-              ...(error instanceof OutputSchemaValidationError
-                ? { schemaIssues: error.schemaIssues } : {}),
+            await transition(() => {
+              step.status = 'failed';
+              step.error = message;
+              step.completedAt = new Date().toISOString();
+              this.addEvent(job, 'capability.failed', {
+                stepId: step.id, capability: step.capability, error: message,
+                ...(error instanceof OutputSchemaValidationError
+                  ? { schemaIssues: error.schemaIssues } : {}),
+              });
             });
 
             throw error;
+          }
+        };
+        if (graphConcurrency === undefined) {
+          for (const step of job.steps) await runStep(step);
+        } else {
+          const outcome = await scheduleExecutionGraph(job.steps, graphConcurrency,
+            index => runStep(job.steps[index]), () => supervision?.checkpoint());
+          for (const index of outcome.skipped) {
+            job.steps[index].status = 'skipped';
+            job.steps[index].completedAt = new Date().toISOString();
+          }
+          if (outcome.failed.length || outcome.skipped.length) {
+            supervision?.checkpoint();
+            throw new Error(job.steps[outcome.failed[0]]?.error ?? 'Execution graph stopped');
           }
         }
 
@@ -491,7 +528,7 @@ export class JobManager {
             : 'Unknown job execution error';
 
         job.status = 'failed';
-        job.outcome = 'failed';
+        job.outcome = unsettledCapabilities.size > 0 || uncertainSteps.size > 0 ? 'inconclusive' : 'failed';
         job.error = message;
         job.completedAt = new Date().toISOString();
         job.updatedAt = job.completedAt;
@@ -508,8 +545,8 @@ export class JobManager {
       this.publishEvent(terminal);
       return job;
     } finally {
-      if (unsettledCapability) {
-        void unsettledCapability.then(disposeLogs, disposeLogs);
+      if (unsettledCapabilities.size > 0) {
+        void Promise.allSettled([...unsettledCapabilities]).then(disposeLogs);
       } else {
         disposeLogs();
       }

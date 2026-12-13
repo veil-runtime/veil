@@ -14,7 +14,8 @@ async function start(): Promise<void> {
 
   registerCapabilities();
 
-  serveStdio(() => createModernMcpServer(operatorRuntime));
+  const resourceCapabilities = JSON.parse(process.env.VEIL_MCP_RESOURCE_CAPABILITIES ?? '[]') as string[];
+  serveStdio(() => createModernMcpServer(operatorRuntime, { resourceCapabilities }));
 }
 
 start().catch((error) => {
