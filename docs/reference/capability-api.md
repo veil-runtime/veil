@@ -22,7 +22,7 @@ implied by a descriptor.
 # Canonical schemas (WP-03)
 
 Capabilities may declare `inputJsonSchema` and optional `outputJsonSchema` using
-the Draft 2020-12 subset in [ADR-0012](../adr/0012-canonical-capability-schemas.md).
+the Draft 2020-12 subset in [ADR-0012](https://github.com/veil-runtime/veil/blob/dac4e0e72054722d72e91f35627ebcad02e25105/docs/adr/0012-canonical-capability-schemas.md).
 The input root must be an object. For example:
 
 ```ts
