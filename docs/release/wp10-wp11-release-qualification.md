@@ -1,12 +1,13 @@
 # WP-01 through WP-10 expansion qualification for WP-11
 
-Status: **local implementation candidate, not expansion release readiness**. This
-record reviews the expansion through WP-10 at implementation commit `e66aa9f`,
-descended from WP-10/WP-11 branch base `9df8005`.
+Status: **local implementation candidate, not release readiness**. This record
+reviews the expansion through WP-10 after reconciling the adopted WP-08/WP-09
+baseline `838460ca7f55256cee43d2ad4950c51ad2436983` and the WP-10/WP-11
+integration merge.
 WP-06/WP-07, WP-08/WP-09 and WP-10/WP-11 remain distinct integration boundaries.
-The trusted governance comparison base is `dac4e0e`; hosted adoption, final
-independent review and governance verification remain outstanding. This record
-does not renew approvals, authorize publication or claim a new release.
+The trusted governance comparison base is `838460ca7f55256cee43d2ad4950c51ad2436983`.
+WP-10/WP-11 governance adoption, hosted review and release authorization remain
+outstanding. This record does not authorize publication or claim a release.
 
 ## Implemented and locally checked
 
@@ -53,13 +54,14 @@ does not renew approvals, authorize publication or claim a new release.
 
 ## Qualification and outstanding gates
 
-The committed `e66aa9f` candidate passed `npm run check` on Node 24.18.1/Linux
-x64 after installing locked dependencies: 586/586 tests, typecheck, packed ESM/CommonJS consumer,
+The reconciled candidate passed `npm run check` on Node 24.18.1/Linux x64 after
+installing locked dependencies: 586/586 tests, typecheck, packed ESM/CommonJS consumer,
 memory and SQLite reopen, byte-identical repeat pack, and installed production
 audit with zero vulnerabilities. `node examples/sdk-observability.mjs` passed;
 `python3 tools/verify-documentation.py` passed 412 source links/routes/fragments,
-and its seven regression tests passed. Rendered Jekyll output and hosted CI
-were not checked.
+and its seven regression tests passed. Rendered Jekyll output passed with 98
+pages and 15,066 local links/assets/fragments. Hosted CI for WP-08/WP-09 passed
+all required jobs; WP-10/WP-11 hosted adoption remains pending.
 An initial sandbox run failed six process-sensitive test files; the unchanged
 command outside the restricted sandbox passed all tests. Its first elevated run
 then failed package verification because this new worktree lacked a local
@@ -67,8 +69,10 @@ then failed package verification because this new worktree lacked a local
 failed with esbuild `spawnSync ... EPERM`, and the same install outside the
 sandbox succeeded. No verification control was relaxed.
 
-`npm run quality -- --base dac4e0e` exits 2, **review required**. Against that
-unchanged base it reports source 7242→7888 physical lines (net +646), tests
+`npm run quality -- --base 838460ca7f55256cee43d2ad4950c51ad2436983` exits 2,
+**review required**. The report identifies the additive SDK, lifecycle and MCP
+verification controls and governance-context changes; no functional failure is
+reported. Against the prior implementation base it reports source 7242→7888 physical lines (net +646), tests
 7146→7952 (net +806), harness 2131→2131 (net 0), no direct dependency or
 lockfile delta. Verification-control review includes the package-root barrel,
 the new durable/graph/lifecycle/MCP safety tests, the package consumer, MCP/structural tests and
@@ -94,9 +98,9 @@ reconcile artifact provenance against the exact adopted commit and independently
 verify hosted registry bytes. Current website release labels are also historical
 product state, not WP-01–WP-10 hosted adoption evidence.
 
-Remaining gates: independent review of the WP-08/WP-09 and WP-10/WP-11
-boundaries; governance disposition of fixed-base quality findings; hosted
-adoption verification; exact artifact provenance and published-byte checks;
-target-platform performance/resource measurement; and independent review of
-the opt-in event-contract and shared MCP error-projection compatibility.
-No release readiness is asserted.
+Remaining gates are recorded in `wp10-wp11-governance-approval-matrix.md`:
+individual review of the additive SDK/lifecycle/MCP verification controls,
+renewal of the changed governance context without authority expansion, hosted
+WP-10/WP-11 adoption, exact artifact provenance and published-byte checks, and
+target-platform performance/resource measurement. No release readiness is
+asserted.

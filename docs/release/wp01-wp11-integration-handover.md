@@ -1,7 +1,8 @@
 # WP-01 through WP-11 integration handover
 
-Status: **local implementation handover only**. Hosted adoption, independent
-governance verification and expansion release readiness remain outstanding.
+Status: **local implementation handover only**. WP-06/WP-07 and WP-08/WP-09
+hosted adoption is complete; WP-10/WP-11 hosted adoption and release readiness
+remain outstanding.
 This handover records exact implementation boundaries without changing the
 trusted governance baseline or authorizing publication.
 
@@ -9,15 +10,16 @@ trusted governance baseline or authorizing publication.
 
 | Order | Boundary | Branch/ref | Exact commit | Dependency |
 | --- | --- | --- | --- | --- |
-| 0 | Adopted WP-01–WP-05 trusted base | documented `develop` | `dac4e0e72054722d72e91f35627ebcad02e25105` | Architecture tag `v0.1.0-arch-lock` remains in force. |
-| 1 | WP-06/WP-07 durability and idempotency | `origin/feature/core-durability-and-idempotency` | `682f8bc6406f1a96eef8d6921337bfd8e49685a0` | Review and adopt after the trusted base; hosted adoption is pending. |
-| 2 | WP-08/WP-09 graphs and MCP descriptor projection | `feature/core-execution-graphs-mcp-interop` | `9df80054017f1468618dca052c8c303596406160` | Descends from WP-06/WP-07. Preserve this worktree and review as a separate boundary. |
-| 3 | WP-10/WP-11 SDK, observability and qualification implementation | `feature/core-sdk-observability-release-qualification` | `e66aa9f181e3486019ad9923f7449c750ab545e9` (implementation commit; final documentation follows) | Descends from WP-08/WP-09; adopt only after prior boundaries. |
+| 0 | Adopted WP-01–WP-05 trusted base | hosted `develop` | `dac4e0e72054722d72e91f35627ebcad02e25105` | Architecture tag `v0.1.0-arch-lock` remains in force. |
+| 1 | WP-06/WP-07 durability and idempotency | `feature/core-durability-and-idempotency` | `f3e7ca95594b44b17850bbc56236d2bed524bd2e` | Hosted merge adopted; candidate `682f8bc6406f1a96eef8d6921337bfd8e49685a0` preserved. |
+| 2 | WP-08/WP-09 graphs and MCP descriptor projection | `feature/core-execution-graphs-mcp-interop` | `838460ca7f55256cee43d2ad4950c51ad2436983` | Hosted merge adopted; candidate tip `310613edfed581734b90dae6251543a03e77ca33` and worktree preserved. |
+| 3 | WP-10/WP-11 SDK, observability and qualification implementation | `feature/core-sdk-observability-release-qualification` | reconciled worktree tip after `f22d9d9d0789e4b3350ddcf4234d202a2b49b4d5` | Descends from adopted WP-08/WP-09; hosted adoption remains pending. |
 
 The WP-10/WP-11 branch also records scope at `58de769`, initial SDK type exports
 at `e1fa238`, the authorized architecture decision at `b6902f4`, and the
-earlier qualification checkpoint at `9fa2e44`. No integration boundary was
-merged, rebased onto a different trusted base or published in this work.
+earlier qualification checkpoint at `9fa2e44`. The worktree is reconciled with
+adopted merge `838460ca7f55256cee43d2ad4950c51ad2436983`; no package was
+published.
 
 ## Evidence and outstanding governance dispositions
 
@@ -29,7 +31,8 @@ source documentation validator passed. See
 `docs/release/wp10-wp11-release-qualification.md` for scope, commands, limits
 and the sandbox setup failures encountered before the passing run.
 
-`npm run quality -- --base dac4e0e` exits 2, review required: source net +646
+`npm run quality -- --base 838460ca7f55256cee43d2ad4950c51ad2436983` exits 2,
+review required: source net +646
 physical lines, tests net +806 and harness net 0 against the unchanged trusted
 base. New verification-control surfaces include the package-root type barrel,
 package consumer and the lifecycle/MCP regression tests. Earlier unadopted
