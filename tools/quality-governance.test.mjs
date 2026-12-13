@@ -586,19 +586,19 @@ test('complete relevant repository parses and current individual sites classify 
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "job-manager",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "e10d381f68ba32127ef941ce7b5b59eee4b20645e18c5eda754c7f20579f812b"
+    "anchor": "74a3454e4098a9afe7f4fa995b098e6241ce092519ad305f39b718358e95be04"
   },
   {
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "dynamic",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "ae04a67f215572670a6c78ebf4f97aea71320db778b549147727f267610f49f9"
+    "anchor": "653658df26eb1a7b559919f14d44657b7cc17b8d83d9ec5e3420ed6d6a329ab2"
   },
   {
     "path": "src/runtime/jobs/job-manager.ts",
     "kind": "execute",
     "proposedClassification": "GOVERNED_MACHINERY",
-    "anchor": "8112a0cee003bd1c240e8ea8795d62fc4d64136ec968d9b6f40237dde07debda"
+    "anchor": "a5f2d3436097dd1ffd6744700416568b0bf405ec19eae11708d8acf10e78fd52"
   },
   {
     "path": "src/runtime/execution/plan-validator.ts",
@@ -652,7 +652,7 @@ test('complete relevant repository parses and current individual sites classify 
     "path": "src/runtime/operator-runtime.ts",
     "kind": "execute",
     "proposedClassification": "LEGITIMATE_NON_CAPABILITY_EXECUTE",
-    "anchor": "db2569b8603336dd11ed62575b9fe995c3f5169249fbecc6572466225da52c8a"
+    "anchor": "7e32de2b3fc450715e0de2116a572f1ce991f722002f9a821853ae81a8a9a590"
   }
 ];
   const core = approved.filter((site) => site.context === 'core-v1-hardening');
