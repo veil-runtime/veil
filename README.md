@@ -54,7 +54,7 @@ Published release: **v1.0.0**, available on [npm](https://www.npmjs.com/package/
 
 The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 
-The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
+The source-tree development server supports an experimental, opt-in [bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines, dependency-aware execution graphs with trusted host concurrency bounds, isolated SQLite checkpoints, recovery reconciliation, and host-scoped idempotency reservation. It does not guarantee external rollback, hostile-code isolation, automatic retries or exactly-once external effects.
 
 The local [SDK observability example](examples/sdk-observability.mjs) demonstrates
 isolated subscriptions, Job correlation and typed Job filtering. Run

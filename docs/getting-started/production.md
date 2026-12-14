@@ -51,8 +51,10 @@ sandbox hostile code. Do not deploy the unauthenticated development HTTP host or
 the laboratory Express server as production infrastructure.
 
 ExecutionPlan 1.0 is the default; [2.0](../reference/execution-plan-v2.html) is a
-trusted-host opt-in with bounded captured receiving values. Neither supports DAGs,
-parallel steps, retries or enforced idempotency. There is no exactly-once guarantee.
+trusted-host opt-in with bounded captured receiving values. Plans may opt into
+dependency-aware graphs and bounded independent work with `maxConcurrentSteps`.
+There are no automatic retries, distributed scheduling or exactly-once external
+effect guarantees.
 Local planning remains experimental. Core's inbound MCP adapter is exported;
 source-tree hosts, built-in capabilities and internal planners are not the package.
 

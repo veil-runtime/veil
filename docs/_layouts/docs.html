@@ -65,10 +65,10 @@
       {% if page.product == 'ui' %}
       <p class="version-note">Veil UI <strong>0.5.0</strong> is published on npm with Developer Preview maturity.</p>
       {% elsif page.product == 'ecosystem' %}
-      <p class="version-note">Core {{ site.data.core.version }} and UI 0.5.0 are published independently. Emergence is experimental; Sandbox is proposed; the UI playground is available.</p>
+      <p class="version-note">Core {{ site.data.core.version }} is a release candidate; UI 0.5.0 is published independently. Emergence is experimental; Sandbox is proposed; the UI playground is available.</p>
       {% else %}
       <p class="version-note">
-        Published Core release: <strong>v{{ site.data.core.version }}</strong>. Linux x64 is qualified; Core v1 qualification uses Node 24.18.1. Some guides describe earlier releases; check their version-specific scope.
+        Core release candidate: <strong>v{{ site.data.core.version }}</strong>. Linux x64 is qualified on Node 24.18.1; npm publication and registry verification remain pending. Some guides describe earlier releases; check their version-specific scope.
       </p>
       {% endif %}
       {{ content | replace: '<pre', '<pre tabindex="0" role="region" aria-label="Code or text example"' }}

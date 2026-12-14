@@ -88,7 +88,11 @@ Use [ExecutionPlan V1](reference/execution-plan-v1.html), [ExecutionPlan V2](ref
 
 ## Current limits
 
-Core {{ site.data.core.version }} runs a plan's steps sequentially. It supports cooperative cancellation, optional deadlines and per-instance bounded capacity. It has no ExecutionPlan syntax for DAGs, parallel work, conditionals or retries, and no idempotency enforcement. Cancellation does not guarantee external operations have stopped or rolled back.
+Core {{ site.data.core.version }} preserves sequential execution for plans without
+dependencies and also supports opt-in dependency-aware ExecutionPlan graphs.
+Trusted hosts bound independent graph work with `maxConcurrentSteps`; failed or
+cancelled nodes stop new dispatch and skip dependants. There are no automatic
+retries, distributed scheduling, rollback or exactly-once external effects.
 
 ### Explore complete UI integrations
 

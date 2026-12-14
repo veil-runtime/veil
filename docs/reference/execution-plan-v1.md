@@ -109,7 +109,7 @@ input, so references and mutations may remain shared. Choose V2 when that
 receiving-value ownership guarantee is required; see the [migration
 guide](../guides/migrate-to-execution-plan-v2.html).
 
-## Explicit execution graphs (development WP-08)
+## Explicit execution graphs (adopted WP-08)
 
 An optional `ExecutionStep.dependsOn?: readonly string[]` declares exact step-ID
 prerequisites. A plan with no `dependsOn` fields keeps the historical sequential
