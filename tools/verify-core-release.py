@@ -15,7 +15,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parent.parent
 # Conditional on PR #123 being merged and the final registry tarball remaining
 # byte-identical to the reviewed candidate.
-SHA256 = 'b125361bd23769f2bc906c5721cb6105242b1502d193cc4b4b522e71776db569'
+SHA256 = 'fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9'
 ROUTES = {'index.html': 'Intelligence can propose',
           'developer.html': 'Veil developer documentation',
           'getting-started/installation.html': 'Installation',

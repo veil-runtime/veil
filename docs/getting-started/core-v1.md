@@ -26,7 +26,7 @@ Use Linux x64 with Node 24.18.1 for the qualified platform.
 mkdir veil-v1-demo
 cd veil-v1-demo
 npm init -y
-npm install @veil-runtime/core@1.1.0 # after publication
+npm install @veil-runtime/core@1.1.0
 npm ls @veil-runtime/core --depth=0
 ```
 
@@ -46,7 +46,7 @@ npm install /absolute/path/veil-runtime-core-1.1.0.tgz
 npm ls @veil-runtime/core --depth=0
 ```
 
-Expected SHA-256: `b125361bd23769f2bc906c5721cb6105242b1502d193cc4b4b522e71776db569`.
+Expected SHA-256: `fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
 This digest is conditional on the candidate remaining byte-identical through
 publication; it is not evidence of npm publication. Native dependencies may need
 build tools and registry access.
