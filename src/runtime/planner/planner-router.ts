@@ -4,6 +4,8 @@ import {
 
 export interface PlannerRoutingRequest {
   goal: string;
+  /** Host supervision signal; routing cannot grant execution authority. */
+  signal?: AbortSignal;
 
   strategy?: string;
 

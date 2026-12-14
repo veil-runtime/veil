@@ -35,7 +35,7 @@ The validator resolves capability names against the global registry. If a capabi
 
 ## What a plan does not do
 
-The runtime records plan and step idempotency keys but does not deduplicate or enforce them. plan.id, metadata, and reason are not execution-control features. v0.2.0 has no dependencies other than earlier result references, no graph/parallel semantics, no conditional branching, retry, or cancellation.
+The runtime records plan and step idempotency keys but does not deduplicate or enforce them. `plan.id`, metadata, and reason are not execution-control features. Optional `dependsOn` edges form a validated execution graph; independent ready steps may overlap under the host's `maxConcurrentSteps` bound. There are no conditional branches or automatic retries.
 
 ## Example
 

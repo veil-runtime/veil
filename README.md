@@ -21,9 +21,7 @@ Requires Node.js 24+.
 
     npm install @veil-runtime/core@1.0.0
 
-This is the installation command for Veil Core v1.0.0 once npm publication is
-verified. Publication is not yet verified; before then, install the exact
-maintainer-approved v1.0.0 tarball by its local path.
+This installs the published v1.0.0 package; see [installation](docs/getting-started/installation.md).
 
 The package version `1.0.0` is independent of capability versions such as `1.0.0`
 and ExecutionPlan formats `1.0` and `2.0`.
@@ -52,15 +50,18 @@ The default authorizer permits reads and denies write/destructive capabilities. 
 
 ## Status and roadmap
 
-Release version: **v1.0.0**. The intended [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.0.0) will be available after tagging and release approval; this README does not confirm npm publication. See the [release notes](docs/getting-started/v1.0.0.md) and [ecosystem guide](docs/ecosystem.md). ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
+Core v1.1.0 release documentation is [here](docs/release/v1.1.0.md); check [npm](https://www.npmjs.com/package/@veil-runtime/core/v/1.1.0) for publication and verify registry bytes before installation. The prior v1.0.0 [release notes](docs/getting-started/v1.0.0.md) remain available. ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
 
-The v1.0.0 source baseline includes the release-readiness maintenance merged in
-PR #120. Qualification of the exact packaged artifact is recorded separately
-from this README and does not itself authorize publication.
+The fully qualified execution platform for Core v1.1.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 
-The fully qualified execution platform for Core v1.0.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
+The source-tree development server supports an experimental, opt-in [bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines, dependency-aware execution graphs with trusted host concurrency bounds, isolated SQLite checkpoints, recovery reconciliation, and host-scoped idempotency reservation. It does not guarantee external rollback, hostile-code isolation, automatic retries or exactly-once external effects.
 
-The source-tree development server supports an experimental, opt-in [optional bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines and per-instance bounded capacity; it does not guarantee external rollback, isolation, retries or idempotency enforcement.
+The local [SDK observability example](examples/sdk-observability.mjs) demonstrates
+isolated subscriptions, Job correlation and typed Job filtering. Run
+`npm run build` then `node examples/sdk-observability.mjs` from this checkout.
+WP-01 through WP-11 implementation was adopted on `develop`; see the
+[final readiness checkpoint](docs/release/wp01-wp11-final-release-readiness.md)
+and [v1.1.0 governance dispositions](docs/release/v1.1.0-final-dispositions.md).
 
 ## Contributing
 

@@ -16,7 +16,60 @@ import {
 
 import {
   createMcpInputSchema,
+  createCanonicalMcpInputSchema,
 } from './capability-schema.js';
+import type { Job } from '../../../runtime/jobs/job.js';
+import type { JobStep } from '../../../runtime/jobs/job-step.js';
+import { isPlanAdmissionError } from '../../../runtime/execution/plan-admission-error.js';
+
+type McpToolErrorCode =
+  | 'PLAN_ADMISSION_REJECTED' | 'EXECUTION_DENIED'
+  | 'EXECUTION_CANCELLED' | 'EXECUTION_DEADLINE_EXCEEDED'
+  | 'CAPABILITY_FAILED' | 'EXECUTION_FAILED' | 'INTERNAL_ERROR';
+
+/** Shared projection for both inbound revisions; never copy raw diagnostics. */
+export function projectMcpToolError(source: { error?: unknown; job?: Job; step?: JobStep }) {
+  if (isPlanAdmissionError(source.error)) {
+    return { isError: true as const,
+      content: [{ type: 'text' as const, text: 'Execution plan rejected. Check the reported issue codes.' }],
+      structuredContent: {
+        code: 'PLAN_ADMISSION_REJECTED' as McpToolErrorCode,
+        issues: source.error.issues.map(issue => ({ code: issue.code, message: issue.message,
+          ...(issue.stepIndex === undefined ? {} : { stepIndex: issue.stepIndex }) })),
+      } };
+  }
+
+  let code: McpToolErrorCode = 'INTERNAL_ERROR';
+  let message = 'Veil could not complete the request. Contact the host operator.';
+  try {
+    const job = source.job;
+    if (job) {
+      // A pre-entry stop has no provider text that could spoof the stop reason.
+      const beforeEntry = job.steps.every(step => step.status === 'pending' || step.status === 'skipped');
+      if (beforeEntry && job.error === 'Execution cancelled') {
+        code = 'EXECUTION_CANCELLED';
+        message = 'Execution was cancelled. Check the Job before retrying.';
+      } else if (beforeEntry && job.error === 'Execution deadline exceeded') {
+        code = 'EXECUTION_DEADLINE_EXCEEDED';
+        message = 'Execution deadline exceeded. Check the Job before retrying.';
+      } else if (job.events.some(event => event.type === 'capability.denied')) {
+        code = 'EXECUTION_DENIED';
+        message = 'The requested capability was not authorized.';
+      } else if (source.step?.status === 'failed') {
+        code = 'CAPABILITY_FAILED';
+        message = 'Capability execution failed. Check the Job with the host operator.';
+      } else {
+        code = 'EXECUTION_FAILED';
+        message = 'Execution failed. Check the Job with the host operator.';
+      }
+    }
+  } catch {
+    code = 'INTERNAL_ERROR';
+    message = 'Veil could not complete the request. Contact the host operator.';
+  }
+  return { isError: true as const, content: [{ type: 'text' as const, text: message }],
+    structuredContent: { code } };
+}
 
 export class McpAdapter {
   readonly server: McpServer;
@@ -48,11 +101,13 @@ export class McpAdapter {
             capability.description,
 
           inputSchema:
-            createMcpInputSchema(
+            capability.inputJsonSchema ? createCanonicalMcpInputSchema(capability.inputJsonSchema) : createMcpInputSchema(
               capability.inputSchema
             ),
+          ...(capability.outputJsonSchema?.type === 'object'
+            ? { outputSchema: createCanonicalMcpInputSchema(capability.outputJsonSchema) } : {}),
         },
-        async (input) => {
+        async (input: Record<string, unknown>, extra: { signal: AbortSignal }) => {
           try {
             const plan: ExecutionPlan = {
               version: '1.0',
@@ -83,40 +138,20 @@ export class McpAdapter {
 
             const job =
               await this.runtime.executePlan(
-                plan
+                plan,
+                { caller: { metadata: { transport: 'mcp' } }, signal: extra.signal }
               );
 
             const step =
               job.steps[0];
 
-            if (!step) {
-              return {
-                content: [
-                  {
-                    type: 'text' as const,
-                    text:
-                      'Veil execution completed without a job step result',
-                  },
-                ],
-                isError: true,
-              };
-            }
+            if (!step) return projectMcpToolError({ job });
 
             if (
               job.status === 'failed' || step.status ===
               'failed'
             ) {
-              return {
-                content: [
-                  {
-                    type: 'text' as const,
-                    text:
-                      step.error ?? job.error ??
-                      'Veil capability execution failed',
-                  },
-                ],
-                isError: true,
-              };
+              return projectMcpToolError({ job, step });
             }
 
             return {
@@ -133,22 +168,11 @@ export class McpAdapter {
                     ),
                 },
               ],
+              ...(capability.outputJsonSchema?.type === 'object'
+                ? { structuredContent: step.result as Record<string, unknown> } : {}),
             };
           } catch (error) {
-            const message =
-              error instanceof Error
-                ? error.message
-                : 'Unknown Veil execution error';
-
-            return {
-              content: [
-                {
-                  type: 'text' as const,
-                  text: message,
-                },
-              ],
-              isError: true,
-            };
+            return projectMcpToolError({ error });
           }
         }
       );

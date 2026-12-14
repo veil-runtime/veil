@@ -55,7 +55,9 @@ for (const stop of ['pre-abort', 'zero deadline'] as const) {
     assert.equal(job.status, 'failed');
     assert.equal(job.steps[0].status, 'pending');
     assert.equal(response.isError, true);
-    assert.deepEqual(response.content, [{ type: 'text', text: job.error }]);
+    assert.deepEqual(response.structuredContent, { code: stop === 'pre-abort'
+      ? 'EXECUTION_CANCELLED' : 'EXECUTION_DEADLINE_EXCEEDED' });
+    assert.notDeepEqual(response.content, [{ type: 'text', text: job.error }]);
   });
 }
 

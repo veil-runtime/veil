@@ -3,7 +3,7 @@ title: ExecutionPlan v2
 ---
 # ExecutionPlan v2
 
-ExecutionPlan `2.0` is the opt-in governed-value version of the existing linear
+ExecutionPlan `2.0` is the opt-in governed-value version of the existing
 plan protocol. It uses the same public `ExecutionPlan` and `ExecutionStep`
 TypeScript types as `1.0`; the version string selects receiving-value semantics.
 
@@ -171,3 +171,13 @@ See [migrating from V1 to V2](../guides/migrate-to-execution-plan-v2.html),
 [authorization](../concepts/authorization.html), [execution
 lifecycle](../architecture/execution-lifecycle.html), and
 [ADR-0011](https://github.com/veil-runtime/veil/blob/a693b5238d26a10d763dc9c555225b448d0c9e5d/docs/adr/0011-governed-value-ownership.md).
+
+## Graph execution (development WP-08)
+
+The optional `ExecutionStep.dependsOn` field and trusted
+`maxConcurrentSteps` limit described in [ExecutionPlan v1](execution-plan-v1.html)
+also apply to V2. Each ready V2 step still resolves references, captures a
+governed input, validates it, obtains an explicit authorization allow, makes a
+detached capability entry copy, and records the required invocation checkpoint
+before entry. Concurrent steps share the Job's authoritative transition owner;
+they do not gain capability authority from dependency metadata.

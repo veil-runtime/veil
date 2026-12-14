@@ -35,6 +35,8 @@ export function createCapability<
     description: definition.description,
     risk: definition.risk,
     inputSchema: definition.inputSchema,
+    inputJsonSchema: definition.inputJsonSchema,
+    outputJsonSchema: definition.outputJsonSchema,
 
     async execute(
       input,

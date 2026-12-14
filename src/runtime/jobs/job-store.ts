@@ -19,7 +19,7 @@ export interface JobStore {
   update(job: Job): Promise<Job>;
 }
 
-class InMemoryJobStore implements JobStore {
+export class InMemoryJobStore implements JobStore {
   private readonly jobs = new Map<string, Job>();
 
   async create(job: Job): Promise<Job> {
@@ -83,6 +83,10 @@ class InMemoryJobStore implements JobStore {
     this.jobs.set(job.id, job);
 
     return job;
+  }
+
+  clear(): void {
+    this.jobs.clear();
   }
 }
 

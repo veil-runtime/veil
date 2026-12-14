@@ -1,4 +1,6 @@
 export interface PlannerContext {
+  /** Capability catalogue selected by the owning runtime. */
+  capabilities?: import('../registry/capability.js').CapabilityDescriptor[];
   previousJobs?: Array<{
     goal: string;
     status: string;
@@ -17,6 +19,8 @@ export interface ExecutionStep {
   readonly input?: unknown;
   readonly reason?: string;
   readonly idempotencyKey?: string;
+  /** Explicit prerequisites for graph execution; absence retains sequential semantics. */
+  readonly dependsOn?: readonly string[];
 }
 
 export interface ExecutionPlan {

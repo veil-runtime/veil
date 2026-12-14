@@ -56,8 +56,11 @@ export class ReviewerStrategy
     const proposal =
       await proposer.plan(
         request.goal,
-        request.context
+        request.context,
+        request.signal
       );
+
+    if (request.signal?.aborted) throw new Error('Execution cancelled');
 
     await plannerRegistry.refreshHealth(
       this.reviewerId
@@ -118,10 +121,12 @@ export class ReviewerStrategy
       );
 
     try {
+      if (request.signal?.aborted) throw new Error('Execution cancelled');
       const reviewedPlan =
         await reviewer.plan(
           request.goal,
-          reviewContext
+          reviewContext,
+          request.signal
         );
 
       return this.withStrategyMetadata(
@@ -132,6 +137,7 @@ export class ReviewerStrategy
         }
       );
     } catch (error) {
+      if (request.signal?.aborted) throw new Error('Execution cancelled');
       const reason =
         error instanceof Error
           ? error.message

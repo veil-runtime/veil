@@ -1,7 +1,8 @@
 import type { PlanAdmissionIssueCode } from './plan-admission-error.js';
 import { ExecutionStep } from '../planner/planner.js';
-import { Capability } from '../registry/capability.js';
-import { capabilityRegistry } from '../registry/registry.js';
+import { Capability, type CapabilityJsonSchema } from '../registry/capability.js';
+import { capabilityRegistry, type CapabilityRegistry } from '../registry/registry.js';
+import { checkCapabilityValueBudget, compileCapabilitySchema, type CanonicalIssue } from '../registry/canonical-schema.js';
 import { isResultReference, parseResultReference } from './result-reference.js';
 
 export interface PlanValidationError {
@@ -26,11 +27,63 @@ const TYPE_CHECKS: Record<string, (value: unknown) => boolean> = {
   array: (value) => Array.isArray(value),
 };
 
+function pointer(name: string): string { return name.replaceAll('~', '~0').replaceAll('/', '~1'); }
+
+function validateWithReferences(value: unknown, schema: CapabilityJsonSchema, path = ''): CanonicalIssue[] {
+  if (isResultReference(value)) return [];
+  if (collectReferences(value).length === 0) {
+    return compileCapabilitySchema(schema, false).validate(value).map(issue => ({
+      ...issue, path: path + issue.path,
+    }));
+  }
+  const issues: CanonicalIssue[] = [];
+  if (schema.type === 'object' && value && typeof value === 'object' && !Array.isArray(value)) {
+    const object = value as Record<string, unknown>;
+    for (const name of schema.required ?? []) {
+      if (!Object.hasOwn(object, name)) issues.push({ path: `${path}/${pointer(name)}`,
+        keyword: 'required', message: `must have required property '${name}'` });
+    }
+    for (const [name, child] of Object.entries(object)) {
+      const childPath = `${path}/${pointer(name)}`;
+      const childSchema = schema.properties?.[name];
+      if (childSchema) issues.push(...validateWithReferences(child, childSchema, childPath));
+      else if (schema.additionalProperties === false) issues.push({ path: childPath,
+        keyword: 'additionalProperties', message: 'must NOT have additional properties' });
+    }
+  } else if (schema.type === 'array' && Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems) issues.push({ path,
+      keyword: 'minItems', message: `must NOT have fewer than ${schema.minItems} items` });
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) issues.push({ path,
+      keyword: 'maxItems', message: `must NOT have more than ${schema.maxItems} items` });
+    if (schema.items) value.forEach((item, index) => issues.push(...validateWithReferences(item, schema.items!, `${path}/${index}`)));
+  } else {
+    issues.push(...compileCapabilitySchema(schema, false).validate(value).map(issue => ({
+      ...issue, path: path + issue.path,
+    })));
+  }
+  return issues;
+}
+
 function validateInput(
   step: ExecutionStep,
   capability: Capability,
-  allowReferences: boolean
+  allowReferences: boolean,
+  registry: CapabilityRegistry
 ): PlanValidationError[] {
+  const canonical = registry.contract(step.capability)?.input;
+  if (canonical) {
+    const budgetIssue = checkCapabilityValueBudget(step.input);
+    const issues = budgetIssue ? [budgetIssue] : allowReferences && collectReferences(step.input).length > 0
+      ? validateWithReferences(step.input, canonical.schema)
+      : canonical.validate(step.input);
+    return issues.map(issue => ({
+      stepId: step.id,
+      capability: step.capability,
+      field: issue.path || '/',
+      code: 'INPUT_SCHEMA_MISMATCH' as const,
+      message: `Input ${issue.path || '/'} violates capability '${step.capability}' schema (${issue.keyword}: ${issue.message})`,
+    }));
+  }
   const errors: PlanValidationError[] = [];
   const input = step.input && typeof step.input === 'object' && !Array.isArray(step.input)
     ? step.input as Record<string, unknown>
@@ -87,9 +140,10 @@ function collectReferences(value: unknown): string[] {
 
 export function validateStepInput(
   step: ExecutionStep,
-  input: unknown
+  input: unknown,
+  registry: CapabilityRegistry = capabilityRegistry
 ): PlanValidationResult {
-  const capability = capabilityRegistry.get(step.capability);
+  const capability = registry.get(step.capability);
   if (!capability) {
     return {
       valid: false,
@@ -102,12 +156,14 @@ export function validateStepInput(
     };
   }
 
-  const errors = validateInput({ ...step, input }, capability, false);
+  const errors = validateInput({ ...step, input }, capability, false, registry);
   return { valid: errors.length === 0, errors };
 }
 
 export function validatePlan(
-  steps: readonly ExecutionStep[]
+  steps: readonly ExecutionStep[],
+  registry: CapabilityRegistry = capabilityRegistry,
+  graph = false
 ): PlanValidationResult {
   const errors: PlanValidationError[] = [];
   const seenStepIds = new Set<string>();
@@ -123,7 +179,7 @@ export function validatePlan(
       });
     }
 
-    const capability = capabilityRegistry.get(step.capability);
+    const capability = registry.get(step.capability);
     if (!capability) {
       errors.push({
         stepId: step.id,
@@ -145,12 +201,18 @@ export function validatePlan(
       });
     }
 
-    errors.push(...validateInput(step, capability, true));
+    errors.push(...validateInput(step, capability, true, registry));
 
-    for (const reference of collectReferences(step.input)) {
+    const references = registry.contract(step.capability)?.input && checkCapabilityValueBudget(step.input)
+      ? [] : collectReferences(step.input);
+    for (const reference of references) {
       try {
         const { stepId } = parseResultReference(reference);
-        if (!seenStepIds.has(stepId)) {
+        if (graph && !(Array.isArray(step.dependsOn) && step.dependsOn.includes(stepId))) {
+          errors.push({ stepId: step.id, capability: step.capability,
+            code: 'RESULT_REFERENCE_NOT_DEPENDENCY',
+            message: `Graph result reference requires dependency on ${stepId}` });
+        } else if (!seenStepIds.has(stepId) && !graph) {
           errors.push({
             stepId: step.id,
             capability: step.capability,

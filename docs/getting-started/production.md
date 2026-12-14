@@ -43,15 +43,18 @@ There is no global tenant budget or execution queue.
 
 ## Security and advanced features
 
-The capability registry, Job services, storage and event bus are process-global.
-Separate runtime instances do not isolate tenants. Hosts own transport security,
+The default runtime mode shares the capability registry, Job store and event bus.
+An opt-in isolated runtime owns separate in-memory services but is not a tenant
+security boundary. Hosts own transport security,
 redaction, filesystem/network restrictions and provider credentials. Core does not
 sandbox hostile code. Do not deploy the unauthenticated development HTTP host or
 the laboratory Express server as production infrastructure.
 
 ExecutionPlan 1.0 is the default; [2.0](../reference/execution-plan-v2.html) is a
-trusted-host opt-in with bounded captured receiving values. Neither supports DAGs,
-parallel steps, retries or enforced idempotency. There is no exactly-once guarantee.
+trusted-host opt-in with bounded captured receiving values. Plans may opt into
+dependency-aware graphs and bounded independent work with `maxConcurrentSteps`.
+There are no automatic retries, distributed scheduling or exactly-once external
+effect guarantees.
 Local planning remains experimental. Core's inbound MCP adapter is exported;
 source-tree hosts, built-in capabilities and internal planners are not the package.
 

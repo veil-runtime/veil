@@ -16,6 +16,7 @@ interface OperatorRuntimeOptions {
   readonly planVersions?: readonly string[];
   readonly maxPlanSteps?: number;
   readonly maxActiveExecutions?: number;
+  readonly state?: 'shared' | 'isolated';
 }
 ```
 
@@ -56,8 +57,8 @@ plan behavior. The limit does not bound nested input size or traversal cost.
 and before creating a supervision scope. A full runtime rejects immediately,
 without a queue, Job or execution events. Zero rejects every submission.
 Capacity rejection takes precedence over plan validation, cancellation and timeout
-validation when the instance is full. `run` plans first, then submits to the same
-boundary; planning itself does not reserve a slot.
+validation when the instance is full. `run` reserves the same slot before routing
+and retains it through planning, admission and execution.
 
 An admitted reservation is held through setup, authorization, capability work and
 final persistence. Cancellation/deadline expiry can return a failed Job while
@@ -83,7 +84,7 @@ termination of external effects. See the [Phase 3 review](https://github.com/vei
 
 ## Public methods
 
-use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then globally registers the validated batch atomically. Duplicate names (including different versions), undeclared names, or a late validation failure leave this batch unregistered; trusted reentrant host code can still register its own batch. Registered capability objects remain host-owned and must be treated as stable. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs over internal global services.
+use(module) checks that every supplied module capability name appears in module.manifest.capabilities, then registers the validated batch atomically in this runtime's selected registry. Duplicate names (including different versions), undeclared names, or a late validation failure leave this batch unregistered; trusted reentrant host code can still register its own batch. Registered capability objects remain host-owned and must be treated as stable. executePlan(plan, { caller? }) validates and runs a direct plan. run(goal, { planner?, strategy?, caller? }) performs internal routing/strategy planning then executes its plan. getJob(id), listJobs(filter?), listCapabilities(), and listPlanners() are read APIs. subscribe(type, handler) observes the selected event bus; dispose() ends use of the instance.
 
 ## Caller
 
@@ -110,7 +111,8 @@ const job = await pending;
 rejects before submission work. Its monotonic budget begins when `executePlan`
 is entered, including admission and Job setup, and is checked before scheduling
 and after awaited work. Zero permits admission but prevents capability entry.
-`run` forwards these options after planning; neither option interrupts planning.
+`run` applies the same options from submission through routing, planning and execution.
+Planning cancellation returns a rejected promise because no Job has been admitted.
 Persisting an admitted Job is still awaited and is outside the interruptible wait.
 There is no hard bound on response latency when the event loop or storage blocks.
 
@@ -150,7 +152,81 @@ executePlan throws for empty or invalid plans before creating a job. Once a vali
 
 ## Important scope detail
 
-Authorizers are runtime instance state, so two runtimes sharing a capability can make different decisions. The capability registry and job services are not runtime-instance isolated in this release. Do not assume use creates a private runtime sandbox.
+Authorizers are runtime instance state. By default, runtimes retain the historical
+shared capability registry, Job store and event bus. `state: 'isolated'` creates
+private in-memory instances of those services and uses them for registration,
+admission, authorization input validation, execution, Job reads and event delivery.
+Two isolated runtimes may register the same capability name independently.
+`dispose()` rejects while a submission or tracked work is active, then clears
+only instance-owned registrations, Jobs and subscribers. It is idempotent and
+later runtime operations reject. Disposing a shared runtime does not clear the
+shared services. Planning router, planner and strategy registrations remain
+internal shared host configuration; an isolated runtime's plan still enters its
+own registry and admission boundary. This is trusted-host state separation, not
+security-enforced tenant isolation or a hostile-code sandbox.
+
+```ts
+const runtime = new OperatorRuntime({ state: 'isolated' });
+const unsubscribe = runtime.subscribe('*', event => { /* observe this instance */ });
+const stopLifecycle = runtime.subscribeLifecycle('*', event => { /* opt-in v1 phases */ });
+runtime.use(module);
+const job = await runtime.executePlan(plan);
+unsubscribe();
+stopLifecycle();
+runtime.dispose();
+```
+
+`subscribeLifecycle()` is a separate, versioned, best-effort observer channel.
+It leaves legacy `subscribe()` event names and Job history unchanged. See
+[runtime events](runtime-events.html) for correlation, disclosure and delivery
+limits.
+
+The host constructs and disposes the isolated runtime. Disposal refuses to clear
+state while submissions or tracked work remain active; retry after the work
+settles. In-memory Jobs disappear on disposal.
+
+## Optional durable execution state (WP-06/WP-07 development)
+
+`OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path } })`
+owns a durable SQLite Job store at the trusted host path. The runtime closes it
+on disposal; a second runtime in the same process cannot open that path while
+the first owns it. Hosts must arrange exclusive ownership across processes
+before calling `reconcileInterrupted()`. Different paths remain isolated.
+Omitting `persistence` preserves the existing in-memory/shared behavior and
+requires no new service.
+
+For this mode, a trusted host may pass `idempotencyKey` in `run` or `executePlan`
+options. It must be a nonempty string of at most 256 characters. Job creation
+and key reservation commit in one SQLite transaction. A duplicate rejects with
+`code: 'DUPLICATE_EXECUTION'` and the reserved `jobId`, including after reopen;
+it never enters a second capability. The plan's existing `idempotencyKey` and
+step keys remain metadata and do not reserve anything. A `run` request can
+perform routing and planning before duplicate reservation; it cannot dispatch
+a duplicate capability. Keys are scoped to one database path and are never
+automatically released or reused.
+
+The trusted host can declare per-capability effects in `effects`, keyed by
+registered capability name, using `{ sideEffects: 'none' | 'possible',
+replaySafety: 'safe' | 'unsafe' }`. Omitted entries are conservatively
+`possible`/`unsafe`; `none` requires `safe`. These declarations inform recovery
+reports only. They do not lower capability risk, grant authorization or prove
+that the actual provider operation had no effects.
+
+The durable store checkpoints the executing state before step entry, records
+an invocation receipt before `capability.execute`, and records settlement after
+successful output validation. `reconcileInterrupted()` classifies persisted
+Jobs as completed, failed, interrupted or uncertain and marks unfinished Jobs
+failed/inconclusive. Each report includes all observed invocation/settlement
+receipts so an interrupted Job still exposes earlier steps that may have had
+external effects. An invocation without a settled receipt is **uncertain**
+even when declared replay safe. Reconciliation never invokes a capability or
+retries a Job. A returned failure can have external effects; terminal write
+failure can leave an earlier checkpoint for later reconciliation. SQLite uses
+JSON snapshots and does not guarantee round trips for arbitrary V1 values.
+The live admitted Job supplies authorization and capability input; stored JSON
+is never reloaded as an instruction for that execution.
+There is no exactly-once external execution claim, distributed path lock,
+durable event outbox, automatic retry or crash-proof result notification.
 
 Related: [execution lifecycle](../architecture/execution-lifecycle.html), [authorization](../concepts/authorization.html), [jobs](../concepts/jobs-and-outcomes.html).
 
@@ -232,8 +308,10 @@ issue records and array are frozen; the whole Error is not.
 
 Codes: `UNSUPPORTED_PLAN_VERSION`, `EMPTY_PLAN`, `DUPLICATE_STEP_ID`, `UNKNOWN_CAPABILITY`,
 `CAPABILITY_VERSION_MISMATCH`, `REQUIRED_INPUT_MISSING`, `INPUT_TYPE_MISMATCH`,
-`UNSUPPORTED_INPUT_SCHEMA`, `INVALID_RESULT_REFERENCE`,
-`RESULT_REFERENCE_NOT_EARLIER`.
+`INPUT_SCHEMA_MISMATCH`, `UNSUPPORTED_INPUT_SCHEMA`, `INVALID_RESULT_REFERENCE`,
+`RESULT_REFERENCE_NOT_EARLIER`, `INVALID_DEPENDENCIES`, `UNKNOWN_DEPENDENCY`,
+`DUPLICATE_DEPENDENCY`, `SELF_DEPENDENCY`, `CYCLIC_DEPENDENCY`, and
+`RESULT_REFERENCE_NOT_DEPENDENCY`.
 
 ```ts
 import { isPlanAdmissionError } from '@veil-runtime/core';
@@ -269,3 +347,14 @@ authorization denial, post-admission resolution and provider failures are not
 admission diagnostics. Persistence failures can still reject after invocation.
 `run` planning errors precede this boundary and must not be classified as current
 submission evidence merely by applying the predicate.
+
+### Explicit graph execution (development WP-08)
+
+`OperatorRuntimeOptions.maxConcurrentSteps` bounds simultaneously active steps
+within one explicitly dependent plan; the default is 1. Legacy plans without
+`dependsOn` continue sequentially. The existing per-submission deadline,
+cancellation and `maxActiveExecutions` capacity apply to the entire graph.
+Each step passes the same input validation and authorizer gate before entry.
+Durable graph invocations record per-step receipts through the Job's serialized
+transition owner. Cancellation or failure prevents new entry, but cannot undo
+or prove settlement of already invoked external work.

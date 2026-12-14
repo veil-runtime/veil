@@ -21,6 +21,7 @@ interface ExecutionStep {
   readonly input?: unknown;
   readonly reason?: string;
   readonly idempotencyKey?: string;
+  readonly dependsOn?: readonly string[];
 }
 ~~~
 
@@ -100,10 +101,29 @@ A missing registered capability or mismatched capabilityVersion rejects plan adm
 
 ## Failure semantics and limits
 
-Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error selects a failed Job and stops following steps. Returning that Job requires terminal persistence to succeed; storage failure can reject after effects. Core supports cooperative cancellation and execution deadlines through host options. It provides no DAG/dependency graph, parallelism, conditional execution, retries or plan-level idempotency enforcement. See the [v1 contract](core-v1-contract.html).
+Admission failure throws before job creation. After creation, a missing path, failed source, invalid resolved input, denial, authorizer error, or capability error selects a failed Job and stops following steps. Returning that Job requires terminal persistence to succeed; storage failure can reject after effects. Core supports cooperative cancellation and execution deadlines through host options. Plans without explicit dependencies remain sequential. Conditional execution, retries and plan-level idempotency enforcement are not provided. See the [v1 contract](core-v1-contract.html).
 
 V1 does not provide ADR-0011's detached/frozen authorization view or detached
 capability-entry value. Authorization and outer entry use the legacy resolved
 input, so references and mutations may remain shared. Choose V2 when that
 receiving-value ownership guarantee is required; see the [migration
 guide](../guides/migrate-to-execution-plan-v2.html).
+
+## Explicit execution graphs (adopted WP-08)
+
+An optional `ExecutionStep.dependsOn?: readonly string[]` declares exact step-ID
+prerequisites. A plan with no `dependsOn` fields keeps the historical sequential
+execution path. A plan with any `dependsOn` field enters graph admission: all
+IDs must exist and be unique, self and cyclic edges reject before Job creation,
+and result references require an explicit dependency on their source. Forward
+references are permitted when that dependency is declared. A trusted host sets
+`maxConcurrentSteps` (positive safe integer, default 1) to bound simultaneously
+admitted graph steps. Independent ready steps may overlap; dependants enter only
+after successful recorded settlement. Failure or cancellation stops new entry;
+unadmitted steps are skipped. No automatic retry or replay is introduced.
+
+A single Job transition owner serializes step state, durable invocation and
+settlement receipts, and terminal persistence. A cancelled or failed Job may
+still have unsettled external capability work; its outcome is inconclusive
+when effects remain uncertain. Existing host submission capacity stays held
+until tracked work actually settles.

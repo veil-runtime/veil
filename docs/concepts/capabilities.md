@@ -56,7 +56,7 @@ integration; persistence/reload is not a security guarantee. See
 
 ## Registration consequences
 
-runtime.use registers module capabilities in a process-global registry. Therefore separate runtime instances share registered capabilities, while their authorizers remain runtime-scoped. Duplicate capability names are rejected, even when their versions differ; use unique stable names, especially in tests.
+By default, runtime.use registers module capabilities in the legacy shared registry. `new OperatorRuntime({ state: 'isolated' })` owns a private in-memory registry, so two such runtimes can register the same name independently. Authorizers remain runtime-scoped in either mode. Duplicate names within one registry are rejected even when versions differ.
 
 ## When to use it
 

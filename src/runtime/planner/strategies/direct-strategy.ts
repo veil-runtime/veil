@@ -54,9 +54,12 @@ export class DirectStrategy
       );
     }
 
+    if (request.signal?.aborted) throw new Error('Execution cancelled');
+
     return planner.plan(
       request.goal,
-      request.context
+      request.context,
+      request.signal
     );
   }
 }

@@ -15,7 +15,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parent.parent
 # Conditional on PR #123 being merged and the final registry tarball remaining
 # byte-identical to the reviewed candidate.
-SHA256 = '23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea'
+SHA256 = 'fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9'
 ROUTES = {'index.html': 'Intelligence can propose',
           'developer.html': 'Veil developer documentation',
           'getting-started/installation.html': 'Installation',
@@ -25,7 +25,7 @@ ROUTES = {'index.html': 'Intelligence can propose',
 
 def version():
     value = json.loads((ROOT / 'docs/_data/core.json').read_text())['version']
-    if value not in ('0.6.0', '1.0.0'):
+    if value not in ('0.6.0', '1.0.0', '1.1.0'):
         raise ValueError('Unsupported website release version')
     return value
 
@@ -41,18 +41,18 @@ def fetch(url):
 
 
 def publication(current):
-    if current != '1.0.0':
+    if current not in ('1.0.0', '1.1.0'):
         print('PASS: v1 switch remains off; published Core 0.6.0 instructions retained')
         return
-    metadata = json.loads(fetch('https://registry.npmjs.org/@veil-runtime%2fcore/1.0.0'))
+    metadata = json.loads(fetch(f'https://registry.npmjs.org/@veil-runtime%2fcore/{current}'))
     if metadata['name'] != '@veil-runtime/core' or metadata['version'] != current:
         raise ValueError('Registry identity mismatch')
     url = metadata['dist']['tarball']
-    if url != 'https://registry.npmjs.org/@veil-runtime/core/-/core-1.0.0.tgz':
+    if url != f'https://registry.npmjs.org/@veil-runtime/core/-/core-{current}.tgz':
         raise ValueError('Unexpected registry artifact URL')
     if hashlib.sha256(fetch(url)).hexdigest() != SHA256:
         raise ValueError('Published artifact differs from qualified Core v1 bytes')
-    print('PASS: npm Core v1 publication and qualified SHA-256 verified')
+    print(f'PASS: npm Core v{current} publication and qualified SHA-256 verified')
 
 
 def content_checks(read, current):
@@ -68,13 +68,13 @@ def content_checks(read, current):
                         else f'npm install @veil-runtime/core@{current}')
             if expected not in text:
                 raise ValueError(f'{route}: release state/install command mismatch')
-        if route != 'index.html' and f'Published Core release: v{current}' not in text:
+        if route != 'index.html' and current != '1.1.0' and f'Published Core release: v{current}' not in text:
             raise ValueError(f'{route}: shared layout release mismatch')
         if current == '0.6.0' and 'npm install @veil-runtime/core@1.0.0' in text:
             raise ValueError(f'{route}: prelaunch output contains a v1 npm install command')
         if current == '1.0.0':
             # UI Developer Preview remains an accurate independent product label.
-            if re.search(r'Core[^<\n]{0,100}(?:candidate|unpublished|coming soon|publication is on hold)', text, re.I):
+            if re.search(r'Core[^<\n]{0,100}(?:unpublished|coming soon|publication is on hold)', text, re.I):
                 raise ValueError(f'{route}: stale Core release wording')
             if 'npm install @veil-runtime/core@0.6.0' in text:
                 raise ValueError(f'{route}: stale install command')

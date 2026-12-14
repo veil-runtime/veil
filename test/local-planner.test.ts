@@ -41,6 +41,21 @@ test('local planner: bounded request advertises passive metadata, pins versions 
   assert.equal((await runtime.executePlan(plan)).status, 'completed');
 });
 
+test('local planner: runtime catalogue overrides shared capability discovery', async t => {
+  const isolatedName = 'isolated.catalogue.fixture';
+  t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+    const body = JSON.parse(options.body as string);
+    const data = JSON.parse(body.messages[1].content);
+    assert.deepEqual(data.capabilities.map((item: { name: string }) => item.name), [isolatedName]);
+    return response({ steps: [{ capability: isolatedName }] });
+  });
+  const plan = await planner().plan('Inspect isolated fixture', {
+    capabilities: [{ name: isolatedName, version: '1', risk: 'read', description: 'isolated', inputSchema: {} }],
+  });
+  assert.equal(plan.steps[0]?.capability, isolatedName);
+  assert.equal(plan.steps[0]?.capabilityVersion, '1');
+});
+
 test('local planner: model writes remain default-denied and input validation precedes authority', async t => {
   t.mock.method(globalThis, 'fetch', async () => response({ steps: [{ capability: write, input: {} }] }));
   const before = starts;
@@ -121,6 +136,27 @@ test('local planner: deadlines cover stalled fetch and stalled body without requ
   t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({ cancel() { cancelled = true; } })));
   await assert.rejects(planner({ timeoutMs: 20 }).plan('Inspect'), /timed out/);
   assert.equal(cancelled, true);
+});
+
+test('local planner: host cancellation aborts transport and releases its listener', async t => {
+  const controller = new AbortController();
+  const remove = t.mock.method(controller.signal, 'removeEventListener');
+  let transportSignal: AbortSignal | undefined;
+  let entered!: () => void;
+  const started = new Promise<void>(resolve => { entered = resolve; });
+  t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
+    transportSignal = options.signal as AbortSignal;
+    entered();
+    return new Promise<Response>((_resolve, reject) => {
+      transportSignal!.addEventListener('abort', () => reject(new Error('transport stopped')), { once: true });
+    });
+  });
+  const pending = planner().plan('Inspect', undefined, controller.signal);
+  await started;
+  controller.abort();
+  assert.equal(transportSignal?.aborted, true);
+  await assert.rejects(pending, /Planner transport failed/);
+  assert.equal(remove.mock.callCount(), 1);
 });
 
 test('local planner: bounded health failures and transport errors expose no provider content', async t => {
