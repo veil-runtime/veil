@@ -6,7 +6,7 @@ Release Steward v0.1 is operationally qualified for read-only `audit` and
 `plan` against the Core and UI release evidence described below. The final
 correction plan contained `changes: []`. This record does not qualify
 `apply --execute`, approve a documentation correction, or resolve existing Core
-quality governance findings. See the [tool README](../../tools/release-steward/README.md)
+quality governance findings. See the [tool README](https://github.com/veil-runtime/veil/blob/4fe4caa0b59d18c9956728f58beff6ef0e1b4b1e/tools/release-steward/README.md)
 for its interface and execution constraints.
 
 ## Recorded qualification observations
