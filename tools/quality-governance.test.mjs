@@ -664,9 +664,13 @@ test('complete relevant repository parses and current individual sites classify 
   assert.ok(![...sites, ...approved].some((site) => site.path.startsWith('src/api/routes/')));
   assert.equal(sites.filter((site) => site.classification === 'LEGACY_BYPASS').length, 0);
   assert.equal(sites.filter((site) => site.kind === 'dynamic').length, 15);
-  assert.equal(expectedCore.at(-1).proposedClassification, 'LEGITIMATE_NON_CAPABILITY_EXECUTE');
-  assert.match(core.find((site) => key(site) === key(expectedCore.at(-1))).rationale,
-    /LEGITIMATE_NON_CAPABILITY_EXECUTE/);
+  const planningSite = expectedCore.find((site) => site.path === 'src/runtime/operator-runtime.ts'
+    && site.kind === 'execute');
+  assert.equal(planningSite?.proposedClassification, 'LEGITIMATE_NON_CAPABILITY_EXECUTE');
+  const planningApproval = core.find((site) => key(site) === key(planningSite));
+  assert.equal(planningApproval?.decision, 'approve');
+  assert.match(planningApproval.rationale, /Planning and lifecycle routing return governed plans\/observations/);
+  assert.match(planningApproval.rationale, /without dispatching capabilities or granting authority/);
   for (const site of core) assert.equal(digest(readFileSync(join(root, site.path))), site.fileSha256);
   const current = await checkGovernanceWithFrozen({ paths, before: read, after: read,
     beforeRaw: file => readFileSync(join(root, file)),
