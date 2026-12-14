@@ -7,7 +7,6 @@ exclude:
   - ROADMAP.md
   - index-old.md
   - adr
-  - release
 defaults:
   - scope:
       path: ""

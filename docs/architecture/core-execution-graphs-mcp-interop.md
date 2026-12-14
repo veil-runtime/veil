@@ -1,6 +1,15 @@
-# WP-08 and WP-09 development scope and implementation inventory
+---
+layout: docs
+title: Core execution graphs and MCP interoperability
+---
 
-Status: authorized local development from `682f8bc`; WP-06/WP-07 hosted adoption remains pending. Trusted governance base: `dac4e0e`. This document records the file inventory and smallest intended edits before source changes.
+# Core execution graphs and MCP interoperability
+
+Status: implemented in the v1.1.0 release candidate. The adopted WP-08/WP-09
+implementation is rooted at `838460ca7f55256cee43d2ad4950c51ad2436983` and is
+carried by the complete WP-01–WP-11 adoption at
+`28e779ecf80a259c05a8c7e946d739db2f632e82`. This page describes the shipped
+contracts and their limits.
 
 ## WP-08: execution graphs and bounded parallelism
 
@@ -20,11 +29,23 @@ Affected adapters: `src/integrations/mcp/inbound/modern-mcp-adapter.ts` (v2) and
 
 Combined governance renewal is deferred to a coherent implementation boundary. The fixed trusted comparison base remains `dac4e0e`; no candidate approval is treated as adoption.
 
-## Local development checkpoint
+## Runtime behavior
 
-An internal, side effect free dependency validator now detects malformed, missing, duplicate, self and cyclic dependencies, including forward declared edges. It is intentionally not wired into plan admission yet: the current sequential executor cannot safely execute arbitrary forward dependencies, and accepting them would create misleading behavior. No public plan shape or execution behavior changed at this checkpoint. Scheduling and concurrent durability remain the next WP-08 implementation boundary.
+The dependency validator rejects malformed, missing, duplicate, self and cyclic
+edges during admission. `JobManager` captures the admitted graph, and
+`OperatorRuntime` schedules ready steps under the host's bounded concurrency
+limit. Independent steps may overlap; dependants wait for their prerequisites.
+Failures skip dependants and stop new admission, while cancellation and late
+external work retain the existing supervision and uncertain-effect semantics.
+Durable per-step receipts and terminal settlement remain owned by the runtime.
 
-WP-09 inventory found no existing Veil resource or prompt contract to project. Capability discovery is a tool inventory, and planners are internal reasoning components; treating either as an MCP resource or prompt would implicitly expose authority or invent a protocol-specific abstraction. The existing v1 and v2 tool adapters and outbound provider remain the compatibility baseline. Any future resource/prompt implementation needs a concrete Veil-owned, non-executing source or a separately authorized contract decision.
+MCP interoperability remains a projection of existing Veil contracts. Opt-in
+descriptor resources and safe error projection support modern and compatibility
+adapters without granting protocol authority or exposing provider internals.
+Capability discovery is descriptive only; execution still routes through the
+existing runtime boundary. There is no implicit capability exposure, identity
+verification, retry, rollback, exactly-once external-effect or distributed
+scheduling guarantee.
 
 Verification at `eeff31f`: `npm run typecheck` passed. `npm run check` in the restricted sandbox failed with six generic child-process test-file failures; the identical command outside that sandbox passed 563/563 tests, typecheck, package and installed-consumer checks, repeat-pack integrity, and production audit with zero vulnerabilities. `npm run quality -- --base dac4e0e` exited 2, review required: the new graph test is a verification control requiring review, and pre-adoption WP-06/WP-07 governance context remains invalidated against the fixed trusted base. No approval or trusted baseline was changed.
 

@@ -20,40 +20,37 @@ not rollback; runtime instances are not tenant sandboxes.
 
 ## 2. Install Core
 
-{% if site.data.core.version == '1.0.0' %}
 Use Linux x64 with Node 24.18.1 for the qualified platform.
 
 ```bash
 mkdir veil-v1-demo
 cd veil-v1-demo
 npm init -y
-npm install @veil-runtime/core@1.0.0
+npm install @veil-runtime/core@1.1.0
 npm ls @veil-runtime/core --depth=0
 ```
 
-The installed package must be 1.0.0. Native dependencies may require build tools.
-{% else %}
+The installed package must be 1.1.0. Native dependencies may require build tools.
+
 ### Local qualified artifact evaluation
 
-Obtain the maintainer-qualified `veil-runtime-core-1.0.0.tgz` locally. Verify it
-before installation; do not substitute an npm v1 command while publication is held.
+Obtain the maintainer-qualified `veil-runtime-core-1.1.0.tgz` locally. Verify it
+before installation; this is a local candidate, not evidence of publication.
 
 ```bash
-sha256sum /absolute/path/veil-runtime-core-1.0.0.tgz
+sha256sum /absolute/path/veil-runtime-core-1.1.0.tgz
 mkdir veil-v1-demo
 cd veil-v1-demo
 npm init -y
-npm install /absolute/path/veil-runtime-core-1.0.0.tgz
+npm install /absolute/path/veil-runtime-core-1.1.0.tgz
 npm ls @veil-runtime/core --depth=0
 ```
 
-Expected SHA-256: `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`.
-This digest is conditional on PR #123 being merged and the final package remaining
-byte-identical to the reviewed candidate. It is not evidence of npm publication.
-The installed version should be 1.0.0. Native dependencies may need build tools
-and registry access. This is local artifact evaluation, not a published release.
+Expected SHA-256: `fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
+This digest is conditional on the candidate remaining byte-identical through
+publication; it is not evidence of npm publication. Native dependencies may need
+build tools and registry access.
 
-{% endif %}
 
 ## 3. Register a capability and execute plans
 
@@ -106,7 +103,10 @@ Job. Persistence failure can reject after effects have occurred; the host must
 handle that rejection without blindly retrying work.
 
 `job.events` records lifecycle observations. Event delivery is best effort:
-there is no public subscription API, durable outbox, retry or recovery guarantee.
+the opt-in lifecycle subscription API is best-effort and in-memory; durable
+SQLite recovery is an explicit reconciliation report rather than resume or
+replay. There is no durable event outbox, automatic retry or exactly-once
+guarantee.
 A crash between terminal persistence and publication can lose a notification.
 Events alone do not prove committed terminal state.
 

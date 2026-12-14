@@ -85,9 +85,10 @@ and desktop. Website changes do not require npm publication or tag modification.
 
 ## Published release references
 
-Core v{{ site.data.core.version }} is published on
-[npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}) and has a
-[GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}).
+Check [npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }})
+for Core v{{ site.data.core.version }} availability and verify the registry artifact
+before claiming publication. A source tag and GitHub Release require separate
+maintainer authorization after registry verification.
 UI v0.5.0 is separately published on
 [npm](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0).
 Use the npm latest command for UI onboarding and explicit versions for reproducible examples and permanent release tags
@@ -100,23 +101,22 @@ the independent Core/UI/Emergence workstreams.
 
 ## Release switch and local review
 
-`docs/_data/core.json` is the single release switch: `version` is `0.6.0`
-while publication is held, and becomes `1.0.0` only after verified publication.
-Current release labels, npm commands and source links use that value. The shared
-`core-status.md` include supplies availability wording. The v1 onboarding guide
-uses local artifact installation while held and npm installation after switching.
+`docs/_data/core.json` identifies the documented Core version, now `1.1.0`.
+The shared `core-status.md` include tells readers to check npm availability;
+the v1 onboarding guide includes both a version-pinned npm command and local
+artifact evaluation. Publication status must be verified independently.
 No duplicate learning pages are maintained. Historical release evidence remains
 unchanged; the original v1 candidate notes are preserved under `docs/release/`.
 
 The Pages build runs source verification, then `verify-core-release.py publication`.
-When the switch is 1.0.0, this fetches the exact npm version and tarball from the
+When the version is 1.1.0, this fetches the exact npm version and tarball from the
 public registry and requires the qualified SHA-256. Missing publication, registry
 failure or a hash mismatch fails the build before upload or deployment. It does
 not require the mutable npm latest tag. Explicit installation pins the artifact.
 Jekyll is followed by local-link and rendered-release validation before upload.
 Tool changes trigger the same workflow. Historical Task 18–37 records retain
-their original digests; only the active launch gate uses the conditional PR #123
-digest `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`.
+their original digests. The active v1.1.0 gate uses SHA-256
+`fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
 
 The repository cannot inspect or change GitHub environment settings. Before a
 real launch, configure the `github-pages` environment with deployment branches
@@ -127,11 +127,9 @@ maintainers who can approve the environment. Record the effective settings in
 the launch evidence; do not treat repository YAML as proof that these controls
 are enabled.
 
-For offline launch review, copy `docs/` to a temporary directory, change only the
-copy's `_data/core.json` version, and build that copy with Jekyll. Do not point
-Pages at that review output. Run the rendered validator against both builds.
-The release-state verifier reads the repository data by default; for an isolated
-review, copy the tools and docs together so it reads the copy's switch.
+For offline launch review, build the committed `docs/` tree with Jekyll and run
+the rendered validator and `verify-core-release.py rendered` on that output.
+Do not point Pages at the review output.
 
 Post-deployment checks fetch five learning-path pages and the documentation
 stylesheet using the deployment output URL. They verify titles, release text and
@@ -142,36 +140,21 @@ approved truthful revision if necessary. Do not blindly retry publication.
 
 ## Publication-day order
 
-1. Obtain maintainer review of this implementation and final release authorization.
-   Keep the switch at 0.6.0 until npm publication is independently verified.
-   Record the reviewed commit and approved qualified artifact provenance.
-2. Run `npm run check` and `npm run quality -- --base af8b14a` on the reviewed
-   tree. Review any required findings. Repack into a temporary directory and
-   require SHA-256 `23183f2cf0c077ee15533351910f9789e773f98261d5ca16e701bd787a237cea`
-   (conditional on PR #123 being merged and the final package remaining
-   byte-identical).
-   Do not change the packaged README, root dependencies or runtime files.
+1. Record the approved v1.1.0 source commit and artifact SHA-256. Run
+   `npm run check`, `npm run quality -- --base 28e779ecf80a259c05a8c7e946d739db2f632e82`,
+   source checks, Jekyll and rendered release-state checks on that commit.
+2. Merge the reviewed release PR. The main-push Pages workflow will reject
+   deployment until npm v1.1.0 exists with the exact qualified bytes; a failed
+   prepublication Pages run is expected and must be rerun after publication.
 3. The authorized maintainer publishes the exact qualified tarball to npm with
-   public access, following the Core release procedure. This task does not publish.
-4. Independently fetch `@veil-runtime/core@1.0.0` metadata and the registry tarball,
-   verify package identity and the conditional SHA-256 above, and install that artifact in a
-   clean consumer. Run the documented success/failure example. Check the intended
-   dist-tags separately; website installs always use the explicit version.
-5. The maintainer creates/verifies the permanent v1.0.0 source tag and GitHub
-   Release against the approved provenance, so rendered source/release links resolve.
-   Preserve all historical release documentation. This task creates neither.
-6. Set `docs/_data/core.json` to `{"version":"1.0.0"}` in the reviewed launch
-   change. Run `python3 tools/verify-core-release.py publication`, source checks,
-   Jekyll, rendered checks and onboarding verification. Confirm no Core candidate
-   wording or 0.6.0 install commands remain in the final learning path.
-7. Obtain maintainer authorization to merge/deploy. A docs push to main triggers
-   deployment automatically: do not merge the launch switch before steps 3–6.
-   Monitor the single Pages run through build gates, deployment and HTTP smoke.
-8. Inspect the public homepage, docs, installation, v1 onboarding, production
+   public access. Do not repack after source changes.
+4. Fetch `@veil-runtime/core@1.1.0` metadata and registry bytes independently;
+   require SHA-256 `fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
+   Install that artifact in a clean consumer and repeat ESM/CommonJS, SQLite
+   reopen and production-audit checks. Check the intended dist-tags separately.
+5. Run `python3 tools/verify-core-release.py publication`, then rerun the Pages
+   workflow on the approved main commit and confirm deployment and HTTP smoke.
+   Any release tag and GitHub Release require separate maintainer authorization.
+6. Inspect the public homepage, docs, installation, v1 onboarding, production
    guide and UI demos on desktop/mobile. Record the deployed commit and smoke
    evidence. Keep the Express laboratory server local-only.
-
-Task 37 comparison base is the maintenance-integrated main commit `af8b14a`.
-No publish, tag, GitHub Release, commit, push, merge or deployment is authorized
-by this preparation task. Publication and final maintainer approval remain launch
-blockers; broader platform and UI/Core integration qualification remain limitations.

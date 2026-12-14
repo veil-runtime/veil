@@ -46,6 +46,8 @@ sections:
         url: /getting-started/v0.4.0.html
       - title: Veil Core v1.0.0
         url: /getting-started/v1.0.0.html
+      - title: Veil Core v1.1.0
+        url: /release/v1.1.0.html
       - title: Next Steps
         url: /getting-started/next-steps.html
   - title: Core Concepts
@@ -104,6 +106,8 @@ sections:
         url: /architecture/overview.html
       - title: Execution Lifecycle
         url: /architecture/execution-lifecycle.html
+      - title: Execution Graphs and MCP Interoperability
+        url: /architecture/core-execution-graphs-mcp-interop.html
       - title: Trust Boundaries
         url: /architecture/trust-boundaries.html
       - title: Public API Boundary
