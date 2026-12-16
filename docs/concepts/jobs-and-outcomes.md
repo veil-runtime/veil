@@ -21,4 +21,10 @@ The internal job memory obtains planner context from historical jobs. PlannerCon
 
 ## Limitations
 
-A job's idempotency key is stored but does not prevent a repeated execution. Core supports cooperative cancellation and optional deadlines; neither guarantees external work has stopped or rolled back. Retries and a live progress stream are not provided. See [events](events-and-observability.html) and [OperatorRuntime](../reference/operator-runtime.html).
+A plan's idempotency key is stored but does not prevent repeated execution. With
+optional durable persistence, a trusted host can provide an `idempotencyKey` in
+runtime execution options to reserve a key and reject duplicate execution. This
+does not guarantee exactly-once external effects. Core supports cooperative
+cancellation and optional deadlines; neither guarantees external work has stopped
+or rolled back. Retries and a durable event stream are not provided. See
+[events](events-and-observability.html) and [OperatorRuntime](../reference/operator-runtime.html).

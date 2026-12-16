@@ -1,0 +1,108 @@
+{
+  "coreVersion": "1.1.0",
+  "source": "examples/website/onboarding.mjs",
+  "note": "Real Core lifecycle events; simulated business checks. IDs and timestamps omitted. Event order is observed, not a scheduling guarantee.",
+  "maxConcurrentSteps": 2,
+  "plan": {
+    "version": "1.0",
+    "steps": [
+      {
+        "id": "identity",
+        "capability": "onboarding.check",
+        "input": {
+          "system": "identity"
+        },
+        "dependsOn": []
+      },
+      {
+        "id": "eligibility",
+        "capability": "onboarding.check",
+        "input": {
+          "system": "eligibility"
+        },
+        "dependsOn": []
+      },
+      {
+        "id": "summary",
+        "capability": "onboarding.summary",
+        "dependsOn": [
+          "identity",
+          "eligibility"
+        ]
+      }
+    ]
+  },
+  "status": "completed",
+  "result": [
+    {
+      "system": "identity",
+      "eligible": true
+    },
+    {
+      "system": "eligibility",
+      "eligible": true
+    },
+    {
+      "readyForReview": true
+    }
+  ],
+  "events": [
+    {
+      "type": "admission.started"
+    },
+    {
+      "type": "admission.accepted"
+    },
+    {
+      "type": "step.scheduled",
+      "stepId": "identity"
+    },
+    {
+      "type": "step.scheduled",
+      "stepId": "eligibility"
+    },
+    {
+      "type": "step.started",
+      "stepId": "identity"
+    },
+    {
+      "type": "step.started",
+      "stepId": "eligibility"
+    },
+    {
+      "type": "work.settled",
+      "stepId": "identity"
+    },
+    {
+      "type": "work.settled",
+      "stepId": "eligibility"
+    },
+    {
+      "type": "step.settled",
+      "stepId": "identity"
+    },
+    {
+      "type": "step.settled",
+      "stepId": "eligibility"
+    },
+    {
+      "type": "step.scheduled",
+      "stepId": "summary"
+    },
+    {
+      "type": "step.started",
+      "stepId": "summary"
+    },
+    {
+      "type": "work.settled",
+      "stepId": "summary"
+    },
+    {
+      "type": "step.settled",
+      "stepId": "summary"
+    },
+    {
+      "type": "execution.terminal"
+    }
+  ]
+}

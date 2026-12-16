@@ -11,7 +11,8 @@ ExecutionPlan is the explicit handoff from reasoning to governed execution. Its 
 
 `OperatorRuntime` first admits the exact plan version enabled by trusted host
 configuration. It then captures and validates every step before it creates a job,
-turns steps into pending job steps, and executes them in array order. The goal is
+turns steps into pending job steps, and executes sequentially unless explicit
+dependencies select graph execution. The goal is
 stored after trimming; absent/blank goal becomes `External execution plan`. On
 success `job.result` is one value for one step or an ordered result array for many
 steps.
@@ -31,11 +32,11 @@ guide](../guides/migrate-to-execution-plan-v2.html).
 
 ## Validation and failure
 
-The validator resolves capability names against the global registry. If a capabilityVersion is present it must equal the registered version exactly. It checks declared input fields, permits result references initially, and requires a reference to name an earlier step. An invalid plan throws before job creation. Execution-time reference failures, resolved-schema failures, denials, and capability errors produce a failed job.
+The validator resolves capability names against the runtime's registry. If a capabilityVersion is present it must equal the registered version exactly. It checks declared input fields and permits result references initially. Sequential references must name an earlier step; graph references require an explicit dependency. An invalid plan throws before job creation. Execution-time reference failures, resolved-schema failures, denials, and capability errors produce a failed job.
 
 ## What a plan does not do
 
-The runtime records plan and step idempotency keys but does not deduplicate or enforce them. `plan.id`, metadata, and reason are not execution-control features. Optional `dependsOn` edges form a validated execution graph; independent ready steps may overlap under the host's `maxConcurrentSteps` bound. There are no conditional branches or automatic retries.
+The runtime records plan and step idempotency keys but does not deduplicate or enforce them. A separate trusted host `idempotencyKey` execution option reserves a key when durable persistence is configured; see [OperatorRuntime](../reference/operator-runtime.html). `plan.id`, metadata, and reason are not execution-control features. Optional `dependsOn` edges form a validated execution graph; independent ready steps may overlap under the host's `maxConcurrentSteps` bound. There are no conditional branches or automatic retries.
 
 ## Example
 

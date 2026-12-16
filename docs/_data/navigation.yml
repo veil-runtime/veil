@@ -1,4 +1,16 @@
 sections:
+  - title: Explore Core
+    pages:
+      - title: Core overview
+        url: /core/overview.html
+      - title: Capability explorer
+        url: /core/capabilities.html
+      - title: Business automation
+        url: /core/onboarding.html
+      - title: Recorded execution
+        url: /core/execution.html
+      - title: Engineering evidence
+        url: /core/evidence.html
   - title: Developer Docs
     home: true
     pages:
