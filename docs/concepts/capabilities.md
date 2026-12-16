@@ -35,7 +35,7 @@ const createOrder = createCapability<CreateOrderInput, CreateOrderResult>({
 
 ## Validation and execution
 
-The schema supports only declared fields of type string, number, boolean, object, or array. Required fields must exist; unspecified input fields are not rejected by this validator. The runtime validates direct values at plan admission and resolved values immediately before authorization.
+The legacy inputSchema describes fields of type string, number, boolean, object or array; required fields must exist and unspecified fields are not rejected by that legacy declaration. Canonical inputJsonSchema and outputJsonSchema support the documented bounded schema subset, including nested shapes. Unsupported keywords fail registration. Output validation occurs after capability execution and cannot reverse external effects. See the [capability API](../reference/capability-api.html). The runtime validates direct values at plan admission and resolved values immediately before authorization.
 
 ## Host-code trust and results
 
@@ -45,7 +45,7 @@ decisions. After an allow, the installed capability implementation and its
 middleware execute as trusted in-process host code, not as code isolated by a Veil
 sandbox. This code trust does not give the capability authority to approve itself.
 
-The public result type is unconstrained. A capability can return a live JavaScript
+Without an output schema, the public result type is unconstrained. A capability can return a live JavaScript
 graph containing aliases, getters, Proxies or provider-derived objects. If a later
 step selects a path from that result, active language behavior may run before the
 receiving value enters ADR-0011 capture and authorization. A host that requires

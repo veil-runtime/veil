@@ -1,0 +1,11 @@
+<figure class="core-architecture">
+<svg viewBox="0 0 720 390" role="img" aria-labelledby="core-diagram-title core-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="core-diagram-title">One execution boundary for connected systems</title><desc id="core-diagram-desc">People, workflows and models submit an ExecutionPlan. OperatorRuntime validates and authorizes capabilities before they interact with application systems. The host owns identity, policy and credentials.</desc>
+<defs><marker id="core-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#bba0ff"/></marker></defs>
+<g fill="none" stroke="#bba0ff" stroke-width="1.5" marker-end="url(#core-arrow)"><path d="M140 75V120H360V150"/><path d="M360 75V150"/><path d="M580 75V120H360"/><path d="M360 205V235"/><path d="M360 295V335H140V355"/><path d="M360 335V355"/><path d="M360 335H580V355"/></g>
+<g fill="#16101f" stroke="#6d5096"><rect x="40" y="25" width="200" height="50" rx="12"/><rect x="260" y="25" width="200" height="50" rx="12"/><rect x="480" y="25" width="200" height="50" rx="12"/><rect x="170" y="150" width="380" height="55" rx="12"/><rect x="100" y="235" width="520" height="60" rx="12"/></g>
+<g fill="#f5f2ec" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19"><text x="140" y="56">People</text><text x="360" y="56">Workflows</text><text x="580" y="56">Models</text><text x="360" y="184">ExecutionPlan</text><text x="360" y="260">OperatorRuntime</text><text x="360" y="283" font-size="14" fill="#c7b1ef">Validate · authorize · execute capabilities</text><text x="140" y="381">Your APIs</text><text x="360" y="381">MCP tools</text><text x="580" y="381">Your systems</text></g>
+</svg>
+<ol class="mobile-architecture" aria-label="Execution architecture"><li>People · workflows · models</li><li>ExecutionPlan</li><li>OperatorRuntime<br>Validate · authorize · execute capabilities</li><li>Your APIs · MCP tools · your systems</li></ol>
+<figcaption>Your host supplies identity, policy and credentials. A proposal grants no execution authority.</figcaption>
+</figure>

@@ -3,8 +3,10 @@ title: Core v1 execution and governance contract
 ---
 # Core v1 execution and governance contract
 
-Audited 2026-12-02 against the adopted v1 hardening and unchanged architecture
-lock `v0.1.0-arch-lock`. This documents the implemented v1 surface. No public API is added by the version change.
+The original v1 hardening audit was recorded on 2026-12-02. This current guide
+also describes the adopted v1.1.0 graph, schema, state, durability and observability
+additions. The architecture lock remains `v0.1.0-arch-lock`; these documentation
+corrections add no public API. See the [v1.1.0 release notes](../release/v1.1.0.html).
 
 {% include core-status.md %}
 
@@ -32,7 +34,7 @@ separate configuration and trust requirements.
 
 `OperatorRuntime` owns per-instance authorizer, enabled plan versions and optional
 step/capacity limits. `use(CapabilityModule)` validates all supplied names against
-the manifest and global registry before committing the batch. A duplicate name
+the manifest and runtime-owned registry (shared by default, isolated when configured) before committing the batch. A duplicate name
 is rejected even with another version. No replace/unregister API is supported.
 The manifest may declare more names than the supplied batch; it is not an
 exhaustiveness check. Capability name is captured once during registration.
@@ -41,14 +43,16 @@ registry writes, not arbitrary host code. Capability objects and implementations
 remain trusted host objects and should stay stable after registration.
 
 A `Capability<TInput, TResult>` has name, version, description, risk, optional
-limited field schema, and async execute(input, context?). Risk is read, write or
-destructive. Metadata and schema descriptions are not authentication or a full
-JSON Schema contract. `createCapability` adapts the SDK execution object and
+legacy field schema, optional canonical inputJsonSchema/outputJsonSchema, and async execute(input, context?). Risk is read, write or
+destructive. Canonical schemas support the bounded subset documented in the
+[capability API](capability-api.html); unsupported keywords reject registration.
+Output validation cannot undo an external effect. Metadata is not authentication. `createCapability` adapts the SDK execution object and
 optional middleware to this contract. Introspection returns detached metadata
 in registration order without granting execution permission.
 
 The runtime's methods are use, executePlan, run, getJob, listJobs,
-listCapabilities, describeCapability and listPlanners. Planner/router/strategy
+listCapabilities, describeCapability, listPlanners, subscribe, subscribeLifecycle,
+reconcileInterrupted and dispose. Reconciliation requires durable persistence. Planner/router/strategy
 registration remains internal; exported planner types do not expose a registry.
 `run` uses the configured internal router and strategy, then submits the resulting
 ExecutionPlan through executePlan. Planning has no capability authority.
@@ -60,11 +64,13 @@ Plan protocol version is independent of package semver. Exact strings 1.0 and
 nonempty unique subset; plans cannot override it. Unknown/disabled versions
 reject before structural capture or Job creation. No automatic fallback exists.
 
-Plans execute nonempty dense step arrays sequentially with nonempty exact-string
-IDs and capability names, unique IDs, exact optional capabilityVersion matching,
-and references only to earlier steps. Capture owns the structural envelope;
+Plans execute nonempty dense step arrays with nonempty exact-string IDs and
+capability names, unique IDs and exact optional capabilityVersion matching.
+Without dependencies, execution is sequential and references name earlier steps.
+Explicit dependsOn graphs allow forward references to dependencies and bounded
+independent work through host maxConcurrentSteps (default one). Capture owns the structural envelope;
 getters/Proxy traps and nested input remain host-boundary concerns. Plan ID and
-metadata do not grant authority. Idempotency keys are recorded, not enforced.
+metadata do not grant authority. Plan and step idempotency keys are recorded metadata. A trusted host execution-option key can reserve an execution in an isolated durable SQLite store and reject duplicate dispatch. It does not guarantee exactly-once external effects.
 
 [V1](execution-plan-v1.html) retains shared resolved-input behavior.
 [V2](execution-plan-v2.html) captures a bounded passive value domain after legacy
@@ -85,7 +91,7 @@ are copied shallowly and frozen at submission; Core does not authenticate them.
 Input, risk labels and module registration cannot authenticate a caller.
 
 Admission/capture/configuration/capacity failures reject before capability entry.
-The ten structured admission issue codes and same-package direct-call predicate
+The structured admission issue codes and same-package direct-call predicate
 are documented in [OperatorRuntime](operator-runtime.html); malformed structural
 fields and unexpected capture failures remain ordinary exceptions. Planning can
 reject before submission. Execution, authorization and resolution failures select
@@ -96,13 +102,12 @@ storage errors can reject after external effects and are not admission evidence.
 
 Host signal and integer timeoutMs (0 through 2147483647) govern executePlan
 scheduling and awaited authorization/capability results. The monotonic budget
-begins at submission; run planning is excluded. A runtime-owned signal reaches
+begins at submission; run covers routing, planning and execution under one budget. A runtime-owned signal reaches
 capability context when configured. Providers must cooperate. Zero/pre-abort
 still admits a valid plan and creates a failed Job without capability entry.
 Cancellation/deadline errors are Execution cancelled / Execution deadline exceeded;
 they use failed status/outcome and job.failed, not the pre-existing cancelled
-status literal. The first observed stop wins; later steps stay pending and late
-settlements cannot revive the Job. Completed effects are never rolled back.
+status literal. The first observed stop wins; later sequential steps stay pending, graph dispatch stops and unentered graph steps can be skipped. Late settlements cannot revive the Job. Completed effects are never rolled back.
 
 Storage is awaited outside interruptible waits. Abort during terminal update does
 not reverse the selected outcome. Synchronous blocking and noncooperative work
@@ -116,7 +121,7 @@ Middleware timeouts and detached provider work can hide work beyond this trackin
 
 The public unions retain their existing statuses/outcomes/events; not every
 literal is emitted by direct plan execution. Normal execution creates a Job,
-records execution.started, executes steps in order, and selects completed/success
+records execution.started, executes sequentially or according to graph dependencies, and selects completed/success
 or failed/failed. One step returns its result; multiple steps return ordered
 results. Earlier completed steps retain their results on later failure.
 
@@ -139,12 +144,18 @@ a durable snapshot or tenant boundary. JOB_STORE=sqlite selects the internal
 SQLite store at cwd/data/operator.db. Missing parent directories are created;
 initialization failure identifies the path and preserves the cause. SQLite stores
 JSON snapshots: unsupported values can reject or transform and object identity is
-not preserved across reload. No public store injection, close, custom database
-path or migration API is promised. Hosts own working-directory permissions and
-database backup/access policy. Source hosts may choose their own defaults.
+not preserved across reload. This environment-selected store describes the legacy shared mode.
+For instance-owned durability, construct an isolated runtime with
+`persistence: { kind: 'sqlite', path }` as shown in the
+[runtime reference](operator-runtime.html#optional-durable-execution-state-wp-06wp-07-development).
+The runtime owns and closes its database on disposal; the host supplies the path
+and owns backup/access policy and cross-process exclusivity. reconcileInterrupted
+classifies completed, failed, interrupted or uncertain work without replaying it.
+There is no public custom-store injection or automatic migration API.
 
-Registry, Job services, event bus and storage are process-global; runtimes differ
-in policy/capacity, not tenant isolation. Supported hosting assumes trusted
+Default runtimes share registry, Job services, event bus and storage.
+Opt-in `state: 'isolated'` gives each runtime its own capabilities, Jobs and events,
+with optional durable SQLite storage. This ownership is not security-enforced tenant isolation. Supported hosting assumes trusted
 capability, middleware, authorizer and same-process code. Hosts own authentication,
 caller provenance, transport security, redaction, filesystem/network scope and
 provider credentials. Core does not sandbox hostile plugins or prevent alternate
@@ -162,7 +173,7 @@ transient failed completion write instead of returning a fabricated failed Job.
 Hosts relying on those defects must adapt. These are explicit hardening deltas,
 not new authority or an implicit approval of locked-contract changes.
 
-Deferred: isolated runtimes, durable events/outbox, structured persistence errors,
-retries/idempotency enforcement, hard cancellation, aggregate budgets, DAGs,
-recovery/resume, hostile-code sandboxing and broader native platform qualification.
+Not provided: durable events/outbox, automatic retries or replay/resume, hard
+cancellation, aggregate budgets, exactly-once external effects, hostile-code
+sandboxing and broader full native platform qualification.
 Any locked-contract change needs a maintainer architecture decision.

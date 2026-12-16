@@ -50,14 +50,6 @@ sections:
         url: /getting-started/first-runtime.html
       - title: Production Considerations
         url: /getting-started/production.html
-      - title: Veil v0.2.0
-        url: /getting-started/v0.2.0.html
-      - title: Veil v0.3.0
-        url: /getting-started/v0.3.0.html
-      - title: Veil Core v0.4.0 Release
-        url: /getting-started/v0.4.0.html
-      - title: Veil Core v1.0.0
-        url: /getting-started/v1.0.0.html
       - title: Veil Core v1.1.0
         url: /release/v1.1.0.html
       - title: Next Steps
@@ -184,3 +176,13 @@ sections:
         url: /contributing/releases.html
       - title: Website Build and Deployment
         url: /contributing/website.html
+  - title: Historical releases
+    pages:
+      - title: Veil v0.2.0
+        url: /getting-started/v0.2.0.html
+      - title: Veil v0.3.0
+        url: /getting-started/v0.3.0.html
+      - title: Veil Core v0.4.0 Release
+        url: /getting-started/v0.4.0.html
+      - title: Veil Core v1.0.0
+        url: /getting-started/v1.0.0.html

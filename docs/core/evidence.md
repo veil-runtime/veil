@@ -1,4 +1,5 @@
 ---
+layout: core
 title: Engineering evidence
 description: Inspect Veil Core qualification, reproducible examples and explicit execution limits.
 ---

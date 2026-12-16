@@ -1,4 +1,5 @@
 ---
+layout: core
 title: Customer onboarding across systems
 description: Explore a concrete multi-system automation architecture with Veil Core.
 ---
@@ -6,7 +7,9 @@ description: Explore a concrete multi-system automation architecture with Veil C
 
 A customer request often crosses identity, eligibility, account and notification systems. Veil supplies the execution boundary: declared operations, input validation, dependency scheduling, policy decisions and recorded job outcomes. Your application supplies the integrations and business rules.
 
-<div class="core-graph"><span>Identity provider<br>Check submitted identity</span><span>Business system<br>Check eligibility</span><b aria-hidden="true">↓</b><strong>Prepare review summary</strong><b aria-hidden="true">↓</b><span>Application approval → authorized account action</span></div>
+{% include core-dag.html %}
+
+<div class="capability-detail"><div><small>APPLICATION DECISION</small><strong>Collect approval</strong><p>Your host authenticates the decision maker and protects the approval record.</p></div><div><small>SEPARATE GOVERNED ACTION</small><strong>Request account creation</strong><p>A new plan requests the write. Your authorizer checks the trusted approval before allowing the account capability.</p></div></div>
 
 The two checks can overlap under a host concurrency bound. The summary depends on both. Account creation is a separate application decision: approval collection, identity verification and the account API remain application-owned. This is an illustrative pattern, not a customer deployment or shipped connector.
 
