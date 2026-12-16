@@ -4,7 +4,7 @@ description: Install Veil Core, execute governed capabilities and inspect jobs; 
 ---
 # Veil developer documentation
 
-Veil comprises independent tools for governed execution and expressive interfaces. Start with the [ecosystem map](ecosystem.html), the published [Core installation](getting-started/installation.html), or the separate [UI Developer Preview](ui.html). Core and UI can be adopted independently; application code may connect them.
+Start with the [visual Core overview](core/overview.html), explore the [capability map](core/capabilities.html), or step through a [recorded execution](core/execution.html). Then run the [five-minute example](getting-started/five-minutes.html). [Veil UI](ui.html) is a separate, independently versioned product.
 
 Veil Core is a governed, capability-driven execution runtime. It separates deciding what should happen from performing it. A human, application, deterministic program, or planner can produce an ExecutionPlan; Core validates and executes that plan through registered capabilities. Veil UI independently composes bounded interfaces and emits host-controlled events.
 
@@ -53,7 +53,7 @@ Reasoning / application
           |
     OperatorRuntime
           |
-validate plan -> create job -> for each step in order:
+validate plan -> create job -> for each ready step (sequential or graph):
 resolve prior result -> validate resolved input -> authorize -> execute capability
           |
  capability -> provider -> external system
