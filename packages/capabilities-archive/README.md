@@ -8,6 +8,7 @@ total uncompressed output are capped at 750000 bytes; text entries are capped
 at 100000 characters. The extractor validates the footer, central and local
 headers, entry layout, sizes, CRC-32 and UTF-8. DEFLATE uses Node's hard
 `maxOutputLength` limit even when a ZIP lies about its uncompressed size.
+DEFLATE entries also have a 1000:1 maximum declared expansion ratio.
 
 Extraction accepts stored and DEFLATE entries with contiguous local records.
 It rejects encryption, data descriptors, ZIP64, extra fields, symbolic links

@@ -44,8 +44,8 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-archive-0.1.0.tgz",
-      "integrity": "sha512-CWaOioE++lb6wGwob+UlRN+bQMPnS85OU9JSGchPBZME626rpzy7fm2cfpDFeJ3SlHh2AyHC8QXC1ef9iHHpRg==",
-      "bytes": 7850,
+      "integrity": "sha512-aGcRnzVAT3l13PNnBUsbEOCG+qoxvVBENUua+52zdfrOFwwPJASCi4dQga1QDiZDGlVEKSzY9ZRCrIlqMwUkEg==",
+      "bytes": 7922,
       "files": [
         "LICENSE",
         "NOTICE",

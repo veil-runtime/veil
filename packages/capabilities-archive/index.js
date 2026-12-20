@@ -3,6 +3,7 @@ const { zipSync, strToU8 } = require('fflate');
 const { inflateRawSync } = require('node:zlib');
 const VERSION = '0.1.0';
 const MAX_BYTES = 750000;
+const MAX_COMPRESSION_RATIO = 1000;
 const pathSchema = { type: 'string', minLength: 1, maxLength: 1024 };
 const entrySchema = { type: 'object', additionalProperties: false, required: ['path', 'text'],
   properties: { path: pathSchema, text: { type: 'string', maxLength: 100000 } } };
@@ -101,6 +102,9 @@ function extractText(encoded) {
       throw new Error('ZIP local and central entries differ');
     }
     if (uncompressed > MAX_BYTES - total) throw new Error('ZIP uncompressed byte limit exceeded');
+    if (method === 8 && uncompressed > compressed * MAX_COMPRESSION_RATIO) {
+      throw new Error('ZIP compression ratio limit exceeded');
+    }
     const source = zip.subarray(start, dataEnd);
     if (method === 0 && compressed !== uncompressed) throw new Error('Invalid stored ZIP size');
     const bytes = method === 0 ? source : inflateRawSync(source, { maxOutputLength: uncompressed + 1 });

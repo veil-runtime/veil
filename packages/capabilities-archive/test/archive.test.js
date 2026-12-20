@@ -35,6 +35,10 @@ test('ZIP extraction rejects bombs, dishonest sizes, traversal, links and malfor
   };
   await assertRejected(zipSync({ '../escape': strToU8('x') }));
   await assertRejected(zipSync({ bomb: strToU8('x'.repeat(750001)) }));
+  const compressedBomb = zipSync({ bomb: strToU8('x'.repeat(700000)) });
+  const compressedJob = await extract(compressedBomb);
+  assert.equal(compressedJob.status, 'failed');
+  assert.match(compressedJob.error, /compression ratio limit/);
   const dishonest = Buffer.from(zipSync({ bomb: strToU8('x'.repeat(200000)) }));
   const central = dishonest.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
   assert.ok(central > 0);
