@@ -61,19 +61,23 @@ test('fixed MCP tool rejects client failure and late cancellation', async () => 
   assert.equal(failed.steps[0].result, undefined);
   await rejecting.dispose();
 
-  let entered;
-  let release;
-  const started = new Promise(resolve => { entered = resolve; });
-  const pending = new Promise(resolve => { release = resolve; });
-  const delayed = createHost({ async callTool() { entered(); await pending; return { structuredContent: { count: 3 } }; } });
-  const controller = new AbortController();
-  const jobPromise = delayed.executePlan(plan({ sku: 'book' }), { signal: controller.signal });
-  await started;
-  controller.abort();
-  const cancelled = await jobPromise;
-  assert.equal(cancelled.status, 'failed');
-  assert.equal(cancelled.steps[0].result, undefined);
-  release();
-  await new Promise(resolve => setImmediate(resolve));
-  await delayed.dispose();
+  for (const termination of ['cancel', 'deadline']) {
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const delayed = createHost({ async callTool() { entered(); await pending; return { structuredContent: { count: 3 } }; } });
+    const controller = new AbortController();
+    const jobPromise = delayed.executePlan(plan({ sku: 'book' }), termination === 'cancel'
+      ? { signal: controller.signal } : { timeoutMs: 250 });
+    await started;
+    if (termination === 'cancel') controller.abort();
+    const job = await jobPromise;
+    assert.equal(job.status, 'failed');
+    assert.equal(job.outcome, 'inconclusive');
+    assert.equal(job.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await delayed.dispose();
+  }
 });

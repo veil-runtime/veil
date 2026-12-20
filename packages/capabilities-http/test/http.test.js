@@ -132,3 +132,110 @@ test('all HTTP operations fail closed when the transport rejects', async () => {
   assert.equal(calls.length, cases.length);
   await runtime.dispose();
 });
+
+test('every HTTP operation retains active work until late transport settlement', async () => {
+  const cases = [
+    ['http.get', { url: 'https://example.com/read' }, 'GET'],
+    ['http.getJson', { url: 'https://example.com/read' }, 'GET'],
+    ['http.getPages', { url: 'https://example.com/read', startPage: 1, maxPages: 2 }, 'GET'],
+    ['http.postJson', { url: 'https://example.com/write', json: '{}' }, 'POST'],
+    ['http.putJson', { url: 'https://example.com/write', json: '{}' }, 'PUT'],
+    ['http.patchJson', { url: 'https://example.com/write', json: '{}' }, 'PATCH'],
+    ['http.delete', { url: 'https://example.com/write' }, 'DELETE'],
+    ['http.graphqlQuery', { url: 'https://example.com/write', query: '{ status }' }, 'POST'],
+  ];
+  for (const [capability, input, method] of cases) for (const termination of ['cancel', 'deadline']) {
+    let entered;
+    let release;
+    let request;
+    let cancelledBodies = 0;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const runtime = new OperatorRuntime({ state: 'isolated', maxActiveExecutions: 1,
+      authorizer: { async authorize() { return { decision: 'allow' }; } },
+    });
+    const lifecycle = [];
+    let settle;
+    const workSettled = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`${capability}: late work did not settle`)), 2000);
+      settle = () => { clearTimeout(timer); resolve(); };
+    });
+    runtime.subscribeLifecycle('*', event => {
+      lifecycle.push(event);
+      if (event.type === 'work.settled') settle();
+    });
+    runtime.use(createHttpModule({ allowedOrigins: ['https://example.com'], fetch: async (url, options) => {
+      request = { url, options };
+      entered();
+      await pending;
+      let read = false;
+      return { status: 200, body: { async cancel() { cancelledBodies++; }, getReader() { return {
+        async read() { if (read) return { done: true }; read = true; return { done: false, value: Buffer.from('[]') }; },
+        async cancel() { cancelledBodies++; },
+      }; } } };
+    } }));
+    const controller = new AbortController();
+    const plan = { version: '1.0', steps: [{ id: 'one', capability, input }] };
+    const jobPromise = runtime.executePlan(plan, termination === 'cancel'
+      ? { signal: controller.signal } : { timeoutMs: 250 });
+    await started;
+    assert.equal(request.options.method, method);
+    assert.equal(request.options.redirect, 'manual');
+    if (termination === 'cancel') controller.abort();
+    const job = await jobPromise;
+    assert.equal(job.status, 'failed', `${capability}: ${termination}`);
+    assert.equal(job.outcome, 'inconclusive');
+    assert.equal(job.steps[0].result, undefined);
+    assert.equal(job.result, undefined);
+    assert.equal(request.options.signal.aborted, true);
+    assert.equal(job.events.some(event => event.type === 'capability.completed'), false);
+    assert.ok(lifecycle.some(event => event.type === 'execution.unsettled' && event.jobId === job.id));
+    assert.throws(() => runtime.dispose(), /active work/);
+    await assert.rejects(() => runtime.executePlan(plan), /capacity/);
+    const snapshot = JSON.stringify(job);
+    release();
+    await workSettled;
+    assert.equal(cancelledBodies, 1);
+    assert.equal(JSON.stringify(job), snapshot);
+    assert.ok(lifecycle.some(event => event.type === 'work.settled' && event.jobId === job.id));
+    runtime.dispose();
+  }
+});
+test('malformed HTTP response releases a cancellable body', async () => {
+  let cancelled = 0;
+  const runtime = host(createHttpModule({ allowedOrigins: ['https://example.com'],
+    fetch: async () => ({ status: 999, body: { async cancel() { cancelled++; } } }),
+  }));
+  const job = await execute(runtime, 'http.get', { url: 'https://example.com/read' });
+  assert.equal(job.status, 'failed');
+  assert.equal(job.steps[0].result, undefined);
+  assert.equal(cancelled, 1);
+  await runtime.dispose();
+});
+test('real streaming response closes its connection after in-flight cancellation', { timeout: 5000 }, async t => {
+  let entered;
+  let connectionClosed;
+  const started = new Promise(resolve => { entered = resolve; });
+  const closed = new Promise(resolve => { connectionClosed = resolve; });
+  const server = http.createServer((_req, res) => {
+    res.on('close', connectionClosed);
+    res.writeHead(200, { 'content-type': 'text/plain' });
+    res.write('first chunk');
+    entered();
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const runtime = host(createHttpModule({ allowedOrigins: [origin] }));
+  const controller = new AbortController();
+  const running = runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'http.get',
+    input: { url: `${origin}/stream` } }] }, { signal: controller.signal });
+  await started;
+  controller.abort();
+  const job = await running;
+  assert.equal(job.status, 'failed');
+  assert.equal(job.result, undefined);
+  await closed;
+  await new Promise(resolve => setImmediate(resolve));
+  runtime.dispose();
+});

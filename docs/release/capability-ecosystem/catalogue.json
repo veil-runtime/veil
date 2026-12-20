@@ -76,6 +76,71 @@
             "packageTests": "capabilities-archive/test",
             "packedConsumer": "tools/qualify-capabilities.mjs"
           }
+        },
+        {
+          "name": "archive.zip.extractText",
+          "version": "0.1.0",
+          "description": "Extract bounded UTF-8 text entries from a strict ZIP subset.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zipBase64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000000
+              }
+            },
+            "required": [
+              "zipBase64"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "entries": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "text"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 100000
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "entries"
+            ]
+          },
+          "effects": "none",
+          "replaySafety": "safe",
+          "qualification": {
+            "contract": "local automated",
+            "governance": "local automated",
+            "functional": "local automated",
+            "localIntegration": "in-memory ZIP creation",
+            "externalService": "not applicable"
+          },
+          "evidence": {
+            "packageTests": "capabilities-archive/test",
+            "packedConsumer": "tools/qualify-capabilities.mjs"
+          }
         }
       ]
     },
@@ -4969,6 +5034,6 @@
       ]
     }
   ],
-  "totalCapabilities": 83,
+  "totalCapabilities": 84,
   "dynamicAdapters": 1
 }

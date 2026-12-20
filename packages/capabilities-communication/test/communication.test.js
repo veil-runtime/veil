@@ -110,23 +110,26 @@ test('each communication adapter rejects dependency failure and late cancellatio
     assert.equal(failed.steps[0].result, undefined);
     await rejecting.dispose();
 
-    let entered;
-    let release;
-    const started = new Promise(resolve => { entered = resolve; });
-    const pending = new Promise(resolve => { release = resolve; });
-    const runtime = host(createCommunicationModule({ [kind]: {
-      async send() { entered(); await pending; throw new Error('late send failure'); },
-    } }));
-    const controller = new AbortController();
-    const jobPromise = runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
-      { signal: controller.signal });
-    await started;
-    controller.abort();
-    const cancelled = await jobPromise;
-    assert.equal(cancelled.status, 'failed', capability);
-    assert.equal(cancelled.steps[0].result, undefined);
-    release();
-    await new Promise(resolve => setImmediate(resolve));
-    await runtime.dispose();
+    for (const termination of ['cancel', 'deadline']) {
+      let entered;
+      let release;
+      const started = new Promise(resolve => { entered = resolve; });
+      const pending = new Promise(resolve => { release = resolve; });
+      const runtime = host(createCommunicationModule({ [kind]: {
+        async send() { entered(); await pending; throw new Error('late send failure'); },
+      } }));
+      const controller = new AbortController();
+      const jobPromise = runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+        termination === 'cancel' ? { signal: controller.signal } : { timeoutMs: 250 });
+      await started;
+      if (termination === 'cancel') controller.abort();
+      const job = await jobPromise;
+      assert.equal(job.status, 'failed', capability);
+      assert.equal(job.outcome, 'inconclusive');
+      assert.equal(job.steps[0].result, undefined);
+      release();
+      await new Promise(resolve => setImmediate(resolve));
+      await runtime.dispose();
+    }
   }
 });

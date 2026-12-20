@@ -1,16 +1,18 @@
 # @veil-runtime/capabilities-archive
 
 `archive.zip.createText` creates a ZIP archive from at most 100 in-memory
-UTF-8 text entries. It rejects absolute paths, traversal, Windows separators,
-duplicate names and names containing colons. Total uncompressed text and
-compressed output are each bounded to 750000 bytes. The operation has no
-filesystem or external effect and is registered explicitly through
-`createArchiveModule()`.
+UTF-8 text entries. `archive.zip.extractText` reads a strict ZIP subset into
+in-memory UTF-8 text entries. Both reject absolute paths, traversal, Windows
+separators, duplicate names and names containing colons. Input ZIP bytes and
+total uncompressed output are capped at 750000 bytes; text entries are capped
+at 100000 characters. The extractor validates the footer, central and local
+headers, entry layout, sizes, CRC-32 and UTF-8. DEFLATE uses Node's hard
+`maxOutputLength` limit even when a ZIP lies about its uncompressed size.
 
-Extraction is not implemented. The available ZIP library exposes declared
-sizes and entry attributes before extraction, but that does not establish a
-hard output limit during inflation if an archive lies about its sizes. Safe
-extraction also needs verified link handling and filesystem confinement.
+Extraction accepts stored and DEFLATE entries with contiguous local records.
+It rejects encryption, data descriptors, ZIP64, extra fields, symbolic links
+and other non-regular Unix entries. It does not write to a filesystem. These
+operations are registered explicitly through `createArchiveModule()`.
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');

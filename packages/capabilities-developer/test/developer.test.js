@@ -90,6 +90,81 @@ test('failed developer-service response releases its body', async () => {
   assert.equal(cancelled, 1);
   await runtime.dispose();
 });
+test('malformed and late developer-service responses release their bodies', async () => {
+  let malformedCancelled = 0;
+  const malformed = host(createDeveloperModule({ github: { baseUrl: 'https://example.com/' },
+    fetch: async () => ({ status: 'bad', ok: true, body: { async cancel() { malformedCancelled++; } } }),
+  }));
+  const invalid = await execute(malformed, 'developer.github.repository', { owner: 'team', repository: 'repo' });
+  assert.equal(invalid.status, 'failed');
+  assert.match(invalid.steps[0].error, /Invalid service response/);
+  assert.equal(malformedCancelled, 1);
+  await malformed.dispose();
+
+  let entered;
+  let release;
+  let lateCancelled = 0;
+  const started = new Promise(resolve => { entered = resolve; });
+  const pending = new Promise(resolve => { release = resolve; });
+  const runtime = host(createDeveloperModule({ github: { baseUrl: 'https://example.com/' },
+    fetch: async () => { entered(); await pending; return { status: 200, ok: true,
+      body: { async cancel() { lateCancelled++; } } }; },
+  }));
+  let settle;
+  const settled = new Promise(resolve => { settle = resolve; });
+  runtime.subscribeLifecycle('work.settled', settle);
+  const controller = new AbortController();
+  const running = runtime.executePlan({ version: '1.0', steps: [{ id: 'one',
+    capability: 'developer.github.repository', input: { owner: 'team', repository: 'repo' } }] },
+  { signal: controller.signal });
+  await started;
+  controller.abort();
+  const cancelled = await running;
+  assert.equal(cancelled.outcome, 'inconclusive');
+  assert.equal(cancelled.result, undefined);
+  assert.throws(() => runtime.dispose(), /active work/);
+  release();
+  await settled;
+  assert.equal(lateCancelled, 1);
+  runtime.dispose();
+});
+test('local authenticated mutation service separates accepted effects from rejection', async t => {
+  const effects = [];
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const token = req.headers.authorization;
+    if (token === 'Bearer missing') { res.writeHead(401); res.end('{}'); return; }
+    if (token === 'Bearer denied') { res.writeHead(403); res.end('{}'); return; }
+    if (token === 'Bearer malformed') { res.writeHead(200); res.end('{'); return; }
+    effects.push({ method: req.method, url: req.url, body });
+    if (req.url.endsWith('/dispatches')) { res.writeHead(204); res.end(); return; }
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ number: 12, html_url: 'https://example.test/issues/12' }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = `http://127.0.0.1:${server.address().port}/`;
+  const cases = [
+    ['developer.github.issueCreate', { owner: 'team', repository: 'repo', title: 'Fixture', body: 'text' }],
+    ['developer.github.workflowDispatch', { owner: 'team', repository: 'repo', workflow: 'ci.yml', ref: 'main' }],
+  ];
+  for (const [capability, input] of cases) for (const token of ['missing', 'denied', 'good']) {
+    const runtime = host(createDeveloperModule({ github: { baseUrl, token }, allowLoopbackHttp: true }));
+    const before = effects.length;
+    const job = await execute(runtime, capability, input);
+    assert.equal(job.status, token === 'good' ? 'completed' : 'failed', `${capability}: ${token}`);
+    assert.equal(effects.length, before + (token === 'good' ? 1 : 0));
+    await runtime.dispose();
+  }
+  const malformed = host(createDeveloperModule({ github: { baseUrl, token: 'malformed' }, allowLoopbackHttp: true }));
+  const before = effects.length;
+  const bad = await execute(malformed, cases[0][0], cases[0][1]);
+  assert.equal(bad.status, 'failed');
+  assert.equal(bad.steps[0].result, undefined);
+  assert.equal(effects.length, before);
+  await malformed.dispose();
+});
 test('every developer operation fails closed when its dependency fails', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'veil-dev-no-git-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
@@ -122,21 +197,27 @@ test('every developer operation fails closed when its dependency fails', async t
     assert.equal(failed.steps[0].result, undefined);
     await rejecting.dispose();
 
-    let entered;
-    let release;
-    const started = new Promise(resolve => { entered = resolve; });
-    const pending = new Promise(resolve => { release = resolve; });
-    const delayed = host(createDeveloperModule({ ...services,
-      fetch: async () => { entered(); await pending; throw new Error('late service failure'); },
-    }));
-    const plan = { version: '1.0', steps: [{ id: 'one', capability, input }] };
-    const jobPromise = delayed.executePlan(plan, { timeoutMs: 250 });
-    await started;
-    const timedOut = await jobPromise;
-    assert.equal(timedOut.status, 'failed', capability);
-    assert.equal(timedOut.steps[0].result, undefined);
-    release();
-    await new Promise(resolve => setImmediate(resolve));
-    await delayed.dispose();
+    for (const termination of ['cancel', 'deadline']) {
+      let entered;
+      let release;
+      const started = new Promise(resolve => { entered = resolve; });
+      const pending = new Promise(resolve => { release = resolve; });
+      const delayed = host(createDeveloperModule({ ...services,
+        fetch: async () => { entered(); await pending; throw new Error('late service failure'); },
+      }));
+      const plan = { version: '1.0', steps: [{ id: 'one', capability, input }] };
+      const controller = new AbortController();
+      const jobPromise = delayed.executePlan(plan, termination === 'cancel'
+        ? { signal: controller.signal } : { timeoutMs: 250 });
+      await started;
+      if (termination === 'cancel') controller.abort();
+      const job = await jobPromise;
+      assert.equal(job.status, 'failed', capability);
+      assert.equal(job.outcome, 'inconclusive');
+      assert.equal(job.steps[0].result, undefined);
+      release();
+      await new Promise(resolve => setImmediate(resolve));
+      await delayed.dispose();
+    }
   }
 });

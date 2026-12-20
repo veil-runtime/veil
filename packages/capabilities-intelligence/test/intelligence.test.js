@@ -62,19 +62,24 @@ test('every intelligence operation rejects provider failure and in-flight deadli
     assert.equal(failed.steps[0].result, undefined);
     await rejecting.dispose();
 
-    let entered;
-    let release;
-    const started = new Promise(resolve => { entered = resolve; });
-    const pending = new Promise(resolve => { release = resolve; });
-    const delayed = runtime({ [method]: async () => { entered(); await pending; throw new Error('late model failure'); } });
-    const jobPromise = delayed.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
-      { timeoutMs: 250 });
-    await started;
-    const timedOut = await jobPromise;
-    assert.equal(timedOut.status, 'failed', capability);
-    assert.equal(timedOut.steps[0].result, undefined);
-    release();
-    await new Promise(resolve => setImmediate(resolve));
-    await delayed.dispose();
+    for (const termination of ['cancel', 'deadline']) {
+      let entered;
+      let release;
+      const started = new Promise(resolve => { entered = resolve; });
+      const pending = new Promise(resolve => { release = resolve; });
+      const delayed = runtime({ [method]: async () => { entered(); await pending; throw new Error('late model failure'); } });
+      const controller = new AbortController();
+      const jobPromise = delayed.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+        termination === 'cancel' ? { signal: controller.signal } : { timeoutMs: 250 });
+      await started;
+      if (termination === 'cancel') controller.abort();
+      const job = await jobPromise;
+      assert.equal(job.status, 'failed', capability);
+      assert.equal(job.outcome, 'inconclusive');
+      assert.equal(job.steps[0].result, undefined);
+      release();
+      await new Promise(resolve => setImmediate(resolve));
+      await delayed.dispose();
+    }
   }
 });

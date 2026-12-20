@@ -86,22 +86,28 @@ test('every object operation fails closed on provider rejection and in-flight de
     assert.equal(rejected.steps[0].result, undefined);
     await rejectingRuntime.dispose();
 
-    let entered;
-    let release;
-    const started = new Promise(resolve => { entered = resolve; });
-    const pending = new Promise(resolve => { release = resolve; });
-    rejectingProvider[method] = async () => { entered(); await pending; throw new Error('late dependency failure'); };
-    const runtime = new OperatorRuntime({ state: 'isolated', authorizer: {
-      async authorize() { return { decision: 'allow' }; },
-    } });
-    runtime.use(createObjectStorageModule({ bucket: 'reports', provider: rejectingProvider }));
-    const jobPromise = runtime.executePlan(plan, { timeoutMs: 250 });
-    await started;
-    const timedOut = await jobPromise;
-    assert.equal(timedOut.status, 'failed', capability);
-    assert.equal(timedOut.steps[0].result, undefined);
-    release();
-    await new Promise(resolve => setImmediate(resolve));
-    await runtime.dispose();
+    for (const termination of ['cancel', 'deadline']) {
+      let entered;
+      let release;
+      const started = new Promise(resolve => { entered = resolve; });
+      const pending = new Promise(resolve => { release = resolve; });
+      rejectingProvider[method] = async () => { entered(); await pending; throw new Error('late dependency failure'); };
+      const runtime = new OperatorRuntime({ state: 'isolated', authorizer: {
+        async authorize() { return { decision: 'allow' }; },
+      } });
+      runtime.use(createObjectStorageModule({ bucket: 'reports', provider: rejectingProvider }));
+      const controller = new AbortController();
+      const jobPromise = runtime.executePlan(plan, termination === 'cancel'
+        ? { signal: controller.signal } : { timeoutMs: 250 });
+      await started;
+      if (termination === 'cancel') controller.abort();
+      const job = await jobPromise;
+      assert.equal(job.status, 'failed', capability);
+      assert.equal(job.outcome, 'inconclusive');
+      assert.equal(job.steps[0].result, undefined);
+      release();
+      await new Promise(resolve => setImmediate(resolve));
+      await runtime.dispose();
+    }
   }
 });

@@ -19,6 +19,9 @@ function safeName(value) {
   }
   return encodeURIComponent(value);
 }
+async function cancelBody(response) {
+  try { await response?.body?.cancel?.(); } catch { /* Preserve the request failure. */ }
+}
 function createDeveloperModule(options = {}) {
   const repo = options.repositoryPath;
   if (repo !== undefined && (!fs.statSync(repo).isDirectory())) throw new Error('Repository path must be a directory');
@@ -51,16 +54,27 @@ function createDeveloperModule(options = {}) {
       headers: { accept: 'application/json', ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
         ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) },
       body: payload === undefined ? undefined : JSON.stringify(payload) });
+    if (signal.aborted) {
+      await cancelBody(response);
+      throw new Error('Service request cancelled or timed out; remote effect may have occurred');
+    }
+    if (!response || !Number.isInteger(response.status) || typeof response.ok !== 'boolean') {
+      await cancelBody(response);
+      throw new Error('Invalid service response');
+    }
     if (response.status >= 300 && response.status < 400) {
-      await response.body?.cancel();
+      await cancelBody(response);
       throw new Error('Service redirect rejected');
     }
     if (!response.ok) {
-      await response.body?.cancel();
+      await cancelBody(response);
       throw new Error(`${name} returned HTTP ${response.status}`);
     }
-    if (response.status === 204) return {};
-    if (!response.body || typeof response.body.getReader !== 'function') throw new Error('Invalid service response');
+    if (response.status === 204) { await cancelBody(response); return {}; }
+    if (!response.body || typeof response.body.getReader !== 'function') {
+      await cancelBody(response);
+      throw new Error('Invalid service response');
+    }
     const reader = response.body.getReader();
     const chunks = []; let length = 0;
     try {

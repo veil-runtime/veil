@@ -16,6 +16,9 @@ function origin(raw) {
   }
   return url;
 }
+async function cancelBody(response) {
+  try { await response?.body?.cancel?.(); } catch { /* Preserve the request failure. */ }
+}
 
 function createHttpModule(options) {
   if (!options || !Array.isArray(options.allowedOrigins) || options.allowedOrigins.length === 0) {
@@ -50,12 +53,17 @@ function createHttpModule(options) {
       method, headers: { ...headers, ...(payload === undefined ? {} : { 'content-type': 'application/json' }) },
       body: payload, redirect: 'manual', signal,
     });
+    if (signal.aborted) {
+      await cancelBody(response);
+      throw new Error('HTTP operation cancelled or timed out');
+    }
     if (!response || !Number.isInteger(response.status) || response.status < 100 || response.status > 599 ||
         (response.body !== null && typeof response.body?.getReader !== 'function')) {
+      await cancelBody(response);
       throw new Error('Invalid HTTP response');
     }
     if (response.status >= 300 && response.status < 400) {
-      await response.body?.cancel();
+      await cancelBody(response);
       throw new Error('HTTP redirects are disabled');
     }
     if (response.body === null) return { status: response.status, body: '' };

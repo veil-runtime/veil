@@ -24,6 +24,9 @@ checks the signal before and after its synchronous transformation.
 JSON Pointer selection returns JSON text so it can represent any selected JSON
 type. Inner joins require unique scalar keys on the right and prefix every
 right-side field; they reject key or output-field collisions.
+CSV generation preserves cell text literally. A host exporting untrusted CSV
+for a spreadsheet must apply its own formula-cell policy before opening it in
+software that evaluates leading `=`, `+`, `-` or `@` as formulas.
 
 Run `npm test` after building Core, then `npm run catalogue` to regenerate
 the package-owned catalogue from source contracts and `metadata.json`.
