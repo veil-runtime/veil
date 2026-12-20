@@ -23,3 +23,11 @@ The database example composes HTTP, data and SQLite packages. It uses a local
 HTTP server and a temporary SQLite database. A denied transactional insertion
 leaves zero rows; the authorized run inserts two rows and reads them through
 the governed plan.
+
+The XML report example composes XML selection, HTML report generation and
+host-scoped object storage. A denied storage write makes zero provider calls;
+the authorized run stores escaped HTML in an in-memory fixture.
+
+The developer workflow renders an issue body and submits fixed GitHub issue
+creation and Actions dispatch operations to a local HTTP server. Denied writes
+produce zero outbound requests; the authorized run sends two local requests.

@@ -26,7 +26,12 @@ for (const directory of names) {
     assert.ok(typeof capability.effects === 'string' && capability.effects);
     assert.ok(typeof capability.replaySafety === 'string' && capability.replaySafety);
   }
-  records.push(catalogue);
+  records.push({ ...catalogue,
+    capabilities: catalogue.capabilities.map(capability => ({ ...capability,
+      qualification: catalogue.qualification,
+      evidence: { packageTests: `${directory}/test`, packedConsumer: 'tools/qualify-capabilities.mjs' },
+    })),
+  });
 }
 const output = { formatVersion: 1, packages: records, totalCapabilities: seen.size,
   dynamicAdapters: records.filter(record => record.dynamicAdapter === true).length };

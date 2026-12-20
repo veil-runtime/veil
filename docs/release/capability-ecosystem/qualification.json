@@ -9,25 +9,25 @@
     "postgresql": "18 temporary local cluster"
   },
   "inventory": {
-    "officialPackages": 14,
-    "staticOperations": 75,
+    "officialPackages": 16,
+    "staticOperations": 83,
     "dynamicAdapters": 1,
     "thirdPartyExamples": 1
   },
   "qualificationLevels": {
-    "contract": "All static operations and one fixed MCP fixture register from packed public APIs; canonical schemas reject invalid root input before authorization. Per-operation semantic negatives remain incomplete.",
-    "governance": "All packed operations deny valid schema input before capability.started. Local workflow tests prove denied file, SQLite and message mutations have zero provider effects.",
-    "functional": "47/47 package and contributor test cases pass; representative valid/invalid behavior is exercised per package. Exhaustive per-operation failure matrices remain incomplete.",
-    "localIntegration": "Real temporary filesystem, HTTP server, SQLite, PostgreSQL 18, SMTP and Git fixtures pass. Object storage, queue, intelligence, MCP and other service adapters use controlled host providers only.",
+    "contract": "All static operations and one fixed MCP fixture register from packed public APIs; canonical schemas reject invalid root input before authorization and reject synthetic invalid output after execution. Per-operation semantic negatives remain incomplete.",
+    "governance": "All packed operations deny valid schema input, pre-abort and zero-deadline without capability.started. Local workflow tests prove denied file, SQLite, message and object-storage mutations have zero provider effects.",
+    "functional": "All 54 package and contributor test cases pass. Representative valid/invalid behavior is exercised per package; exhaustive per-operation failure matrices remain incomplete.",
+    "localIntegration": "Real temporary filesystem, HTTP server, SQLite, PostgreSQL 18, SMTP and Git fixtures pass. Object storage, queue, intelligence, MCP and other service adapters use controlled host providers only. XML and ZIP operations use bounded local parsing/generation fixtures.",
     "externalService": "No authenticated external service compatibility claim; no real external mutations performed."
   },
   "commands": [
     { "command": "npm run check", "result": "pass: 586/586 Core tests, package verification, installed audit" },
-    { "command": "npm test in 14 official packages and external contributor example", "result": "pass: 47/47 cases" },
-    { "command": "node --test examples/capability-ecosystem/*.test.js", "result": "pass: 3/3 cross-package workflows" },
-    { "command": "node tools/generate-capability-catalogue.mjs", "result": "pass: 14 packages, 75 static operations, one dynamic adapter" },
-    { "command": "node tools/qualify-capabilities.mjs", "result": "pass: 15 repeatable package tarballs, LICENSE/NOTICE, fresh install/audit, CommonJS and ESM imports, TypeScript declarations, public registration, invalid input and denial for all operations" },
-    { "command": "npm run quality -- --base 4e642996c910f97a0a30fb4c5e61d602c44736de", "result": "pass: zero root dependency/lockfile changes; Core source/test/harness LOC deltas zero; no verification-control changes; 281 candidate governance files parsed" }
+    { "command": "npm test in all official packages and external contributor example", "result": "pass: 54/54 cases" },
+    { "command": "node --test examples/capability-ecosystem/*.test.js", "result": "pass: 5/5 cross-package workflows" },
+    { "command": "node tools/generate-capability-catalogue.mjs", "result": "pass: 16 packages, 83 static operations, one dynamic adapter; each operation carries qualification level and evidence links" },
+    { "command": "node tools/qualify-capabilities.mjs", "result": "pass: 17 repeatable package tarballs, LICENSE/NOTICE, fresh install/audit, CommonJS and ESM imports, TypeScript declarations, public registration, invalid input, denial, pre-abort, zero-deadline and synthetic invalid-output checks for all operations" },
+    { "command": "npm run quality -- --base 4e642996c910f97a0a30fb4c5e61d602c44736de", "result": "pass: zero root dependency/lockfile changes; Core source/test/harness LOC deltas zero; no verification-control changes; 290 candidate governance files parsed" }
   ],
   "resolvedFailures": [
     "A transient root package script edit invalidated package.json-bound governance approvals; it was removed without changing the comparison base or controls.",
@@ -41,6 +41,8 @@
     "Filesystem confinement assumes trusted configured root/ancestors and quiescent directories; move and archive extraction are deferred.",
     "HTTP origin checks assume trusted DNS/network routing; remote effects may be uncertain after cancellation or timeout.",
     "PDF/Excel viewer compatibility and external cloud, communication, developer and model service compatibility are unverified.",
+    "XLSX and Word reading are deferred because the available decompressor does not establish a hard decompressed-byte cap for untrusted workbooks.",
+    "ZIP extraction is deferred for the same during-inflate resource-bound requirement; ZIP creation is bounded and locally qualified.",
     "Every operation still needs a full individual failure, timeout, cancellation and cleanup matrix where applicable."
   ],
   "releaseReadiness": "Reviewable local milestone; no npm publication, protected merge, deployment or external mutation authorized or performed."
