@@ -24,6 +24,8 @@ const packages = [
   { directory: 'packages/capabilities-operations', name: '@veil-runtime/capabilities-operations', factory: 'createOperationsModule' },
   { directory: 'packages/capabilities-mcp', name: '@veil-runtime/capabilities-mcp', factory: 'createMcpModule' },
   { directory: 'packages/capabilities-postgres', name: '@veil-runtime/capabilities-postgres', factory: 'createPostgresModule' },
+  { directory: 'packages/capabilities-mysql', name: '@veil-runtime/capabilities-mysql', factory: 'createMysqlModule' },
+  { directory: 'packages/capabilities-sqlserver', name: '@veil-runtime/capabilities-sqlserver', factory: 'createSqlServerModule' },
   { directory: 'examples/external-contributor', name: '@example/veil-capability', factory: 'createContributorModule' },
 ];
 
@@ -98,7 +100,15 @@ try {
     '      toolName: "fixture_tool", inputJsonSchema: { type: "object" },',
     '      outputJsonSchema: { type: "object" }, client: { async callTool() { return { structuredContent: {} }; } } } :',
     '    entry.factory === "createPostgresModule" ? { async listTables() { return []; },',
-    '      async select() { return []; }, async insert() { return { changes: 1 }; }, async close() {} } : undefined;',
+    '      async select() { return []; }, async insert() { return { changes: 1 }; }, async close() {} } :',
+    '    entry.factory === "createMysqlModule" ? { async validate() { return { connected: true }; },',
+    '      async listTables() { return []; }, async listColumns() { return []; }, async select() { return []; },',
+    '      async insert() { return { changes: 1 }; }, async batchInsert() { return { changes: 1 }; },',
+    '      async update() { return { changes: 1 }; }, async delete() { return { changes: 1 }; } } :',
+    '    entry.factory === "createSqlServerModule" ? { async validate() { return { connected: true }; },',
+    '      async listTables() { return []; }, async listColumns() { return []; }, async select() { return []; },',
+    '      async insert() { return { changes: 1 }; }, async batchInsert() { return { changes: 1 }; },',
+    '      async update() { return { changes: 1 }; }, async delete() { return { changes: 1 }; } } : undefined;',
     '  const provider = entry.factory === "createSqliteModule" ?',
     '    installed.createSqliteProvider({ path: "sample.db", allowedTables: ["sample"] }) : undefined;',
     '  const moduleDefinition = installed[entry.factory](provider ?? config);',
@@ -191,6 +201,8 @@ try {
     "import { createOperationsModule } from '@veil-runtime/capabilities-operations';",
     "import { createMcpModule } from '@veil-runtime/capabilities-mcp';",
     "import { createPostgresModule } from '@veil-runtime/capabilities-postgres';",
+    "import { createMysqlModule } from '@veil-runtime/capabilities-mysql';",
+    "import { createSqlServerModule } from '@veil-runtime/capabilities-sqlserver';",
     "const runtime = new OperatorRuntime({ state: 'isolated' });",
     'runtime.use(createDataModule());',
     'runtime.use(createArchiveModule());',
@@ -202,7 +214,7 @@ try {
     'runtime.use(createContributorModule());',
     'void createDocumentModule; void createDeveloperModule; void createCommunicationModule;',
     'void createObjectStorageModule; void createQueueModule; void createIntelligenceModule;',
-    'void createOperationsModule; void createMcpModule; void createPostgresModule;',
+    'void createOperationsModule; void createMcpModule; void createPostgresModule; void createMysqlModule; void createSqlServerModule;',
   ].join('\n'));
   writeFileSync(join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
     target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true,

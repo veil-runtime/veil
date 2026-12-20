@@ -24,6 +24,12 @@ HTTP server and a temporary SQLite database. A denied transactional insertion
 leaves zero rows; the authorized run inserts two rows and reads them through
 the governed plan.
 
+The optional MySQL workflow uses `VEIL_MYSQL_PORT` to connect to a disposable
+loopback MySQL 8.4 server with the package's test-only credentials. A V2 plan
+selects database rows, filters them through the data package, and denies or
+allows a later insert. The denied run leaves the server row count unchanged.
+Without that environment variable, the live workflow is skipped.
+
 The XML report example composes XML selection, HTML report generation and
 host-scoped object storage. A denied storage write makes zero provider calls;
 the authorized run stores escaped HTML in an in-memory fixture.

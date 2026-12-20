@@ -1,0 +1,13 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "disposable SQL Server 2022 Developer container", "externalService": "unverified" },
+  "capabilities": {
+    "sqlserver.connection.validate": { "effects": "connection attempt", "replaySafety": "safe" },
+    "sqlserver.tables.list": { "effects": "none", "replaySafety": "safe" },
+    "sqlserver.columns.list": { "effects": "none", "replaySafety": "safe" },
+    "sqlserver.rows.select": { "effects": "none", "replaySafety": "safe" },
+    "sqlserver.rows.insert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "sqlserver.rows.batchInsert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "sqlserver.rows.updateByKey": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "sqlserver.rows.deleteByKey": { "effects": "database deletion", "replaySafety": "unsafe" }
+  }
+}
