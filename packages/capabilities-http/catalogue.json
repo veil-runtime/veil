@@ -1,0 +1,373 @@
+{
+  "package": "@veil-runtime/capabilities-http",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "local HTTP server",
+    "externalService": "unverified"
+  },
+  "capabilities": [
+    {
+      "name": "http.get",
+      "version": "0.1.0",
+      "description": "Read an approved HTTP URL.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "remote read",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "http.getJson",
+      "version": "0.1.0",
+      "description": "Read and validate a JSON response from an approved URL.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "remote read",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "http.getPages",
+      "version": "0.1.0",
+      "description": "Read bounded array pages using a page query parameter.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "startPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "maxPages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "url",
+          "startPage",
+          "maxPages"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pages": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 1048576
+            }
+          }
+        },
+        "required": [
+          "pages"
+        ]
+      },
+      "effects": "bounded remote reads",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "http.postJson",
+      "version": "0.1.0",
+      "description": "POST JSON to an approved HTTP URL.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "url",
+          "json"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "http.putJson",
+      "version": "0.1.0",
+      "description": "PUT JSON to an approved HTTP URL.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "url",
+          "json"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "http.patchJson",
+      "version": "0.1.0",
+      "description": "PATCH JSON at an approved HTTP URL.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "url",
+          "json"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "http.delete",
+      "version": "0.1.0",
+      "description": "DELETE an approved HTTP URL.",
+      "risk": "destructive",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "http.graphqlQuery",
+      "version": "0.1.0",
+      "description": "Submit a GraphQL document to an approved endpoint; POST may have effects.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url",
+          "query"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        }
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    }
+  ]
+}

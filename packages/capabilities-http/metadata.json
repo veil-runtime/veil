@@ -1,0 +1,13 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "local HTTP server", "externalService": "unverified" },
+  "capabilities": {
+    "http.get": { "effects": "remote read", "replaySafety": "safe" },
+    "http.getJson": { "effects": "remote read", "replaySafety": "safe" },
+    "http.getPages": { "effects": "bounded remote reads", "replaySafety": "safe" },
+    "http.postJson": { "effects": "possible remote mutation", "replaySafety": "unsafe" },
+    "http.putJson": { "effects": "possible remote mutation", "replaySafety": "unsafe" },
+    "http.patchJson": { "effects": "possible remote mutation", "replaySafety": "unsafe" },
+    "http.delete": { "effects": "possible remote mutation", "replaySafety": "unsafe" },
+    "http.graphqlQuery": { "effects": "possible remote mutation", "replaySafety": "unsafe" }
+  }
+}

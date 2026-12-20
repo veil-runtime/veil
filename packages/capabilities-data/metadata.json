@@ -1,0 +1,26 @@
+{
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": {
+    "data.records.filterEquals": { "effects": "none", "replaySafety": "safe" },
+    "data.records.select": { "effects": "none", "replaySafety": "safe" },
+    "data.records.sort": { "effects": "none", "replaySafety": "safe" },
+    "data.records.deduplicate": { "effects": "none", "replaySafety": "safe" },
+    "data.records.groupCount": { "effects": "none", "replaySafety": "safe" },
+    "data.json.canonicalize": { "effects": "none", "replaySafety": "safe" },
+    "data.csv.parse": { "effects": "none", "replaySafety": "safe" },
+    "data.csv.generate": { "effects": "none", "replaySafety": "safe" },
+    "data.records.sum": { "effects": "none", "replaySafety": "safe" },
+    "data.records.renameField": { "effects": "none", "replaySafety": "safe" },
+    "data.records.filterNumberRange": { "effects": "none", "replaySafety": "safe" },
+    "data.records.groupSum": { "effects": "none", "replaySafety": "safe" },
+    "data.text.replace": { "effects": "none", "replaySafety": "safe" },
+    "data.json.selectPointer": { "effects": "none", "replaySafety": "safe" },
+    "data.records.innerJoin": { "effects": "none", "replaySafety": "safe" }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "Linux temporary filesystem", "externalService": "not applicable" },
+  "capabilities": {
+    "file.readText": { "effects": "none", "replaySafety": "safe" },
+    "file.metadata": { "effects": "none", "replaySafety": "safe" },
+    "file.hashSha256": { "effects": "none", "replaySafety": "safe" },
+    "file.createText": { "effects": "creates file", "replaySafety": "unsafe" },
+    "file.copy": { "effects": "creates file", "replaySafety": "unsafe" },
+    "directory.list": { "effects": "none", "replaySafety": "safe" }
+  }
+}
