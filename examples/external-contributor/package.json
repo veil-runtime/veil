@@ -1,0 +1,17 @@
+{
+  "name": "@example/veil-capability",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "require": "./index.js", "default": "./index.js" },
+    "./catalogue.json": "./catalogue.json"
+  },
+  "files": ["index.js", "index.d.ts", "catalogue.json", "README.md", "LICENSE", "NOTICE"],
+  "peerDependencies": { "@veil-runtime/core": ">=1.1.0 <2" },
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test test/*.test.js", "catalogue": "node generate-catalogue.js" },
+  "license": "Apache-2.0"
+}

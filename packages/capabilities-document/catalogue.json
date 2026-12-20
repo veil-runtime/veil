@@ -1,0 +1,252 @@
+{
+  "package": "@veil-runtime/capabilities-document",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "document.markdown.table",
+      "version": "0.1.0",
+      "description": "Render a bounded Markdown table with escaped cells.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "required": [
+          "headers",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "maxLength": 500000
+          }
+        },
+        "required": [
+          "markdown"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "document.html.report",
+      "version": "0.1.0",
+      "description": "Render a standalone HTML report from plain text sections.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "sections": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "heading",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "sections"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string",
+            "maxLength": 500000
+          }
+        },
+        "required": [
+          "html"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "document.template.render",
+      "version": "0.1.0",
+      "description": "Replace named literal placeholders with escaped-free plain text values.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "variables": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "template",
+          "variables"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "document.pdf.asciiText",
+      "version": "0.1.0",
+      "description": "Generate one-page PDF from bounded printable ASCII lines.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "pdfBase64": {
+            "type": "string",
+            "maxLength": 50000
+          }
+        },
+        "required": [
+          "pdfBase64"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "document.xlsx.generateStrings",
+      "version": "0.1.0",
+      "description": "Generate a one-sheet XLSX workbook of bounded string cells.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "required": [
+          "headers",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "xlsxBase64": {
+            "type": "string",
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "xlsxBase64"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    }
+  ]
+}

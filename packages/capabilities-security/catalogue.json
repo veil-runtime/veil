@@ -1,0 +1,157 @@
+{
+  "package": "@veil-runtime/capabilities-security",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "security.text.redactKnownPatterns",
+      "version": "0.1.0",
+      "description": "Replace common email addresses, bearer tokens and AWS access key identifiers with markers.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 150000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 900000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "security.digest.verifySha256",
+      "version": "0.1.0",
+      "description": "Compare a supplied SHA-256 digest with the digest of bounded UTF-8 text.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 150000
+          },
+          "expectedSha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "text",
+          "expectedSha256"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "security.html.escapeText",
+      "version": "0.1.0",
+      "description": "Escape text for an HTML text node.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 150000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 900000
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "security.path.validateRelative",
+      "version": "0.1.0",
+      "description": "Validate a normalized slash-separated relative path without traversal.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    }
+  ]
+}

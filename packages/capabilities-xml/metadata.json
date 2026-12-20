@@ -1,0 +1,8 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "not applicable", "externalService": "not applicable" },
+  "capabilities": {
+    "data.xml.parseTree": { "effects": "none", "replaySafety": "safe" },
+    "data.xml.selectText": { "effects": "none", "replaySafety": "safe" },
+    "data.xml.renameElement": { "effects": "none", "replaySafety": "safe" }
+  }
+}

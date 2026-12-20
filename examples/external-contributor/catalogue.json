@@ -1,0 +1,48 @@
+{
+  "package": "@example/veil-capability",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "contrib.text.normalizeWhitespace",
+      "version": "0.1.0",
+      "description": "Collapse Unicode whitespace to single spaces and trim edges.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100000
+          }
+        }
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100000
+          }
+        }
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    }
+  ]
+}

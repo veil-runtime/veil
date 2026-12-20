@@ -1,0 +1,70 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { zipSync, strToU8, unzipSync, strFromU8 } = require('fflate');
+const { OperatorRuntime } = require('../../../dist/index.js');
+const { createArchiveModule } = require('../index.js');
+const plan = entries => ({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.createText', input: { entries } }] });
+test('bounded ZIP creation has accurate contract and readable text entries', async () => {
+  const moduleDefinition = createArchiveModule();
+  assert.deepEqual(moduleDefinition.manifest.capabilities, ['archive.zip.createText', 'archive.zip.extractText']);
+  assert.deepEqual(require('../catalogue.json').capabilities.map(item => item.name), moduleDefinition.manifest.capabilities);
+  const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  host.use(moduleDefinition);
+  const job = await host.executePlan(plan([{ path: 'reports/a.txt', text: 'Hello' }]));
+  assert.equal(job.status, 'completed');
+  const files = unzipSync(Buffer.from(job.result.zipBase64, 'base64'));
+  assert.equal(strFromU8(files['reports/a.txt']), 'Hello');
+  const extracted = await host.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.extractText', input: job.result }] });
+  assert.deepEqual(extracted.result, { entries: [{ path: 'reports/a.txt', text: 'Hello' }] });
+  for (const entries of [
+    [{ path: '../escape', text: 'x' }], [{ path: '/absolute', text: 'x' }],
+    [{ path: 'a\\b', text: 'x' }], [{ path: 'same', text: 'a' }, { path: 'same', text: 'b' }],
+  ]) assert.equal((await host.executePlan(plan(entries))).status, 'failed');
+  await host.dispose();
+});
+test('ZIP extraction rejects bombs, dishonest sizes, traversal, links and malformed structures', async () => {
+  const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  host.use(createArchiveModule());
+  const extract = bytes => host.executePlan({ version: '1.0', steps: [{ id: 'one',
+    capability: 'archive.zip.extractText', input: { zipBase64: Buffer.from(bytes).toString('base64') } }] });
+  const assertRejected = async bytes => {
+    const job = await extract(bytes);
+    assert.equal(job.status, 'failed');
+    assert.equal(job.steps[0].result, undefined);
+  };
+  await assertRejected(zipSync({ '../escape': strToU8('x') }));
+  await assertRejected(zipSync({ bomb: strToU8('x'.repeat(750001)) }));
+  const dishonest = Buffer.from(zipSync({ bomb: strToU8('x'.repeat(200000)) }));
+  const central = dishonest.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
+  assert.ok(central > 0);
+  dishonest.writeUInt32LE(1, 22);
+  dishonest.writeUInt32LE(1, central + 24);
+  await assertRejected(dishonest);
+  const link = Buffer.from(zipSync({ 'link.txt': strToU8('x') }));
+  const linkCentral = link.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
+  link.writeUInt16LE((3 << 8) | 20, linkCentral + 4);
+  link.writeUInt32LE((0o120777 << 16) >>> 0, linkCentral + 38);
+  await assertRejected(link);
+  const ordinary = Buffer.from(zipSync({ 'a.txt': strToU8('x') }));
+  await assertRejected(ordinary.subarray(0, ordinary.length - 1));
+  const corrupt = Buffer.from(ordinary);
+  corrupt[30 + 'a.txt'.length] ^= 1;
+  await assertRejected(corrupt);
+  await host.dispose();
+});
+test('invalid input and denial do not start ZIP creation', async () => {
+  const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'deny' }; } } });
+  host.use(createArchiveModule());
+  await assert.rejects(() => host.executePlan(plan([{ path: '', text: 'x' }])));
+  const job = await host.executePlan(plan([{ path: 'a', text: 'x' }]));
+  assert.notEqual(job.status, 'completed');
+  assert.equal(job.events.some(event => event.type === 'capability.started'), false);
+  await assert.rejects(() => host.executePlan({ version: '1.0', steps: [{ id: 'one',
+    capability: 'archive.zip.extractText', input: { zipBase64: '' } }] }));
+  const deniedExtract = await host.executePlan({ version: '1.0', steps: [{ id: 'one',
+    capability: 'archive.zip.extractText', input: { zipBase64: 'eA==' } }] });
+  assert.equal(deniedExtract.status, 'failed');
+  assert.equal(deniedExtract.events.some(event => event.type === 'capability.started'), false);
+  await host.dispose();
+});

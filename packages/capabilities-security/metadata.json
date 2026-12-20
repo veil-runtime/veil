@@ -1,0 +1,9 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "not applicable", "externalService": "not applicable" },
+  "capabilities": {
+    "security.text.redactKnownPatterns": { "effects": "none", "replaySafety": "safe" },
+    "security.digest.verifySha256": { "effects": "none", "replaySafety": "safe" },
+    "security.html.escapeText": { "effects": "none", "replaySafety": "safe" },
+    "security.path.validateRelative": { "effects": "none", "replaySafety": "safe" }
+  }
+}
