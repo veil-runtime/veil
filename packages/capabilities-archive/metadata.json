@@ -1,0 +1,4 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "in-memory ZIP creation", "externalService": "not applicable" },
+  "capabilities": { "archive.zip.createText": { "effects": "none", "replaySafety": "safe" } }
+}
