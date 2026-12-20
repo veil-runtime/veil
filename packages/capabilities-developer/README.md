@@ -13,12 +13,14 @@ runtime.use(createDeveloperModule({
 The host selects the trusted local repository, service endpoints, credentials
 and authorization. Three Git operations run fixed read only argument lists
 through `execFileSync`; plan input cannot supply commands. Git repository
-configuration and installed Git are trusted. Three service operations read
-specific GitHub repository, GitLab project and Jira issue metadata. Tokens
+configuration and installed Git are trusted. Service operations read specific
+GitHub repository, pull request and Actions workflow, GitLab project and Jira
+issue metadata. Two `write` risk operations create GitHub issues or dispatch
+a selected workflow. Tokens
 remain in the factory closure. Redirects are rejected and responses are bounded.
 Loopback HTTP is available only when the host explicitly sets
 `allowLoopbackHttp`, for local integration fixtures.
 
-Every operation is read risk. External service compatibility is unverified;
-local HTTP fixtures establish request shape and governance only. No issue,
-pull request or CI mutation is included in this release.
+Remote mutations are not retried. A timeout or response failure after POST
+may leave an uncertain remote effect. External service compatibility is
+unverified; local HTTP fixtures establish request shape and governance only.

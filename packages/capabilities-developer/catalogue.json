@@ -265,6 +265,240 @@
       },
       "effects": "remote read",
       "replaySafety": "safe"
+    },
+    {
+      "name": "developer.github.pullRequest",
+      "version": "0.1.0",
+      "description": "Read one GitHub pull request.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "owner",
+          "repository",
+          "number"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "state",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "remote read",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "developer.github.workflow",
+      "version": "0.1.0",
+      "description": "Read one GitHub Actions workflow.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "owner",
+          "repository",
+          "workflow"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "remote read",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "developer.github.issueCreate",
+      "version": "0.1.0",
+      "description": "Create a GitHub issue in a host authorized repository.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "owner",
+          "repository",
+          "title",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "number",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "developer.github.workflowDispatch",
+      "version": "0.1.0",
+      "description": "Dispatch one host authorized GitHub Actions workflow.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "owner",
+          "repository",
+          "workflow",
+          "ref"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "possible remote mutation",
+      "replaySafety": "unsafe"
     }
   ]
 }

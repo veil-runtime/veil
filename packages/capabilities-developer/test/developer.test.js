@@ -45,3 +45,36 @@ test('local service metadata reads and denied operations make no requests', asyn
   assert.ok(!JSON.stringify(runtime.listCapabilities()).includes('secret'));
   await runtime.dispose();
 });
+test('GitHub PR and workflow reads plus authorized mutations use fixed API paths', async t => {
+  const calls = [];
+  const server = http.createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    calls.push({ method: req.method, url: req.url, body, authorization: req.headers.authorization });
+    if (req.url.endsWith('/dispatches')) { res.writeHead(204); res.end(); return; }
+    res.setHeader('content-type', 'application/json');
+    if (req.url.endsWith('/pulls/4')) res.end(JSON.stringify({ number: 4, title: 'Fix', state: 'open', html_url: 'https://github.com/team/repo/pull/4' }));
+    else if (req.url.endsWith('/workflows/check.yml')) res.end(JSON.stringify({ id: 7, name: 'Check', state: 'active' }));
+    else res.end(JSON.stringify({ number: 9, html_url: 'https://github.com/team/repo/issues/9' }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = `http://127.0.0.1:${server.address().port}/`;
+  const makeModule = () => createDeveloperModule({ github: { baseUrl, token: 'secret' }, allowLoopbackHttp: true });
+  const denied = host(makeModule(), 'deny');
+  assert.equal((await execute(denied, 'developer.github.issueCreate', { owner: 'team', repository: 'repo', title: 'Issue', body: '' })).status, 'failed');
+  assert.equal((await execute(denied, 'developer.github.workflowDispatch', { owner: 'team', repository: 'repo', workflow: 'check.yml', ref: 'main' })).status, 'failed');
+  assert.equal(calls.length, 0); await denied.dispose();
+  const runtime = host(makeModule());
+  assert.equal((await execute(runtime, 'developer.github.pullRequest', { owner: 'team', repository: 'repo', number: 4 })).result.title, 'Fix');
+  assert.equal((await execute(runtime, 'developer.github.workflow', { owner: 'team', repository: 'repo', workflow: 'check.yml' })).result.state, 'active');
+  assert.equal((await execute(runtime, 'developer.github.issueCreate', { owner: 'team', repository: 'repo', title: 'Issue', body: 'Details' })).result.number, 9);
+  assert.deepEqual((await execute(runtime, 'developer.github.workflowDispatch', { owner: 'team', repository: 'repo', workflow: 'check.yml', ref: 'main' })).result, { accepted: true });
+  assert.deepEqual(calls.map(call => call.method), ['GET', 'GET', 'POST', 'POST']);
+  assert.equal(calls[2].url, '/repos/team/repo/issues');
+  assert.equal(calls[3].url, '/repos/team/repo/actions/workflows/check.yml/dispatches');
+  assert.equal(runtime.describeCapability('developer.github.issueCreate').risk, 'write');
+  assert.equal(runtime.describeCapability('developer.github.workflowDispatch').risk, 'write');
+  assert.ok(calls.every(call => call.authorization === 'Bearer secret'));
+  await runtime.dispose();
+});

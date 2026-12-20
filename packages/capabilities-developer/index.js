@@ -41,16 +41,22 @@ function createDeveloperModule(options = {}) {
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trimEnd();
   }
-  async function serviceGet(name, relative, context) {
+  async function serviceRequest(name, relative, method, payload, context) {
     const config = services[name];
     if (!config) throw new Error(`${name} service is not configured`);
     const destination = new URL(relative, config.url);
     if (destination.origin !== config.url.origin || !destination.pathname.startsWith(config.url.pathname)) throw new Error('Service destination escaped base URL');
     const signal = AbortSignal.any([context?.signal ?? new AbortController().signal, AbortSignal.timeout(10000)]);
-    const response = await transport(destination.href, { method: 'GET', redirect: 'manual', signal,
-      headers: { accept: 'application/json', ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) } });
-    if (response.status >= 300 && response.status < 400) throw new Error('Service redirect rejected');
+    const response = await transport(destination.href, { method, redirect: 'manual', signal,
+      headers: { accept: 'application/json', ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) },
+      body: payload === undefined ? undefined : JSON.stringify(payload) });
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel();
+      throw new Error('Service redirect rejected');
+    }
     if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}`);
+    if (response.status === 204) return {};
     if (!response.body || typeof response.body.getReader !== 'function') throw new Error('Invalid service response');
     const reader = response.body.getReader();
     const chunks = []; let length = 0;
@@ -65,6 +71,7 @@ function createDeveloperModule(options = {}) {
     } finally { await reader.cancel().catch(() => {}); }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }
+  function serviceGet(name, relative, context) { return serviceRequest(name, relative, 'GET', undefined, context); }
   const definitions = [
     ['developer.git.branch', 'Read current branch from a host-selected repository.', schema({}, []), schema({ branch: short }, ['branch']),
       () => ({ branch: git(['symbolic-ref', '--quiet', '--short', 'HEAD']) })],
@@ -86,9 +93,37 @@ function createDeveloperModule(options = {}) {
       schema({ key: short, summary: short, status: short }, ['key', 'summary', 'status']),
       async (input, context) => { const data = await serviceGet('jira', `rest/api/3/issue/${safeName(input.key)}?fields=summary,status`, context);
         return { key: data.key, summary: data.fields?.summary, status: data.fields?.status?.name }; }],
+    ['developer.github.pullRequest', 'Read one GitHub pull request.',
+      schema({ owner: short, repository: short, number: { type: 'integer', minimum: 1 } }, ['owner', 'repository', 'number']),
+      schema({ number: { type: 'integer', minimum: 1 }, title: short, state: short, url: { type: 'string', minLength: 1, maxLength: 2048 } },
+        ['number', 'title', 'state', 'url']),
+      async (input, context) => { const data = await serviceGet('github',
+        `repos/${safeName(input.owner)}/${safeName(input.repository)}/pulls/${input.number}`, context);
+        return { number: data.number, title: data.title, state: data.state, url: data.html_url }; }],
+    ['developer.github.workflow', 'Read one GitHub Actions workflow.',
+      schema({ owner: short, repository: short, workflow: short }, ['owner', 'repository', 'workflow']),
+      schema({ id: { type: 'integer', minimum: 1 }, name: short, state: short }, ['id', 'name', 'state']),
+      async (input, context) => { const data = await serviceGet('github',
+        `repos/${safeName(input.owner)}/${safeName(input.repository)}/actions/workflows/${safeName(input.workflow)}`, context);
+        return { id: data.id, name: data.name, state: data.state }; }],
+    ['developer.github.issueCreate', 'Create a GitHub issue in a host authorized repository.',
+      schema({ owner: short, repository: short, title: short, body: { type: 'string', maxLength: 4096 } },
+        ['owner', 'repository', 'title', 'body']),
+      schema({ number: { type: 'integer', minimum: 1 }, url: { type: 'string', minLength: 1, maxLength: 2048 } }, ['number', 'url']),
+      async (input, context) => { const data = await serviceRequest('github',
+        `repos/${safeName(input.owner)}/${safeName(input.repository)}/issues`, 'POST',
+        { title: input.title, body: input.body }, context);
+        return { number: data.number, url: data.html_url }; }, 'write'],
+    ['developer.github.workflowDispatch', 'Dispatch one host authorized GitHub Actions workflow.',
+      schema({ owner: short, repository: short, workflow: short, ref: short }, ['owner', 'repository', 'workflow', 'ref']),
+      schema({ accepted: { type: 'boolean', const: true } }, ['accepted']),
+      async (input, context) => { await serviceRequest('github',
+        `repos/${safeName(input.owner)}/${safeName(input.repository)}/actions/workflows/${safeName(input.workflow)}/dispatches`,
+        'POST', { ref: input.ref }, context);
+        return { accepted: true }; }, 'write'],
   ];
-  const capabilities = definitions.map(([name, description, inputJsonSchema, outputJsonSchema, action]) => ({
-    name, version: VERSION, description, risk: 'read',
+  const capabilities = definitions.map(([name, description, inputJsonSchema, outputJsonSchema, action, risk = 'read']) => ({
+    name, version: VERSION, description, risk,
     inputJsonSchema: JSON.parse(JSON.stringify(inputJsonSchema)), outputJsonSchema: JSON.parse(JSON.stringify(outputJsonSchema)),
     async execute(input, context) { if (context?.signal?.aborted) throw new Error('Operation cancelled'); return action(input, context); },
   }));
