@@ -1,0 +1,9 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "controlled in-memory provider", "externalService": "unverified" },
+  "capabilities": {
+    "queue.message.send": { "effects": "possible remote send", "replaySafety": "unsafe" },
+    "queue.message.receive": { "effects": "possible visibility change", "replaySafety": "unsafe" },
+    "queue.message.acknowledge": { "effects": "possible message removal", "replaySafety": "unsafe" },
+    "queue.inspect": { "effects": "none if provider contract is honored", "replaySafety": "safe" }
+  }
+}

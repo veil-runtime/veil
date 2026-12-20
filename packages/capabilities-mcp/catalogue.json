@@ -1,0 +1,14 @@
+{
+  "package": "@veil-runtime/capabilities-mcp",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "factory-level local automated",
+    "governance": "factory-level local automated",
+    "functional": "controlled client only",
+    "localIntegration": "unverified",
+    "externalService": "unverified"
+  },
+  "dynamicAdapter": true,
+  "capabilities": []
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@veil-runtime/capabilities-intelligence",
+  "version": "0.1.0",
+  "description": "Provider-independent intelligence adapters for Veil",
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "require": "./index.js", "default": "./index.js" }, "./catalogue.json": "./catalogue.json" },
+  "files": ["index.js", "index.d.ts", "catalogue.json", "README.md", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=24" },
+  "peerDependencies": { "@veil-runtime/core": ">=1.1.0 <2" },
+  "scripts": { "test": "node --test test/*.test.js", "catalogue": "node generate-catalogue.js" },
+  "license": "Apache-2.0"
+}

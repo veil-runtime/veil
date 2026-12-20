@@ -1,0 +1,66 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { OperatorRuntime } = require('../../../dist/index.js');
+const { createQueueModule } = require('../index.js');
+
+function fixture() {
+  const messages = [];
+  const calls = [];
+  let next = 1;
+  const provider = {
+    async send(queue, body) { calls.push('send'); const messageId = String(next++); messages.push({ queue, messageId, body }); return { messageId }; },
+    async receive(queue, maxMessages) { calls.push('receive'); return messages.filter(item => item.queue === queue).slice(0, maxMessages).map(({ messageId, body }) => ({ messageId, body })); },
+    async acknowledge(queue, messageId) { calls.push('acknowledge'); const index = messages.findIndex(item => item.queue === queue && item.messageId === messageId); if (index < 0) throw new Error('Unknown message'); messages.splice(index, 1); },
+    async inspect(queue) { calls.push('inspect'); return { available: messages.filter(item => item.queue === queue).length }; },
+  };
+  return { provider, calls, messages };
+}
+function host(provider, authorizer = { async authorize() { return { decision: 'allow' }; } }) {
+  const runtime = new OperatorRuntime({ state: 'isolated', authorizer });
+  runtime.use(createQueueModule({ provider, allowedQueues: ['q'] }));
+  return runtime;
+}
+const run = (runtime, capability, input) => runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] });
+
+test('manifest, catalogue, risk and configuration match', () => {
+  assert.throws(() => createQueueModule({ provider: {} }));
+  const { provider } = fixture();
+  assert.throws(() => createQueueModule({ provider }));
+  const moduleDefinition = createQueueModule({ provider, allowedQueues: ['q'] });
+  assert.deepEqual(moduleDefinition.manifest.capabilities, moduleDefinition.capabilities.map(item => item.name));
+  assert.deepEqual(moduleDefinition.capabilities.map(item => item.risk), ['write', 'write', 'destructive', 'read']);
+  assert.deepEqual(require('../catalogue.json').capabilities.map(item => item.name), moduleDefinition.manifest.capabilities);
+});
+
+test('controlled local queue flow', async () => {
+  const { provider, calls } = fixture();
+  const runtime = host(provider);
+  assert.deepEqual((await run(runtime, 'queue.message.send', { queue: 'q', body: 'hello' })).result, { messageId: '1' });
+  assert.deepEqual((await run(runtime, 'queue.inspect', { queue: 'q' })).result, { available: 1 });
+  assert.deepEqual((await run(runtime, 'queue.message.receive', { queue: 'q', maxMessages: 1 })).result,
+    { messages: [{ messageId: '1', body: 'hello' }] });
+  assert.deepEqual((await run(runtime, 'queue.message.acknowledge', { queue: 'q', messageId: '1' })).result, { acknowledged: true });
+  assert.deepEqual((await run(runtime, 'queue.inspect', { queue: 'q' })).result, { available: 0 });
+  assert.deepEqual(calls, ['send', 'inspect', 'receive', 'acknowledge', 'inspect']);
+  await runtime.dispose();
+});
+
+test('denied and invalid input cause zero provider calls; malformed response fails', async () => {
+  const { provider, calls } = fixture();
+  const runtime = host(provider, { async authorize() { return { decision: 'deny' }; } });
+  await assert.rejects(() => run(runtime, 'queue.message.send', { queue: '', body: 'x' }));
+  assert.notEqual((await run(runtime, 'queue.message.send', { queue: 'q', body: 'x' })).status, 'completed');
+  assert.deepEqual(calls, []);
+  await runtime.dispose();
+  const restricted = host(provider);
+  assert.equal((await run(restricted, 'queue.message.send', { queue: 'other', body: 'x' })).status, 'failed');
+  assert.deepEqual(calls, []);
+  await restricted.dispose();
+  provider.receive = async () => [{ messageId: '1', body: 'x'.repeat(65537) }];
+  const allowed = host(provider);
+  const failed = await run(allowed, 'queue.message.receive', { queue: 'q', maxMessages: 1 });
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.steps[0].result, undefined);
+  await allowed.dispose();
+});

@@ -1,0 +1,9 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local deterministic providers", "localIntegration": "host fixture", "externalService": "unverified" },
+  "capabilities": {
+    "operations.health.check": { "effects": "host-defined probe", "replaySafety": "provider-dependent" },
+    "operations.health.batch": { "effects": "host-defined probes", "replaySafety": "provider-dependent" },
+    "operations.metadata.read": { "effects": "host-defined metadata read", "replaySafety": "provider-dependent" },
+    "operations.diagnostic.run": { "effects": "host-defined diagnostic effects", "replaySafety": "unsafe" }
+  }
+}
