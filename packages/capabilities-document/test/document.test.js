@@ -29,6 +29,7 @@ test('Markdown, HTML, template and PDF generation are bounded and deterministic'
   assert.equal(html.includes('<t>'), false);
   assert.deepEqual((await run(runtime, 'document.template.render', { template: 'Hello {{name}}', variables: { name: 'Alice' } })).result,
     { text: 'Hello Alice' });
+  assert.equal((await run(runtime, 'document.template.render', { template: 'Hello {{missing}}', variables: {} })).status, 'failed');
   const encoded = (await run(runtime, 'document.pdf.asciiText', { lines: ['Hello (PDF)'] })).result.pdfBase64;
   const pdf = Buffer.from(encoded, 'base64').toString('ascii');
   assert.ok(pdf.startsWith('%PDF-1.4'));

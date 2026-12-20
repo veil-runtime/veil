@@ -38,6 +38,7 @@ test('DTD, malformed XML, depth and mixed content fail', async () => {
     '<x><bad></x>',
     '<x>' + '<a>'.repeat(33) + '</a>'.repeat(33) + '</x>',
   ]) assert.equal((await run(runtime, 'data.xml.parseTree', { xml })).status, 'failed');
+  assert.equal((await run(runtime, 'data.xml.selectText', { xml: '<x/>', path: 'x/../bad' })).status, 'failed');
   assert.equal((await run(runtime, 'data.xml.renameElement', { xml: '<p>A<b>B</b>C</p>', from: 'b', to: 'strong' })).status, 'failed');
   await runtime.dispose();
 });

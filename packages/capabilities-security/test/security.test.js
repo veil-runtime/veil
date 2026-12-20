@@ -27,6 +27,7 @@ test('redaction, integrity verification, HTML text escaping and path validation'
   const expectedSha256 = createHash('sha256').update('hello').digest('hex');
   assert.deepEqual((await run(runtime, 'security.digest.verifySha256', { text: 'hello', expectedSha256 })).result, { matches: true });
   assert.deepEqual((await run(runtime, 'security.digest.verifySha256', { text: 'other', expectedSha256 })).result, { matches: false });
+  assert.equal((await run(runtime, 'security.digest.verifySha256', { text: 'hello', expectedSha256: 'x'.repeat(64) })).status, 'failed');
   assert.deepEqual((await run(runtime, 'security.html.escapeText', { text: `<a title="x">'&` })).result,
     { text: '&lt;a title=&quot;x&quot;&gt;&#39;&amp;' });
   assert.deepEqual((await run(runtime, 'security.path.validateRelative', { path: 'reports/2026/report.txt' })).result,

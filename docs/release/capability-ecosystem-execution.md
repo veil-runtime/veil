@@ -117,6 +117,43 @@ Final local gates after these changes: `npm run check` passed 586/586 Core tests
 
 The separate main security promotion changed while this work was underway. GitHub reports PR #141 merged by `mustaphakeraan-OR` at `2026-12-20T15:57:57Z`, merge commit `bc72bc9ec7259994fbfbe905b72f638c8cad32a2`; `main` points to that commit and Dependabot alert #63 is `fixed` as of `15:58:03Z`. The visible PR review list contains a Copilot `COMMENTED` response and no approving review, while the PR API still reports `reviewDecision: REVIEW_REQUIRED`. This record does not infer an independent approval or certify how the main ruleset was satisfied. No action on PR #141 was taken by this capability work, and its merge does not move the adopted capability comparison base.
 
-Release-readiness limits remain: the 28 pure operations need a reviewed per-operation qualification inventory, and 52 static operations lack explicit in-flight cases; synchronous transformations and SQLite/Git commands cannot be interrupted once they block the event loop. Real external Slack, Teams, SMS, cloud, model, authenticated GitHub/GitLab, Jira, developer-service mutations and managed PostgreSQL compatibility is unverified. Local MySQL integration is still unavailable: no native MySQL/MariaDB client or server is installed and the Docker Desktop binary reports WSL integration disabled. Oracle and SQL Server adapters, bounded ZIP extraction, document extraction and workbook reading remain unimplemented. HTTP/DNS routing trust, filesystem concurrent directory replacement and remote mutation uncertainty retain the limits recorded above. Publication, merge of the capability branch and release approval remain pending final scope and maintainer review.
+Release-readiness limits remain: 24 local/external static operations lack per-operation in-flight cases (eight HTTP, seven SQLite, three Git and six filesystem); synchronous transformations and SQLite/Git commands cannot be interrupted once they block the event loop. The 28 pure transformations are mapped below and do not await providers. Real external Slack, Teams, SMS, cloud, model, authenticated GitHub/GitLab, Jira, developer-service mutations and managed PostgreSQL compatibility is unverified. Local MySQL integration is still unavailable: no native MySQL/MariaDB client or server is installed and the Docker Desktop binary reports WSL integration disabled. Oracle and SQL Server adapters, bounded ZIP extraction, document extraction and workbook reading remain unimplemented. HTTP/DNS routing trust, filesystem concurrent directory replacement and remote mutation uncertainty retain the limits recorded above. Publication, merge of the capability branch and release approval remain pending final scope and maintainer review.
 
 The verified checkpoint was pushed to `origin/feature/capability-ecosystem` at `a548391` and opened as [draft PR #142](https://github.com/veil-runtime/veil/pull/142) against `develop`. The remote `develop` commit was still exactly `4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18` before the push. PR #142 is a reviewable checkpoint; hosted checks were queued or in progress when inspected, and it remains draft pending the qualification and review limits above.
+
+### Pure-operation qualification inventory
+
+All 28 operations below have a direct successful execution in their package suite, plus packed-consumer invalid-input, denial, pre-abort, zero-deadline and invalid-output checks. The semantic-failure column names the additional valid-schema failure tested locally; “schema only” means the operation has no separate semantic-failure fixture. These transformations do not await an external provider, so an in-flight provider cancellation case does not apply.
+
+| Operation | Semantic failure evidence |
+| --- | --- |
+| `data.records.filterEquals` | Schema only |
+| `data.records.select` | Schema only |
+| `data.records.sort` | Mixed field types |
+| `data.records.deduplicate` | Missing key field |
+| `data.records.groupCount` | Non-string group |
+| `data.json.canonicalize` | Malformed JSON |
+| `data.csv.parse` | Malformed quoting |
+| `data.csv.generate` | Missing string field |
+| `data.records.sum` | Non-numeric field |
+| `data.records.renameField` | Existing target field |
+| `data.records.filterNumberRange` | Non-numeric field |
+| `data.records.groupSum` | Non-numeric value |
+| `data.text.replace` | Expanded output over limit |
+| `data.json.selectPointer` | Missing field, invalid index and escape |
+| `data.records.innerJoin` | Duplicate right key |
+| `data.xml.parseTree` | DTD, malformed or over-depth XML |
+| `data.xml.selectText` | Invalid element path |
+| `data.xml.renameElement` | Mixed content transformation |
+| `archive.zip.createText` | Unsafe or duplicate ZIP path |
+| `document.markdown.table` | Row width mismatch |
+| `document.html.report` | Schema only |
+| `document.template.render` | Missing variable |
+| `document.pdf.asciiText` | Non-ASCII line |
+| `document.xlsx.generateStrings` | Row width mismatch or invalid XML character |
+| `security.text.redactKnownPatterns` | Schema only |
+| `security.digest.verifySha256` | Non-hex digest |
+| `security.html.escapeText` | Schema only |
+| `security.path.validateRelative` | Traversal and malformed path |
+
+The inventory closes the pure-operation mapping task for local Linux qualification. It does not add external parser, viewer or platform compatibility evidence and does not change the release-readiness limits above.
