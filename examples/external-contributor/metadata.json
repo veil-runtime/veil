@@ -1,0 +1,12 @@
+{
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": {
+    "contrib.text.normalizeWhitespace": { "effects": "none", "replaySafety": "safe" }
+  }
+}

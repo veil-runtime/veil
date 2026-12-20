@@ -1,0 +1,3619 @@
+{
+  "formatVersion": 1,
+  "packages": [
+    {
+      "package": "@veil-runtime/capabilities-communication",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "SMTP local server only",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "communication.smtp.sendText",
+          "version": "0.1.0",
+          "description": "Send bounded plain text through host SMTP transport.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 998
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": [
+              "to",
+              "subject",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "type": "boolean",
+                "const": true
+              }
+            }
+          },
+          "effects": "possible remote message",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "communication.slack.postText",
+          "version": "0.1.0",
+          "description": "Post bounded text through a host Slack provider.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": [
+              "destination",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "type": "boolean",
+                "const": true
+              }
+            }
+          },
+          "effects": "possible remote message",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "communication.teams.postText",
+          "version": "0.1.0",
+          "description": "Post bounded text through a host Teams provider.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000
+              }
+            },
+            "required": [
+              "destination",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "type": "boolean",
+                "const": true
+              }
+            }
+          },
+          "effects": "possible remote message",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "communication.sms.sendText",
+          "version": "0.1.0",
+          "description": "Send bounded text through a host SMS provider.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1600
+              }
+            },
+            "required": [
+              "destination",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "required": [
+              "accepted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "accepted": {
+                "type": "boolean",
+                "const": true
+              }
+            }
+          },
+          "effects": "possible remote message",
+          "replaySafety": "unsafe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-data",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "not applicable",
+        "externalService": "not applicable"
+      },
+      "capabilities": [
+        {
+          "name": "data.records.filterEquals",
+          "version": "0.1.0",
+          "description": "Keep records whose own field equals a string value.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "records",
+              "field",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.select",
+          "version": "0.1.0",
+          "description": "Project named own fields from records.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 128,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "records",
+              "fields"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.sort",
+          "version": "0.1.0",
+          "description": "Stably sort records by one string or finite numeric field.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "asc",
+                  "desc"
+                ]
+              }
+            },
+            "required": [
+              "records",
+              "field",
+              "direction"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.deduplicate",
+          "version": "0.1.0",
+          "description": "Keep the first record for each scalar field value.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "records",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.groupCount",
+          "version": "0.1.0",
+          "description": "Count records by a string field in first-seen order.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "records",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 1048576
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.json.canonicalize",
+          "version": "0.1.0",
+          "description": "Parse JSON and emit deterministically ordered object keys.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "json"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "json"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.csv.parse",
+          "version": "0.1.0",
+          "description": "Parse header-based RFC 4180 style CSV into string records.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "csv": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "csv"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.csv.generate",
+          "version": "0.1.0",
+          "description": "Generate CSV with explicit ordered columns from string records.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 128,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "records",
+              "fields"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "csv": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "csv"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.sum",
+          "version": "0.1.0",
+          "description": "Sum a finite numeric field across records.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "records",
+              "field"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "sum": {
+                "type": "number"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sum",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.renameField",
+          "version": "0.1.0",
+          "description": "Rename one own field without overwriting a target field.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "records",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.filterNumberRange",
+          "version": "0.1.0",
+          "description": "Keep records whose finite numeric field lies in an inclusive range.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "minimum": {
+                "type": "number"
+              },
+              "maximum": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "records",
+              "field",
+              "minimum",
+              "maximum"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.groupSum",
+          "version": "0.1.0",
+          "description": "Sum a numeric field for each string group in first-seen order.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "groupField": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "numberField": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "records",
+              "groupField",
+              "numberField"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "maxLength": 1048576
+                    },
+                    "sum": {
+                      "type": "number"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "sum",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.text.replace",
+          "version": "0.1.0",
+          "description": "Replace all literal occurrences of a string.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "search": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1048576
+              },
+              "replacement": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "text",
+              "search",
+              "replacement"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.json.selectPointer",
+          "version": "0.1.0",
+          "description": "Select a JSON value using an RFC 6901 pointer and return JSON text.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "pointer": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "json",
+              "pointer"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "json"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "data.records.innerJoin",
+          "version": "0.1.0",
+          "description": "Join records on equal scalar keys with prefixed right fields.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "right": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "leftKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "rightKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "rightPrefix": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            },
+            "required": [
+              "left",
+              "right",
+              "leftKey",
+              "rightKey",
+              "rightPrefix"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "records"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-developer",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "temporary Git repository and local HTTP server",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "developer.git.branch",
+          "version": "0.1.0",
+          "description": "Read current branch from a host-selected repository.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "branch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "branch"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "developer.git.commit",
+          "version": "0.1.0",
+          "description": "Read current commit metadata from a host-selected repository.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "hash": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "authoredAt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "hash",
+              "subject",
+              "author",
+              "authoredAt"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "developer.git.status",
+          "version": "0.1.0",
+          "description": "Read bounded worktree status from a host-selected repository.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              }
+            },
+            "required": [
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "developer.github.repository",
+          "version": "0.1.0",
+          "description": "Read GitHub repository metadata.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "repository": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "owner",
+              "repository"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "fullName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "defaultBranch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "name",
+              "fullName",
+              "defaultBranch"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "remote read",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "developer.gitlab.project",
+          "version": "0.1.0",
+          "description": "Read GitLab project metadata.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "defaultBranch": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "name",
+              "path",
+              "defaultBranch"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "remote read",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "developer.jira.issue",
+          "version": "0.1.0",
+          "description": "Read Jira issue summary and status.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "key"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "key",
+              "summary",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "remote read",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-document",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "not applicable",
+        "externalService": "not applicable"
+      },
+      "capabilities": [
+        {
+          "name": "document.markdown.table",
+          "version": "0.1.0",
+          "description": "Render a bounded Markdown table with escaped cells.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "headers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            },
+            "required": [
+              "headers",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "markdown": {
+                "type": "string",
+                "maxLength": 500000
+              }
+            },
+            "required": [
+              "markdown"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "document.html.report",
+          "version": "0.1.0",
+          "description": "Render a standalone HTML report from plain text sections.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "sections": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "heading": {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    "body": {
+                      "type": "string",
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "heading",
+                    "body"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "title",
+              "sections"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "html": {
+                "type": "string",
+                "maxLength": 500000
+              }
+            },
+            "required": [
+              "html"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "document.template.render",
+          "version": "0.1.0",
+          "description": "Replace named literal placeholders with escaped-free plain text values.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "maxLength": 100000
+              },
+              "variables": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "template",
+              "variables"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 500000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "document.pdf.asciiText",
+          "version": "0.1.0",
+          "description": "Generate one-page PDF from bounded printable ASCII lines.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "lines"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "pdfBase64": {
+                "type": "string",
+                "maxLength": 50000
+              }
+            },
+            "required": [
+              "pdfBase64"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "document.xlsx.generateStrings",
+          "version": "0.1.0",
+          "description": "Generate a one-sheet XLSX workbook of bounded string cells.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "headers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            },
+            "required": [
+              "headers",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "xlsxBase64": {
+                "type": "string",
+                "maxLength": 1000000
+              }
+            },
+            "required": [
+              "xlsxBase64"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-filesystem",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "Linux temporary filesystem",
+        "externalService": "not applicable"
+      },
+      "capabilities": [
+        {
+          "name": "file.readText",
+          "version": "0.1.0",
+          "description": "Read a confined UTF-8 file up to 200000 bytes.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "string",
+                "maxLength": 200000
+              }
+            },
+            "required": [
+              "content"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "file.metadata",
+          "version": "0.1.0",
+          "description": "Read confined file size and modification time.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              "modifiedMs": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "size",
+              "modifiedMs"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "file.hashSha256",
+          "version": "0.1.0",
+          "description": "Hash a confined file with SHA-256.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "file.createText",
+          "version": "0.1.0",
+          "description": "Create a new confined UTF-8 file without replacing an existing path.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "content": {
+                "type": "string",
+                "maxLength": 200000
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "bytesWritten": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200000
+              }
+            },
+            "required": [
+              "bytesWritten"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "creates file",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "file.copy",
+          "version": "0.1.0",
+          "description": "Copy a confined regular file to a new confined path.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "source",
+              "destination"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "bytesCopied": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200000
+              }
+            },
+            "required": [
+              "bytesCopied"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "creates file",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "directory.list",
+          "version": "0.1.0",
+          "description": "List at most 1000 entries in a confined directory.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "file",
+                        "directory",
+                        "link",
+                        "other"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-http",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "local HTTP server",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "http.get",
+          "version": "0.1.0",
+          "description": "Read an approved HTTP URL.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "remote read",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "http.getJson",
+          "version": "0.1.0",
+          "description": "Read and validate a JSON response from an approved URL.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "remote read",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "http.getPages",
+          "version": "0.1.0",
+          "description": "Read bounded array pages using a page query parameter.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "startPage": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "maxPages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "url",
+              "startPage",
+              "maxPages"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "maxLength": 1048576
+                }
+              }
+            },
+            "required": [
+              "pages"
+            ]
+          },
+          "effects": "bounded remote reads",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "http.postJson",
+          "version": "0.1.0",
+          "description": "POST JSON to an approved HTTP URL.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "url",
+              "json"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "possible remote mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "http.putJson",
+          "version": "0.1.0",
+          "description": "PUT JSON to an approved HTTP URL.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "url",
+              "json"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "possible remote mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "http.patchJson",
+          "version": "0.1.0",
+          "description": "PATCH JSON at an approved HTTP URL.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "json": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "url",
+              "json"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "possible remote mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "http.delete",
+          "version": "0.1.0",
+          "description": "DELETE an approved HTTP URL.",
+          "risk": "destructive",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "possible remote mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "http.graphqlQuery",
+          "version": "0.1.0",
+          "description": "Submit a GraphQL document to an approved endpoint; POST may have effects.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "url",
+              "query"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "body"
+            ],
+            "properties": {
+              "status": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 599
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            }
+          },
+          "effects": "possible remote mutation",
+          "replaySafety": "unsafe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-intelligence",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "deterministic provider fixtures",
+        "localIntegration": "not applicable",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "intelligence.classify",
+          "version": "0.1.0",
+          "description": "Classify text among host supplied labels.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "labels": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 32,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "text",
+              "labels"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "label",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "provider-dependent model invocation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "intelligence.extract",
+          "version": "0.1.0",
+          "description": "Extract named string fields from text.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fields"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "values": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "provider-dependent model invocation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "intelligence.summarize",
+          "version": "0.1.0",
+          "description": "Summarize bounded text.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "maxLength": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4096
+              }
+            },
+            "required": [
+              "text",
+              "maxLength"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "summary"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "provider-dependent model invocation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "intelligence.embed",
+          "version": "0.1.0",
+          "description": "Generate a bounded numeric embedding.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "vector": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4096,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "vector"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "provider-dependent model invocation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "intelligence.retrieve",
+          "version": "0.1.0",
+          "description": "Retrieve bounded semantic matches.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "query",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "matches": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "score",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "provider-dependent retrieval",
+          "replaySafety": "unsafe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-mcp",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "factory-level local automated",
+        "governance": "factory-level local automated",
+        "functional": "controlled client only",
+        "localIntegration": "unverified",
+        "externalService": "unverified"
+      },
+      "dynamicAdapter": true,
+      "capabilities": []
+    },
+    {
+      "package": "@veil-runtime/capabilities-object-storage",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "in-memory provider",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "object.text.get",
+          "version": "0.1.0",
+          "description": "Read bounded UTF-8 text from the configured bucket.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "type": "boolean"
+              },
+              "content": {
+                "type": "string",
+                "maxLength": 200000
+              }
+            },
+            "required": [
+              "found",
+              "content"
+            ]
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "object.text.put",
+          "version": "0.1.0",
+          "description": "Write bounded UTF-8 text to the configured bucket.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "content": {
+                "type": "string",
+                "maxLength": 200000
+              }
+            },
+            "required": [
+              "key",
+              "content"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stored": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "stored"
+            ]
+          },
+          "effects": "possible",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "object.delete",
+          "version": "0.1.0",
+          "description": "Delete one key from the configured bucket.",
+          "risk": "destructive",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "deleted"
+            ]
+          },
+          "effects": "possible",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "object.keys.list",
+          "version": "0.1.0",
+          "description": "List bounded keys by a normalized prefix.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prefix": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "prefix",
+              "limit"
+            ]
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "keys": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            },
+            "required": [
+              "keys"
+            ]
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-operations",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local deterministic providers",
+        "localIntegration": "host fixture",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "operations.health.check",
+          "version": "0.1.0",
+          "description": "Run one host configured health probe.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "healthy": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "healthy",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "host-defined probe",
+          "replaySafety": "provider-dependent"
+        },
+        {
+          "name": "operations.health.batch",
+          "version": "0.1.0",
+          "description": "Run up to twenty named health probes.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "names": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "names"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "healthy": {
+                      "type": "boolean"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "maxLength": 4096
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "healthy",
+                    "detail"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "results"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "host-defined probes",
+          "replaySafety": "provider-dependent"
+        },
+        {
+          "name": "operations.metadata.read",
+          "version": "0.1.0",
+          "description": "Read host supplied bounded operational metadata.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "entries": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "value": {
+                      "type": "string",
+                      "maxLength": 4096
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "host-defined metadata read",
+          "replaySafety": "provider-dependent"
+        },
+        {
+          "name": "operations.diagnostic.run",
+          "version": "0.1.0",
+          "description": "Run one named host approved diagnostic.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "status",
+              "detail"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "host-defined diagnostic effects",
+          "replaySafety": "unsafe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-postgres",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "temporary PostgreSQL 18 cluster",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "postgres.tables.list",
+          "version": "0.1.0",
+          "description": "List approved public base tables.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "tables": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "tables"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "postgres.rows.select",
+          "version": "0.1.0",
+          "description": "Select at most 1000 rows from an approved public table.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 100000
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "table",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "postgres.rows.insert",
+          "version": "0.1.0",
+          "description": "Insert one row into an approved public table.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "table",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "local or remote mutation",
+          "replaySafety": "unsafe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-queue",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "controlled in-memory provider",
+        "externalService": "unverified"
+      },
+      "capabilities": [
+        {
+          "name": "queue.message.send",
+          "version": "0.1.0",
+          "description": "Send one bounded message to a host-configured queue.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "queue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "body": {
+                "type": "string",
+                "maxLength": 65536
+              }
+            },
+            "required": [
+              "queue",
+              "body"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "messageId"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "possible remote send",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "queue.message.receive",
+          "version": "0.1.0",
+          "description": "Receive up to ten messages; provider visibility may change.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "queue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "maxMessages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "queue",
+              "maxMessages"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "messages": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    "body": {
+                      "type": "string",
+                      "maxLength": 65536
+                    }
+                  },
+                  "required": [
+                    "messageId",
+                    "body"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "messages"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "possible visibility change",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "queue.message.acknowledge",
+          "version": "0.1.0",
+          "description": "Acknowledge one received message by host-managed message identifier.",
+          "risk": "destructive",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "queue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "messageId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "queue",
+              "messageId"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "acknowledged": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "acknowledged"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "possible message removal",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "queue.inspect",
+          "version": "0.1.0",
+          "description": "Inspect available message count without consuming messages.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "queue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "queue"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "available"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none if provider contract is honored",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-security",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "not applicable",
+        "externalService": "not applicable"
+      },
+      "capabilities": [
+        {
+          "name": "security.text.redactKnownPatterns",
+          "version": "0.1.0",
+          "description": "Replace common email addresses, bearer tokens and AWS access key identifiers with markers.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 150000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 900000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "security.digest.verifySha256",
+          "version": "0.1.0",
+          "description": "Compare a supplied SHA-256 digest with the digest of bounded UTF-8 text.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 150000
+              },
+              "expectedSha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "text",
+              "expectedSha256"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "matches": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "matches"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "security.html.escapeText",
+          "version": "0.1.0",
+          "description": "Escape text for an HTML text node.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 150000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "maxLength": 900000
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "security.path.validateRelative",
+          "version": "0.1.0",
+          "description": "Validate a normalized slash-separated relative path without traversal.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        }
+      ]
+    },
+    {
+      "package": "@veil-runtime/capabilities-sqlite",
+      "version": "0.1.0",
+      "corePeer": ">=1.1.0 <2",
+      "qualification": {
+        "contract": "local automated",
+        "governance": "local automated",
+        "functional": "local automated",
+        "localIntegration": "temporary SQLite database",
+        "externalService": "not applicable"
+      },
+      "capabilities": [
+        {
+          "name": "sqlite.tables.list",
+          "version": "0.1.0",
+          "description": "List approved SQLite tables.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "tables": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            },
+            "required": [
+              "tables"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "sqlite.columns.list",
+          "version": "0.1.0",
+          "description": "List bounded metadata for columns in an approved table.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "nullable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type",
+                    "nullable"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "columns"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "sqlite.rows.select",
+          "version": "0.1.0",
+          "description": "Select bounded rows from an approved table.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "table",
+              "limit"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe"
+        },
+        {
+          "name": "sqlite.rows.insert",
+          "version": "0.1.0",
+          "description": "Insert one row using bound scalar values.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "table",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "local mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "sqlite.rows.batchInsert",
+          "version": "0.1.0",
+          "description": "Insert up to 100 rows in one SQLite transaction.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "rows": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "table",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "local mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "sqlite.rows.updateByKey",
+          "version": "0.1.0",
+          "description": "Update rows matched by one bound key.",
+          "risk": "write",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "table",
+              "key",
+              "value",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "local mutation",
+          "replaySafety": "unsafe"
+        },
+        {
+          "name": "sqlite.rows.deleteByKey",
+          "version": "0.1.0",
+          "description": "Delete rows matched by one bound key.",
+          "risk": "destructive",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "table",
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "changes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "local mutation",
+          "replaySafety": "unsafe"
+        }
+      ]
+    }
+  ],
+  "totalCapabilities": 75,
+  "dynamicAdapters": 1
+}
