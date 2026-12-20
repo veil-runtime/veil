@@ -1,7 +1,7 @@
 # Capability ecosystem execution record
 
 Updated: 2026-12-20. Branch: `feature/capability-ecosystem`.
-Fixed comparison base: `4e642996c910f97a0a30fb4c5e61d602c44736de` (the clean `develop` head at initiative start). Do not move this base to improve quality results.
+Historical initiative base: `4e642996c910f97a0a30fb4c5e61d602c44736de`. Adopted immutable capability comparison base: `4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18`. The checkpoints before “Final local qualification and release candidate” preserve their observed counts and results at the time; their implementation status is superseded by that final section.
 
 Milestone commits: `3eeb1e2c63fd5a896579f82d30dfdaa042823147` (data/filesystem/HTTP), `31b51eff65cadd5e09204182c4f7f145e0712877` (database/communication/document/developer), `00a05fa1c70652bcb434e7c8fcaa648612767348` (cloud/security/intelligence/MCP), `28129b8` (qualification/contributor artifacts), `109e370` (XML/ZIP creation), `b7b1ebe` (developer-service operations), and `94a867d` (qualification extension).
 
@@ -9,7 +9,7 @@ Milestone commits: `3eeb1e2c63fd5a896579f82d30dfdaa042823147` (data/filesystem/H
 
 The maintainer approved WP-01 through WP-20 and independent, explicitly registered capability packages with Core peer dependencies. Core `v0.1.0-arch-lock` execution contracts remain locked. Packages use the public `CapabilityModule` shape; no Core contract or root export has changed. Package code is trusted in-process. Catalogue metadata is passive and never grants execution authority. No central registry or new schema validator is introduced.
 
-## Work package status
+## Historical work package status (superseded by final candidate)
 
 | WP | Status | Current result / next executable work |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The maintainer approved WP-01 through WP-20 and independent, explicitly register
 | 06 Composition/qualification | Implemented locally | Seventeen-package packed consumer and five governed cross-package workflows pass; per-operation failure matrices pending. |
 | 07 Catalogue/contribution | Implemented locally | Per-package and aggregate generated catalogue, contributor guide, example and qualification status conventions; publication review pending. |
 | 08 Data expansion | In progress | Fifteen record/JSON/CSV/text operations and three bounded XML operations; structured validation and broader conversions pending. |
-| 09 Filesystem/archive expansion | In progress | Read, metadata, hash, create only write, copy, directory list and bounded ZIP creation; move, ZIP extraction and temp management pending. |
+| 09 Filesystem/archive expansion | In progress | Read, metadata, hash, create only write, copy, directory list and bounded ZIP creation; move, ZIP extraction and temp management pending at this checkpoint. |
 | 10 HTTP/web expansion | In progress | GET/JSON/pagination, JSON mutations, DELETE and GraphQL POST; webhooks and wider validation pending. |
 | 11 Databases | In progress | Seven SQLite and three PostgreSQL operations, with real local tests. MySQL local service blocked; Oracle and SQL Server pending. |
 | 12 Communication | In progress | Local SMTP and host-supplied Slack, Teams, SMS adapters; external verification pending. |
@@ -55,9 +55,9 @@ The maintainer approved WP-01 through WP-20 and independent, explicitly register
 | `@veil-runtime/capabilities-operations` 0.1.0 | Single/batch health checks, metadata read, named diagnostic (4) | Host fixture and governance tests pass (3/3). External systems unverified. |
 | `@veil-runtime/capabilities-mcp` 0.1.0 | Dynamic host-fixed adapter, zero static catalogue operations | Factory-level local tests pass (3/3). Each configured tool requires its own qualification and generated catalogue entry. |
 
-Total locally implemented: **83 meaningful static official operations**, one dynamic MCP adapter, plus one third-party contributor example. Each package owns its own manifest, metadata, catalogue and tests. Package versions and most capability versions are 0.1.0; Core peer range is `>=1.1.0 <2`.
+At this checkpoint, **83 static official operations** were implemented, with one dynamic MCP adapter and one third-party contributor example. The final candidate has 84 static operations; see the final classification below. Each package owns its own manifest, metadata, catalogue and tests. Package versions and most capability versions are 0.1.0; Core peer range is `>=1.1.0 <2`.
 
-## Verification and limitations
+## Historical verification and limitations (superseded by final candidate)
 
 - `npm test` in all sixteen official packages and the contributor sample: 54/54 test cases passed on the final consolidated run.
 - `npm pack --dry-run --json` and packed consumer for each package: intended distribution files with `LICENSE` and `NOTICE` only.
@@ -103,7 +103,7 @@ Default-branch security promotion is separate: PR #141, head `223c598`, applies 
 2. Continue external integration and database adapters where real local or controlled service verification is available, without adding placeholder operations.
 3. Complete final review and adoption qualification; the milestone is not a release approval.
 
-## Hardening and qualification checkpoint, 2026-12-20
+## Historical hardening and qualification checkpoint, 2026-12-20 (superseded)
 
 Implementation remains on `feature/capability-ecosystem` against the immutable adopted comparison base `4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18`. The earlier `4e642996c910f97a0a30fb4c5e61d602c44736de` comparison and G1–G14 approval history above remain historical evidence; neither base nor the governance controls was changed.
 
@@ -184,4 +184,16 @@ PR #141 was inspected read-only. GitHub reports merge commit `bc72bc9ec7259994fb
 
 Final local gates: `npm run check` passes 586/586 Core tests, build and packed Core consumer; `npm run test:quality` passes 245/245; all sixteen official package suites plus the contributor suite pass **73/73** tests; five cross-package workflow tests pass; `node tools/qualify-capabilities.mjs` verifies all 17 fresh packed consumers; catalogue regeneration yields exactly 16 packages and 84 static operations with no unintended drift. The operation matrix has exactly 84 unique rows matching the catalogue, plus its separate dynamic MCP row. All nine committed npm lockfiles audit with zero findings under `--omit=dev --audit-level=low`. All 16 release-manifest integrity hashes, packed byte sizes and file lists match fresh `npm pack --dry-run --json` output. `npm run quality -- --base 4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18` passes with zero Core source/test/harness LOC change, no changed root lockfile or verification control and no unapproved execution reference. An initial governance rerun found a direct capability `execute` call in the new ZIP test; that assertion was removed in favor of its governed-plan assertion, and 245/245 passed on rerun. The archive suite passes after the correction. `git diff --check` passes. Hosted PR #142 results are tracked by its GitHub checks.
 
-Release preparation is complete for local package and governance review; live provider qualification, host-specific resource cleanup, synchronous cancellation limits and maintainer release approval remain explicit gates before claims of universal compatibility or publication.
+## Final adoption and release classification
+
+The package ecosystem is suitable for initial public release review with declared qualification limits. This is not unrestricted production readiness. Local verification covers pure operations and controlled local fixtures; packed contract verification covers independent installation, registration, schemas and governance boundaries; live provider verification is limited to recorded read-only GitHub/GitLab probes. No live external mutation is claimed. Cleanup for host-supplied providers remains host-dependent, and synchronous Git/SQLite work cannot observe an in-flight signal while blocking the event loop.
+
+The 84 static operations are classified in [the operation matrix](capability-operation-qualification.md). Each package supports only its listed operations and local/provider profile. Unlisted database engines, document extraction, filesystem extraction, managed-provider behavior, and future dynamic MCP tools are unsupported or deferred. The archive package supports bounded in-memory text ZIP creation and strict-subset extraction only; it does not extract to disk.
+
+Deferred capability expansion and outstanding qualification criteria are recorded in [qualification.json](capability-ecosystem/qualification.json). For MySQL, Oracle Database and SQL Server, acceptance requires a named representative server/driver version, packed integration tests for parameterized work and failure/timeout/cleanup behavior, and a clean artifact audit. Bounded workbook reading requires hard per-part and aggregate inflation, XML, cell and memory caps plus adversarial fixtures. General PDF/Word extraction requires documented parser/version scope, enforced input/resource/output limits, malformed-file tests and independent compatibility evidence.
+
+Representative external-provider qualification is complete only when provider/version and operation scope are recorded, authorized live reads and mutations (where applicable) pass, denied calls produce no provider effect, and failure/timeout/late-settlement cleanup is measured. Host-specific cleanup is complete only when ownership is documented and a representative host verifies cleanup after success, failure, timeout and late settlement. Until then, those guarantees remain unqualified.
+
+Security review found no unresolved adoption-blocking issue in the reviewed candidate. The local assessment covers bounded ZIP parsing, path/link checks, database identifier allowlists and bound values, response-body cancellation, package audits and governed denial fixtures. Residual limits include trusted DNS/routing assumptions, filesystem race boundaries, host-owned cleanup, uncertain effects after remote dispatch, and sensitive host diagnostics. Package code is trusted in-process; catalogue metadata grants no execution authority.
+
+Adoption into `develop` may proceed only through PR #142’s normal maintainer review, required approval and passing hosted checks for the final candidate commit. Adoption does not authorize publication, `main` promotion or production compatibility claims. Rollback is to revert the adoption merge through normal `develop` governance; no database migration or Core contract change is included, and consumers can remove individual packages. Exact hosted CI status and final candidate identity must be checked on GitHub at review time.
