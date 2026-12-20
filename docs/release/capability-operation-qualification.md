@@ -1,6 +1,6 @@
 # Capability operation qualification matrix
 
-Environment: Node 24.18.1 on Linux x64, local disposable fixtures and the fixed `4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18` quality base. This matrix records evidence, not publication approval. The dynamic MCP adapter is listed after the 84 static official operations.
+Environment: Node 24.18.1 on Linux x64 and local disposable fixtures. The original 84 rows were adopted with fixed quality base `4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18`; the new archive inspection row uses immutable develop base `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`. This matrix records evidence, not publication approval. The dynamic MCP adapter is listed after the 85 static official operations.
 
 Codes: **Y** direct local or live behavior verified; **K** installed packed-consumer contract verification for that operation; **M** shared Core isolation/capacity tests plus per-operation concurrent isolated authorization checks, without a separate concurrent provider mutation test for that operation; **H** cleanup belongs to the host-supplied provider, whose lifecycle is outside this package contract; **N** genuinely inapplicable; **B** synchronous operation cannot observe an in-flight signal while blocking the event loop; **U** external compatibility unverified. `Y*` verifies that denied work does not enter the provider and an approved call reaches the provider; effects after entry may be uncertain. **Y-local** means a real disposable local service was tested, not a managed provider.
 
@@ -10,6 +10,7 @@ Columns: S successful execution; I invalid input; O invalid output; P provider/l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `capabilities-archive` | `archive.zip.createText` | read | pure | Y | K | K | N | K | B | B | N | N | M | N | N |
 | `capabilities-archive` | `archive.zip.extractText` | read | archive_read | Y | K | K | Y | K | B | B | N | N | M | N | N |
+| `capabilities-archive` | `archive.zip.inspectText` | read | archive_read | Y | K | K | Y | K | B | B | N | N | M | N | N |
 | `capabilities-communication` | `communication.smtp.sendText` | write | smtp | Y | K | K | Y | K | Y | Y | Y | Y | M | Y* | Y-local |
 | `capabilities-communication` | `communication.slack.postText` | write | host | Y | K | K | Y | K | Y | Y | H | Y | M | Y* | U |
 | `capabilities-communication` | `communication.teams.postText` | write | host | Y | K | K | Y | K | Y | Y | H | Y | M | Y* | U |

@@ -1,5 +1,5 @@
 {
-  "qualityBase": "4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18",
+  "qualityBase": "0546abf8e5d6e54154dfc9dec796032f52e5ca1c",
   "corePrerequisite": ">=1.1.0 <2",
   "status": "candidate artifacts only; no publication authorized",
   "publicationSequence": [
@@ -27,7 +27,8 @@
       "version": "0.1.0",
       "staticOperations": [
         "archive.zip.createText",
-        "archive.zip.extractText"
+        "archive.zip.extractText",
+        "archive.zip.inspectText"
       ],
       "dynamicAdapter": false,
       "corePeer": ">=1.1.0 <2",
@@ -44,8 +45,8 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-archive-0.1.0.tgz",
-      "integrity": "sha512-aGcRnzVAT3l13PNnBUsbEOCG+qoxvVBENUua+52zdfrOFwwPJASCi4dQga1QDiZDGlVEKSzY9ZRCrIlqMwUkEg==",
-      "bytes": 7922,
+      "integrity": "sha512-TJOfQ4W6iLrWAGLOdT7ZU2kdh5gVQHBBRQ6qFPvzvz1yLGjxQvnPEWCmvUqwzXwU7c66droQX8bAJqwwavhtFw==",
+      "bytes": 8230,
       "files": [
         "LICENSE",
         "NOTICE",

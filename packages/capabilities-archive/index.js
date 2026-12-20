@@ -8,6 +8,7 @@ const pathSchema = { type: 'string', minLength: 1, maxLength: 1024 };
 const entrySchema = { type: 'object', additionalProperties: false, required: ['path', 'text'],
   properties: { path: pathSchema, text: { type: 'string', maxLength: 100000 } } };
 const entriesSchema = { type: 'array', maxItems: 100, items: entrySchema };
+const zipInput = { zipBase64: { type: 'string', minLength: 1, maxLength: 1000000 } };
 const schema = (properties, required) => ({ type: 'object', additionalProperties: false, properties, required });
 function safePath(name) {
   if (!name || name.length > 1024 || name.startsWith('/') || name.includes('\\') || name.includes('\0') ||
@@ -140,11 +141,25 @@ function createArchiveModule() {
         return { zipBase64: Buffer.from(archive).toString('base64') };
       } },
     { name: 'archive.zip.extractText', version: VERSION, description: 'Extract bounded UTF-8 text entries from a strict ZIP subset.', risk: 'read',
-      inputJsonSchema: schema({ zipBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['zipBase64']),
+      inputJsonSchema: schema(zipInput, ['zipBase64']),
       outputJsonSchema: schema({ entries: entriesSchema }, ['entries']),
       async execute({ zipBase64 }, context) {
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
         const entries = extractText(zipBase64);
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        return { entries };
+      } },
+    { name: 'archive.zip.inspectText', version: VERSION, description: 'List validated UTF-8 text entries and their decoded sizes from a strict ZIP subset.', risk: 'read',
+      inputJsonSchema: schema(zipInput, ['zipBase64']),
+      outputJsonSchema: schema({ entries: { type: 'array', maxItems: 100, items: schema({
+        path: pathSchema, byteLength: { type: 'integer', minimum: 0, maximum: MAX_BYTES },
+        characterLength: { type: 'integer', minimum: 0, maximum: 100000 },
+      }, ['path', 'byteLength', 'characterLength']) } }, ['entries']),
+      async execute({ zipBase64 }, context) {
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        const entries = extractText(zipBase64).map(({ path, text }) => ({
+          path, byteLength: Buffer.byteLength(text, 'utf8'), characterLength: text.length,
+        }));
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
         return { entries };
       } },

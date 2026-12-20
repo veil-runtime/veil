@@ -7,7 +7,7 @@ const { createArchiveModule } = require('../index.js');
 const plan = entries => ({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.createText', input: { entries } }] });
 test('bounded ZIP creation has accurate contract and readable text entries', async () => {
   const moduleDefinition = createArchiveModule();
-  assert.deepEqual(moduleDefinition.manifest.capabilities, ['archive.zip.createText', 'archive.zip.extractText']);
+  assert.deepEqual(moduleDefinition.manifest.capabilities, ['archive.zip.createText', 'archive.zip.extractText', 'archive.zip.inspectText']);
   assert.deepEqual(require('../catalogue.json').capabilities.map(item => item.name), moduleDefinition.manifest.capabilities);
   const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
   host.use(moduleDefinition);
@@ -17,6 +17,8 @@ test('bounded ZIP creation has accurate contract and readable text entries', asy
   assert.equal(strFromU8(files['reports/a.txt']), 'Hello');
   const extracted = await host.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.extractText', input: job.result }] });
   assert.deepEqual(extracted.result, { entries: [{ path: 'reports/a.txt', text: 'Hello' }] });
+  const inspected = await host.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.inspectText', input: job.result }] });
+  assert.deepEqual(inspected.result, { entries: [{ path: 'reports/a.txt', byteLength: 5, characterLength: 5 }] });
   for (const entries of [
     [{ path: '../escape', text: 'x' }], [{ path: '/absolute', text: 'x' }],
     [{ path: 'a\\b', text: 'x' }], [{ path: 'same', text: 'a' }, { path: 'same', text: 'b' }],
@@ -39,6 +41,9 @@ test('ZIP extraction rejects bombs, dishonest sizes, traversal, links and malfor
   const compressedJob = await extract(compressedBomb);
   assert.equal(compressedJob.status, 'failed');
   assert.match(compressedJob.error, /compression ratio limit/);
+  const inspectedBomb = await host.executePlan({ version: '1.0', steps: [{ id: 'one',
+    capability: 'archive.zip.inspectText', input: { zipBase64: Buffer.from(compressedBomb).toString('base64') } }] });
+  assert.equal(inspectedBomb.status, 'failed');
   const dishonest = Buffer.from(zipSync({ bomb: strToU8('x'.repeat(200000)) }));
   const central = dishonest.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
   assert.ok(central > 0);

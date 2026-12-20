@@ -6,7 +6,7 @@
     "contract": "local automated",
     "governance": "local automated",
     "functional": "local automated",
-    "localIntegration": "in-memory ZIP creation",
+    "localIntegration": "in-memory ZIP creation and extraction",
     "externalService": "not applicable"
   },
   "capabilities": [
@@ -107,6 +107,67 @@
                   "maxLength": 100000
                 }
               }
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "archive.zip.inspectText",
+      "version": "0.1.0",
+      "description": "List validated UTF-8 text entries and their decoded sizes from a strict ZIP subset.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "zipBase64"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 750000
+                },
+                "characterLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "path",
+                "byteLength",
+                "characterLength"
+              ]
             }
           }
         },

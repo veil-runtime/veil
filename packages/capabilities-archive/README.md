@@ -9,6 +9,9 @@ at 100000 characters. The extractor validates the footer, central and local
 headers, entry layout, sizes, CRC-32 and UTF-8. DEFLATE uses Node's hard
 `maxOutputLength` limit even when a ZIP lies about its uncompressed size.
 DEFLATE entries also have a 1000:1 maximum declared expansion ratio.
+`archive.zip.inspectText` reports entry paths, UTF-8 byte lengths and JavaScript
+string lengths after the same bounded decompression and validation. It does not
+inspect arbitrary binary entries or skip decompression.
 
 Extraction accepts stored and DEFLATE entries with contiguous local records.
 It rejects encryption, data descriptors, ZIP64, extra fields, symbolic links
