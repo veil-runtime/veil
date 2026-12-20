@@ -3,7 +3,7 @@
 Updated: 2026-12-20. Branch: `feature/capability-ecosystem`.
 Fixed comparison base: `4e642996c910f97a0a30fb4c5e61d602c44736de` (the clean `develop` head at initiative start). Do not move this base to improve quality results.
 
-Milestone commits: `3eeb1e2c63fd5a896579f82d30dfdaa042823147` (data/filesystem/HTTP), `31b51eff65cadd5e09204182c4f7f145e0712877` (database/communication/document/developer), `00a05fa1c70652bcb434e7c8fcaa648612767348` (cloud/security/intelligence/MCP), `28129b8` (qualification/contributor artifacts), `109e370` (XML/ZIP creation), and `b7b1ebe` (developer-service operations).
+Milestone commits: `3eeb1e2c63fd5a896579f82d30dfdaa042823147` (data/filesystem/HTTP), `31b51eff65cadd5e09204182c4f7f145e0712877` (database/communication/document/developer), `00a05fa1c70652bcb434e7c8fcaa648612767348` (cloud/security/intelligence/MCP), `28129b8` (qualification/contributor artifacts), `109e370` (XML/ZIP creation), `b7b1ebe` (developer-service operations), and `94a867d` (qualification extension).
 
 ## Approved scope and architecture
 
