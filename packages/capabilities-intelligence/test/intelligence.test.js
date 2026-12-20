@@ -46,3 +46,35 @@ test('untrusted provider output fails without published result', async () => {
   }
   await host.dispose();
 });
+test('every intelligence operation rejects provider failure and in-flight deadline', async () => {
+  const cases = [
+    ['intelligence.classify', 'classify', { text: 'hello', labels: ['spam', 'ham'] }],
+    ['intelligence.extract', 'extract', { text: 'hello', fields: ['name'] }],
+    ['intelligence.summarize', 'summarize', { text: 'hello', maxLength: 10 }],
+    ['intelligence.embed', 'embed', { text: 'hello' }],
+    ['intelligence.retrieve', 'retrieve', { query: 'hello', limit: 2 }],
+  ];
+  for (const [capability, method, input] of cases) {
+    const rejecting = runtime({ [method]: async () => { throw new Error('fixture model unavailable'); } });
+    const failed = await execute(rejecting, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture model unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await rejecting.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const delayed = runtime({ [method]: async () => { entered(); await pending; throw new Error('late model failure'); } });
+    const jobPromise = delayed.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+      { timeoutMs: 250 });
+    await started;
+    const timedOut = await jobPromise;
+    assert.equal(timedOut.status, 'failed', capability);
+    assert.equal(timedOut.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await delayed.dispose();
+  }
+});

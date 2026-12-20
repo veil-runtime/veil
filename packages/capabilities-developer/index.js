@@ -55,7 +55,10 @@ function createDeveloperModule(options = {}) {
       await response.body?.cancel();
       throw new Error('Service redirect rejected');
     }
-    if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}`);
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`${name} returned HTTP ${response.status}`);
+    }
     if (response.status === 204) return {};
     if (!response.body || typeof response.body.getReader !== 'function') throw new Error('Invalid service response');
     const reader = response.body.getReader();

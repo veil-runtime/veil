@@ -64,3 +64,43 @@ test('table allowlist and SQL-like identifiers block unauthorized access', async
   }
   assert.equal((await execute(runtime, 'postgres.rows.insert', { table: 'orders', values: { 'id); --': 'x' } })).status, 'failed');
 });
+test('all PostgreSQL operations reject provider failure and in-flight deadline', async () => {
+  const cases = [
+    ['postgres.tables.list', 'listTables', {}],
+    ['postgres.rows.select', 'select', { table: 'orders', limit: 1 }],
+    ['postgres.rows.insert', 'insert', { table: 'orders', values: { id: 'a' } }],
+  ];
+  const makeRuntime = provider => {
+    const runtime = new OperatorRuntime({ state: 'isolated', authorizer: {
+      async authorize() { return { decision: 'allow' }; },
+    } });
+    runtime.use(createPostgresModule(provider));
+    return runtime;
+  };
+  for (const [capability, method, input] of cases) {
+    const provider = { async listTables() { return []; }, async select() { return []; }, async insert() { return { changes: 1 }; } };
+    provider[method] = async () => { throw new Error('fixture database unavailable'); };
+    const rejecting = makeRuntime(provider);
+    const failed = await execute(rejecting, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture database unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await rejecting.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    provider[method] = async () => { entered(); await pending; throw new Error('late database failure'); };
+    const delayed = makeRuntime(provider);
+    const jobPromise = delayed.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+      { timeoutMs: 250 });
+    await started;
+    const timedOut = await jobPromise;
+    assert.equal(timedOut.status, 'failed', capability);
+    assert.equal(timedOut.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await delayed.dispose();
+  }
+});

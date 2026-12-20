@@ -78,3 +78,65 @@ test('GitHub PR and workflow reads plus authorized mutations use fixed API paths
   assert.ok(calls.every(call => call.authorization === 'Bearer secret'));
   await runtime.dispose();
 });
+test('failed developer-service response releases its body', async () => {
+  let cancelled = 0;
+  const runtime = host(createDeveloperModule({ github: { baseUrl: 'https://example.com/' },
+    fetch: async () => ({ status: 503, ok: false, body: { async cancel() { cancelled++; } } }),
+  }));
+  const job = await execute(runtime, 'developer.github.repository', { owner: 'team', repository: 'repo' });
+  assert.equal(job.status, 'failed');
+  assert.match(job.steps[0].error, /HTTP 503/);
+  assert.equal(job.steps[0].result, undefined);
+  assert.equal(cancelled, 1);
+  await runtime.dispose();
+});
+test('every developer operation fails closed when its dependency fails', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'veil-dev-no-git-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const gitRuntime = host(createDeveloperModule({ repositoryPath: directory }));
+  for (const capability of ['developer.git.branch', 'developer.git.commit', 'developer.git.status']) {
+    const job = await execute(gitRuntime, capability);
+    assert.equal(job.status, 'failed', capability);
+    assert.equal(job.steps[0].result, undefined);
+  }
+  await gitRuntime.dispose();
+
+  const cases = [
+    ['developer.github.repository', { owner: 'team', repository: 'repo' }],
+    ['developer.gitlab.project', { project: 'team/repo' }],
+    ['developer.jira.issue', { key: 'A-1' }],
+    ['developer.github.pullRequest', { owner: 'team', repository: 'repo', number: 1 }],
+    ['developer.github.workflow', { owner: 'team', repository: 'repo', workflow: 'check.yml' }],
+    ['developer.github.issueCreate', { owner: 'team', repository: 'repo', title: 'Issue', body: '' }],
+    ['developer.github.workflowDispatch', { owner: 'team', repository: 'repo', workflow: 'check.yml', ref: 'main' }],
+  ];
+  const services = { github: { baseUrl: 'https://example.com/' }, gitlab: { baseUrl: 'https://example.com/' },
+    jira: { baseUrl: 'https://example.com/' } };
+  for (const [capability, input] of cases) {
+    const rejecting = host(createDeveloperModule({ ...services,
+      fetch: async () => { throw new Error('fixture service unavailable'); },
+    }));
+    const failed = await execute(rejecting, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture service unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await rejecting.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const delayed = host(createDeveloperModule({ ...services,
+      fetch: async () => { entered(); await pending; throw new Error('late service failure'); },
+    }));
+    const plan = { version: '1.0', steps: [{ id: 'one', capability, input }] };
+    const jobPromise = delayed.executePlan(plan, { timeoutMs: 250 });
+    await started;
+    const timedOut = await jobPromise;
+    assert.equal(timedOut.status, 'failed', capability);
+    assert.equal(timedOut.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await delayed.dispose();
+  }
+});

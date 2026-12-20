@@ -65,3 +65,27 @@ test('transaction rolls back all rows on a constraint failure', async t => {
   assert.equal(check.prepare('SELECT COUNT(*) AS n FROM orders').get().n, 0);
   check.close();
 });
+test('every SQLite operation rejects a provider failure without publishing output', async () => {
+  const cases = [
+    ['sqlite.tables.list', 'listTables', {}],
+    ['sqlite.columns.list', 'listColumns', { table: 'orders' }],
+    ['sqlite.rows.select', 'select', { table: 'orders', limit: 1 }],
+    ['sqlite.rows.insert', 'insert', { table: 'orders', values: { id: 'a' } }],
+    ['sqlite.rows.batchInsert', 'batchInsert', { table: 'orders', rows: [{ id: 'a' }] }],
+    ['sqlite.rows.updateByKey', 'update', { table: 'orders', key: 'id', value: 'a', values: { state: 'done' } }],
+    ['sqlite.rows.deleteByKey', 'delete', { table: 'orders', key: 'id', value: 'a' }],
+  ];
+  for (const [capability, method, input] of cases) {
+    const provider = Object.fromEntries(['listTables', 'listColumns', 'select', 'insert', 'batchInsert', 'update', 'delete']
+      .map(name => [name, () => { if (name === method) throw new Error('fixture database unavailable'); }]));
+    const runtime = new OperatorRuntime({ state: 'isolated', authorizer: {
+      async authorize() { return { decision: 'allow' }; },
+    } });
+    runtime.use(createSqliteModule(provider));
+    const job = await execute(runtime, capability, input);
+    assert.equal(job.status, 'failed', capability);
+    assert.match(job.steps[0].error, /fixture database unavailable/);
+    assert.equal(job.steps[0].result, undefined);
+    await runtime.dispose();
+  }
+});

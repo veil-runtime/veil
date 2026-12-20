@@ -107,3 +107,28 @@ test('JSON validation and bounded page iteration use controlled destinations', a
   await assert.rejects(() => execute(runtime, 'http.getPages', { url: `${origin}/pages`, startPage: 1, maxPages: 11 }));
   await runtime.dispose();
 });
+
+test('all HTTP operations fail closed when the transport rejects', async () => {
+  const calls = [];
+  const runtime = host(createHttpModule({ allowedOrigins: ['https://example.com'],
+    fetch: async (_url, options) => { calls.push(options.method); throw new Error('fixture transport unavailable'); },
+  }));
+  const cases = [
+    ['http.get', { url: 'https://example.com/read' }],
+    ['http.getJson', { url: 'https://example.com/read' }],
+    ['http.getPages', { url: 'https://example.com/read', startPage: 1, maxPages: 2 }],
+    ['http.postJson', { url: 'https://example.com/write', json: '{}' }],
+    ['http.putJson', { url: 'https://example.com/write', json: '{}' }],
+    ['http.patchJson', { url: 'https://example.com/write', json: '{}' }],
+    ['http.delete', { url: 'https://example.com/write' }],
+    ['http.graphqlQuery', { url: 'https://example.com/write', query: '{ status }' }],
+  ];
+  for (const [capability, input] of cases) {
+    const job = await execute(runtime, capability, input);
+    assert.equal(job.status, 'failed', capability);
+    assert.match(job.steps[0].error, /fixture transport unavailable/);
+    assert.equal(job.steps[0].result, undefined);
+  }
+  assert.equal(calls.length, cases.length);
+  await runtime.dispose();
+});

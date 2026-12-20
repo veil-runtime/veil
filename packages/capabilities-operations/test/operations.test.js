@@ -39,3 +39,39 @@ test('unconfigured names and invalid provider output fail predictably', async ()
   }
   await runtime.dispose();
 });
+test('every host operation rejects dependency failure and in-flight cancellation', async () => {
+  const cases = [
+    ['operations.health.check', { name: 'probe' }],
+    ['operations.health.batch', { names: ['probe'] }],
+    ['operations.metadata.read', {}],
+    ['operations.diagnostic.run', { name: 'probe' }],
+  ];
+  for (const [capability, input] of cases) {
+    const configure = action => ({ checks: { probe: action }, diagnostics: { probe: action }, metadata: action });
+    const rejecting = host(createOperationsModule(configure(async () => { throw new Error('fixture probe unavailable'); })));
+    const failed = await execute(rejecting, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture probe unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await rejecting.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const delayed = host(createOperationsModule(configure(async () => {
+      entered(); await pending; throw new Error('late probe failure');
+    })));
+    const controller = new AbortController();
+    const jobPromise = delayed.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+      { signal: controller.signal });
+    await started;
+    controller.abort();
+    const cancelled = await jobPromise;
+    assert.equal(cancelled.status, 'failed', capability);
+    assert.equal(cancelled.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await delayed.dispose();
+  }
+});

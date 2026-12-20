@@ -92,3 +92,41 @@ test('invalid configuration and input are rejected', async () => {
   await assert.rejects(() => execute(runtime, 'communication.sms.sendText', { destination: 'x', text: '' }));
   await runtime.dispose();
 });
+
+test('each communication adapter rejects dependency failure and late cancellation', async () => {
+  const cases = [
+    ['smtp', 'communication.smtp.sendText', { to: 'receiver@example.test', subject: 'Test', text: 'Hello' }],
+    ['slack', 'communication.slack.postText', { destination: 'room', text: 'Hello' }],
+    ['teams', 'communication.teams.postText', { destination: 'room', text: 'Hello' }],
+    ['sms', 'communication.sms.sendText', { destination: 'number', text: 'Hello' }],
+  ];
+  for (const [kind, capability, input] of cases) {
+    const rejecting = host(createCommunicationModule({ [kind]: {
+      async send() { throw new Error('fixture provider unavailable'); },
+    } }));
+    const failed = await execute(rejecting, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture provider unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await rejecting.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const runtime = host(createCommunicationModule({ [kind]: {
+      async send() { entered(); await pending; throw new Error('late send failure'); },
+    } }));
+    const controller = new AbortController();
+    const jobPromise = runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+      { signal: controller.signal });
+    await started;
+    controller.abort();
+    const cancelled = await jobPromise;
+    assert.equal(cancelled.status, 'failed', capability);
+    assert.equal(cancelled.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await runtime.dispose();
+  }
+});

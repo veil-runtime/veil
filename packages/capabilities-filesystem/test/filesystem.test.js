@@ -77,3 +77,27 @@ test('denial and invalid input prevent file creation', async t => {
   await assert.rejects(() => fs.stat(path.join(root, 'denied')));
   await runtime.dispose();
 });
+
+test('all filesystem operations fail without result on local dependency errors', async t => {
+  const { root } = await fixture(t);
+  const runtime = host(root);
+  const cases = [
+    ['file.readText', { path: 'missing.txt' }],
+    ['file.metadata', { path: 'missing.txt' }],
+    ['file.hashSha256', { path: 'missing.txt' }],
+    ['file.createText', { path: 'safe.txt', content: 'must not overwrite' }],
+    ['file.copy', { source: 'missing.txt', destination: 'partial.txt' }],
+    ['directory.list', { path: 'missing-directory' }],
+  ];
+  for (const [capability, input] of cases) {
+    const job = await run(runtime, capability, input);
+    assert.equal(job.status, 'failed', capability);
+    assert.equal(job.steps[0].result, undefined);
+  }
+  assert.equal(await fs.readFile(path.join(root, 'safe.txt'), 'utf8'), 'inside');
+  await assert.rejects(() => fs.stat(path.join(root, 'partial.txt')));
+  const oversizedUtf8 = await run(runtime, 'file.createText', { path: 'oversized.txt', content: 'é'.repeat(100001) });
+  assert.equal(oversizedUtf8.status, 'failed');
+  await assert.rejects(() => fs.stat(path.join(root, 'oversized.txt')));
+  await runtime.dispose();
+});

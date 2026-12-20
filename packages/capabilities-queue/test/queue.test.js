@@ -64,3 +64,41 @@ test('denied and invalid input cause zero provider calls; malformed response fai
   assert.equal(failed.steps[0].result, undefined);
   await allowed.dispose();
 });
+
+test('every queue operation fails closed on provider rejection and in-flight cancellation', async () => {
+  const cases = [
+    ['queue.message.send', 'send', { queue: 'q', body: 'hello' }],
+    ['queue.message.receive', 'receive', { queue: 'q', maxMessages: 1 }],
+    ['queue.message.acknowledge', 'acknowledge', { queue: 'q', messageId: 'one' }],
+    ['queue.inspect', 'inspect', { queue: 'q' }],
+  ];
+  for (const [capability, method, input] of cases) {
+    const failedProvider = fixture().provider;
+    failedProvider[method] = async () => { throw new Error('fixture dependency unavailable'); };
+    const failedRuntime = host(failedProvider);
+    const failed = await run(failedRuntime, capability, input);
+    assert.equal(failed.status, 'failed', capability);
+    assert.match(failed.steps[0].error, /fixture dependency unavailable/);
+    assert.equal(failed.steps[0].result, undefined);
+    await failedRuntime.dispose();
+
+    let entered;
+    let release;
+    const started = new Promise(resolve => { entered = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    const delayedProvider = fixture().provider;
+    delayedProvider[method] = async () => { entered(); await pending; throw new Error('late dependency failure'); };
+    const runtime = host(delayedProvider);
+    const controller = new AbortController();
+    const jobPromise = runtime.executePlan({ version: '1.0', steps: [{ id: 'one', capability, input }] },
+      { signal: controller.signal });
+    await started;
+    controller.abort();
+    const cancelled = await jobPromise;
+    assert.equal(cancelled.status, 'failed', capability);
+    assert.equal(cancelled.steps[0].result, undefined);
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    await runtime.dispose();
+  }
+});

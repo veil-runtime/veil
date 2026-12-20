@@ -48,3 +48,32 @@ test('invalid MCP output and tool errors fail without successful result', async 
   assert.throws(() => createMcpModule(config(null)));
   assert.deepEqual(require('../catalogue.json').capabilities, []);
 });
+test('fixed MCP tool rejects client failure and late cancellation', async () => {
+  const createHost = client => {
+    const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+    host.use(createMcpModule(config(client)));
+    return host;
+  };
+  const rejecting = createHost({ async callTool() { throw new Error('fixture MCP unavailable'); } });
+  const failed = await rejecting.executePlan(plan({ sku: 'book' }));
+  assert.equal(failed.status, 'failed');
+  assert.match(failed.steps[0].error, /fixture MCP unavailable/);
+  assert.equal(failed.steps[0].result, undefined);
+  await rejecting.dispose();
+
+  let entered;
+  let release;
+  const started = new Promise(resolve => { entered = resolve; });
+  const pending = new Promise(resolve => { release = resolve; });
+  const delayed = createHost({ async callTool() { entered(); await pending; return { structuredContent: { count: 3 } }; } });
+  const controller = new AbortController();
+  const jobPromise = delayed.executePlan(plan({ sku: 'book' }), { signal: controller.signal });
+  await started;
+  controller.abort();
+  const cancelled = await jobPromise;
+  assert.equal(cancelled.status, 'failed');
+  assert.equal(cancelled.steps[0].result, undefined);
+  release();
+  await new Promise(resolve => setImmediate(resolve));
+  await delayed.dispose();
+});
