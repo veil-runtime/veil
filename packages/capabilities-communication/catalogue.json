@@ -1,0 +1,184 @@
+{
+  "package": "@veil-runtime/capabilities-communication",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "SMTP local server only",
+    "externalService": "unverified"
+  },
+  "capabilities": [
+    {
+      "name": "communication.smtp.sendText",
+      "version": "0.1.0",
+      "description": "Send bounded plain text through host SMTP transport.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 998
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "to",
+          "subject",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "effects": "possible remote message",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "communication.slack.postText",
+      "version": "0.1.0",
+      "description": "Post bounded text through a host Slack provider.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "destination",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "effects": "possible remote message",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "communication.teams.postText",
+      "version": "0.1.0",
+      "description": "Post bounded text through a host Teams provider.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          }
+        },
+        "required": [
+          "destination",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "effects": "possible remote message",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "communication.sms.sendText",
+      "version": "0.1.0",
+      "description": "Send bounded text through a host SMS provider.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1600
+          }
+        },
+        "required": [
+          "destination",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "effects": "possible remote message",
+      "replaySafety": "unsafe"
+    }
+  ]
+}

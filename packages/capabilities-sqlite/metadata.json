@@ -1,0 +1,12 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "temporary SQLite database", "externalService": "not applicable" },
+  "capabilities": {
+    "sqlite.tables.list": { "effects": "none", "replaySafety": "safe" },
+    "sqlite.columns.list": { "effects": "none", "replaySafety": "safe" },
+    "sqlite.rows.select": { "effects": "none", "replaySafety": "safe" },
+    "sqlite.rows.insert": { "effects": "local mutation", "replaySafety": "unsafe" },
+    "sqlite.rows.batchInsert": { "effects": "local mutation", "replaySafety": "unsafe" },
+    "sqlite.rows.updateByKey": { "effects": "local mutation", "replaySafety": "unsafe" },
+    "sqlite.rows.deleteByKey": { "effects": "local mutation", "replaySafety": "unsafe" }
+  }
+}

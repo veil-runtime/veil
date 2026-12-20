@@ -1,0 +1,99 @@
+'use strict';
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const VERSION = '0.1.0';
+const short = { type: 'string', minLength: 1, maxLength: 256 };
+function schema(properties, required) { return { type: 'object', properties, required, additionalProperties: false }; }
+function configured(base, allowLoopbackHttp) {
+  const url = new URL(base);
+  if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' &&
+      !(allowLoopbackHttp && url.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(url.hostname)))) {
+    throw new Error('Developer service base URL must be HTTPS or approved loopback HTTP');
+  }
+  if (!url.pathname.endsWith('/')) url.pathname += '/';
+  return url;
+}
+function safeName(value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(value) || value === '.' || value === '..') {
+    throw new Error('Invalid service identifier');
+  }
+  return encodeURIComponent(value);
+}
+function createDeveloperModule(options = {}) {
+  const repo = options.repositoryPath;
+  if (repo !== undefined && (!fs.statSync(repo).isDirectory())) throw new Error('Repository path must be a directory');
+  const services = {};
+  for (const name of ['github', 'gitlab', 'jira']) {
+    if (options[name]) {
+      const service = options[name];
+      if (typeof service.token !== 'undefined' && (typeof service.token !== 'string' || /[\r\n]/.test(service.token))) throw new Error('Invalid host token');
+      services[name] = { url: configured(service.baseUrl, options.allowLoopbackHttp), token: service.token };
+    }
+  }
+  if (!repo && Object.keys(services).length === 0) throw new Error('A repository or service configuration is required');
+  const transport = options.fetch ?? globalThis.fetch;
+  if (typeof transport !== 'function') throw new Error('Fetch transport is required');
+  function git(args) {
+    if (!repo) throw new Error('Git repository is not configured');
+    return execFileSync('git', ['-C', repo, ...args], {
+      encoding: 'utf8', timeout: 5000, maxBuffer: 1048576,
+      env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_CONFIG_NOSYSTEM: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trimEnd();
+  }
+  async function serviceGet(name, relative, context) {
+    const config = services[name];
+    if (!config) throw new Error(`${name} service is not configured`);
+    const destination = new URL(relative, config.url);
+    if (destination.origin !== config.url.origin || !destination.pathname.startsWith(config.url.pathname)) throw new Error('Service destination escaped base URL');
+    const signal = AbortSignal.any([context?.signal ?? new AbortController().signal, AbortSignal.timeout(10000)]);
+    const response = await transport(destination.href, { method: 'GET', redirect: 'manual', signal,
+      headers: { accept: 'application/json', ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) } });
+    if (response.status >= 300 && response.status < 400) throw new Error('Service redirect rejected');
+    if (!response.ok) throw new Error(`${name} returned HTTP ${response.status}`);
+    if (!response.body || typeof response.body.getReader !== 'function') throw new Error('Invalid service response');
+    const reader = response.body.getReader();
+    const chunks = []; let length = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > 1048576) throw new Error('Service response exceeds size limit');
+        chunks.push(value);
+      }
+    } finally { await reader.cancel().catch(() => {}); }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  }
+  const definitions = [
+    ['developer.git.branch', 'Read current branch from a host-selected repository.', schema({}, []), schema({ branch: short }, ['branch']),
+      () => ({ branch: git(['symbolic-ref', '--quiet', '--short', 'HEAD']) })],
+    ['developer.git.commit', 'Read current commit metadata from a host-selected repository.', schema({}, []),
+      schema({ hash: short, subject: short, author: short, authoredAt: short }, ['hash', 'subject', 'author', 'authoredAt']),
+      () => { const [hash, subject, author, authoredAt] = git(['log', '-1', '--format=%H%n%s%n%an%n%aI']).split('\n'); return { hash, subject, author, authoredAt }; }],
+    ['developer.git.status', 'Read bounded worktree status from a host-selected repository.', schema({}, []),
+      schema({ entries: { type: 'array', maxItems: 1000, items: short } }, ['entries']),
+      () => ({ entries: git(['status', '--porcelain=v1', '--untracked-files=no']).split('\n').filter(Boolean).slice(0, 1000) })],
+    ['developer.github.repository', 'Read GitHub repository metadata.', schema({ owner: short, repository: short }, ['owner', 'repository']),
+      schema({ name: short, fullName: short, defaultBranch: short }, ['name', 'fullName', 'defaultBranch']),
+      async (input, context) => { const data = await serviceGet('github', `repos/${safeName(input.owner)}/${safeName(input.repository)}`, context);
+        return { name: data.name, fullName: data.full_name, defaultBranch: data.default_branch }; }],
+    ['developer.gitlab.project', 'Read GitLab project metadata.', schema({ project: short }, ['project']),
+      schema({ name: short, path: short, defaultBranch: short }, ['name', 'path', 'defaultBranch']),
+      async (input, context) => { const data = await serviceGet('gitlab', `api/v4/projects/${encodeURIComponent(input.project)}`, context);
+        return { name: data.name, path: data.path_with_namespace, defaultBranch: data.default_branch }; }],
+    ['developer.jira.issue', 'Read Jira issue summary and status.', schema({ key: short }, ['key']),
+      schema({ key: short, summary: short, status: short }, ['key', 'summary', 'status']),
+      async (input, context) => { const data = await serviceGet('jira', `rest/api/3/issue/${safeName(input.key)}?fields=summary,status`, context);
+        return { key: data.key, summary: data.fields?.summary, status: data.fields?.status?.name }; }],
+  ];
+  const capabilities = definitions.map(([name, description, inputJsonSchema, outputJsonSchema, action]) => ({
+    name, version: VERSION, description, risk: 'read',
+    inputJsonSchema: JSON.parse(JSON.stringify(inputJsonSchema)), outputJsonSchema: JSON.parse(JSON.stringify(outputJsonSchema)),
+    async execute(input, context) { if (context?.signal?.aborted) throw new Error('Operation cancelled'); return action(input, context); },
+  }));
+  return { manifest: { name: '@veil-runtime/capabilities-developer', version: VERSION,
+    capabilities: capabilities.map(item => item.name), providerRequirements: ['host-selected Git repository or service credentials'],
+    operator: { minVersion: '1.1.0' } }, capabilities };
+}
+module.exports = { createDeveloperModule };

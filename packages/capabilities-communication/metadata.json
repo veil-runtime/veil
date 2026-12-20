@@ -1,0 +1,9 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "SMTP local server only", "externalService": "unverified" },
+  "capabilities": {
+    "communication.smtp.sendText": { "effects": "possible remote message", "replaySafety": "unsafe" },
+    "communication.slack.postText": { "effects": "possible remote message", "replaySafety": "unsafe" },
+    "communication.teams.postText": { "effects": "possible remote message", "replaySafety": "unsafe" },
+    "communication.sms.sendText": { "effects": "possible remote message", "replaySafety": "unsafe" }
+  }
+}
