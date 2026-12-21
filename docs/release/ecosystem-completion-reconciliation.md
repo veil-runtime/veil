@@ -4,10 +4,10 @@ This reconciles the candidate against every row of the 33-work-package ledger in
 
 | WP | Objective | Disposition | Evidence and remaining acceptance work |
 | --- | --- | --- | --- |
-| 01 | Adopted baseline verification | Completed verification | PR #142 and baseline gates are recorded; base is fixed. |
+| 01 | Adopted baseline verification | Completed verification | PR #142 and baseline gates are recorded; fixed base is preserved and trusted ecosystem transition `ca254bd` is adopted. |
 | 02 | Ecosystem gap analysis | Completed assessment | Inventory and domain-by-domain utility, risk, ownership and qualification decisions are recorded. |
-| 03 | MySQL | Implemented locally; governance blocked | Eight operations passed disposable MySQL 8.4.13, rollback, role and closure tests. Exact driver call awaits trusted review; managed MySQL/MariaDB are unverified. |
-| 04 | Oracle | Implemented locally; governance blocked | Seven Thin-mode operations passed disposable Free Lite 23.26.4.0.0. Production and fixture execution sites require separate trusted reviews; other versions and Thick mode are unverified. |
+| 03 | MySQL | Adopted within exact qualified scope | Eight operations passed disposable MySQL 8.4.13, rollback, role and closure tests. The approved driver boundary is hash-bound; managed MySQL/MariaDB remain unverified. |
+| 04 | Oracle | Adopted within exact qualified scope | Seven Thin-mode operations passed disposable Free Lite 23.26.4.0.0. Production and fixture sites remain independently scoped; other versions, Thick mode and host disposability remain unverified. |
 | 05 | SQL Server | Implemented locally | Eight operations passed disposable 2022 Developer tests. Remote unencrypted configuration is rejected. Other versions, Azure/auth modes and procedure output binds remain unverified. |
 | 06 | Database consistency | Completed assessment | Five providers use table allowlists and bound values. Provider-specific timeout, cancellation, transaction and host ownership differences are documented; live driver termination is unproven. |
 | 07 | Bounded workbook reading | Implemented and locally tested; compatibility partial | Strict and ordinary readers cover both Excel date epochs, shared strings, numeric cached formulas, and hostile ZIP/XML fixtures. ExcelJS and five independent CC0 corpus workbooks pass the stated expectations, including malformed parts and literal stale formula cache. Actual office-suite/version breadth remains unqualified. |
@@ -36,7 +36,7 @@ This reconciles the candidate against every row of the 33-work-package ledger in
 | 30 | Distribution | Completed local qualification | 20 packed consumers, 19/19 candidate release-manifest dry-run packs, and direct packed PDF/DOCX/ZIP execution pass. Publication is a separate decision. |
 | 31 | Dependencies/licences | Partial | Twelve production lockfile audits found zero advisories; new document/archive direct dependencies have licence metadata and their production audits pass. Full transitive source/licence and install-policy review remains. |
 | 32 | Catalogue/evidence | Completed local reconciliation | Generated catalogue has 19 official packages and 115 static operations; matrix matches exactly. |
-| 33 | Final qualification/adoption | Blocked by explicit maintainer deferrals | Core check passes; governance inventory fails on three new sites and fixed-base quality cannot trust candidate-only approvals. Mustapha Keraan deferred each exact site pending further review. A design-only trust-transition proposal is authorized; site approvals and any baseline advance are not. Hosted CI and adoption have not occurred. |
+| 33 | Final qualification/adoption | Completed within qualified scope | Core check and governance suite pass; all three exact sites are adopted by `ca254bd`. Fixed-base quality still reports the three historical unresolved sites because `0546abf8` predates them. Hosted CI, broader provider/platform qualification and publication remain outside this completion. |
 
 ## Execution order and genuine blockers
 
@@ -44,7 +44,7 @@ WPs 07–10 now have bounded implementations beyond their strict subsets. Indepe
 
 The first bounded contracts and hostile fixture requirements are specified in the historical [reader readiness](document-archive-reader-readiness.md) design gate. General bounded XLSX, PDF and DOCX readers and a Linux binary disk extractor now have local tests. Broader producer, platform and hostile-concurrency behavior remains outside qualification.
 
-The present governance checker reads trusted approvals from the **comparison-base** approval manifest (`tools/quality-governance.mjs`, `checkGovernance`). Base `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` predates all three database sites. Adding approvals only in this candidate cannot authorize them. Mustapha Keraan explicitly deferred all three site decisions. A separate design-only governance-control candidate may be prepared for review, but no site approval or trusted baseline advance is authorized. WP-33 remains blocked even if the remaining engineering work passes.
+The present governance checker reads trusted approvals from the **comparison-base** approval manifest (`tools/quality-governance.mjs`, `checkGovernance`). Base `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` predates all three database sites, so the fixed-base comparison intentionally retains three unresolved findings. ECO-1 through ECO-4 and the trusted transition `ca254bd` are complete within the reviewed scope; WP-33 remains limited by hosted-provider, platform and release-promotion evidence.
 
 ## Security, ownership and qualification limits
 

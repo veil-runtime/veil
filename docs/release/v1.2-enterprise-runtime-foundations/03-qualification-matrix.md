@@ -1,0 +1,34 @@
+# Enterprise Runtime Foundations v1.2 — qualification matrix
+
+Status: planning matrix. No row is qualified by this document. “Conditional” retains the work package in scope while requiring an independent release decision.
+
+| WP | Functional acceptance | Security/governance acceptance | Independent qualification evidence | Current gate |
+| --- | --- | --- | --- | --- |
+| WP-01 Core boundary | Service and optional packages submit only through the approved Core seam; legacy behavior remains compatible. | No locked contract or root export changes without a maintainer ADR; no alternate execution entrance. | Core contract tests, package verifier, governance inventory and adversarial direct-entry scan. | Blocked until implementation authorization. |
+| WP-02 Service hosting | Language-independent clients can submit, inspect status, cancel, provide approval references and retrieve authorized evidence. | Authenticated identity is required; safe errors; ownership, limits and no direct provider execution. | Independent client interoperability, malformed request, auth failure, overload, cancellation and restart tests. | Blocked until service profile is approved. |
+| WP-03 Policy composition | Deterministic composition, precedence, policy versioning and fail-closed unavailable-policy behavior. | Policy cannot elevate authority; conflicts and stale policy deny or require reauthorization. | Independent policy-vector corpus and differential evaluation across supported languages/runtimes. | Blocked until policy semantics are frozen. |
+| WP-04 Identity/authorization | Authenticated caller, instance-owned job, submission, approver and evidence-reader identities are bound and auditable. Shared multi-tenant hosting is outside v1.2. | Cross-caller access denied; no mandatory tenant identifier or shared-tenant isolation claim; cancellation/approval authority checked. | Positive/negative matrix with concurrent callers, identifier substitution and privilege changes; future tenant-extension vectors remain out of release evidence. | Security gate. |
+| WP-05 PostgreSQL persistence | Transactions, migrations, bounded reads/writes, durable transitions, approval/revocation state, evidence index and recovery work. | Credentials are external/redacted; least-privilege role; isolation and connection/resource limits; no replay of uncertain effects. | Independent PostgreSQL version/driver environment, restart/crash, concurrency, migration, corruption, timeout, cleanup and recovery qualification. | **Conditional release inclusion; retained in scope.** |
+| WP-06 Evidence ledger | Canonical serialization, contiguous hash chain, terminal state, completeness and truncation signaling are interoperable. | Evidence is data, not authority; tampering, gaps, duplicates, stale policy and incomplete streams fail verification. | Independent writer/verifier implementation or fixture corpus; byte-level vectors; mutation/truncation tests. | Required gate. |
+| WP-07 Signing/verifier | Unsigned verification works; optional signatures validate under the selected profile and trust anchors. | Key ownership, rotation, revocation, effective time, archival verification and unavailable trust fail safely. | Independent verifier, key-rotation/revocation tests, algorithm vectors, malformed signature tests and key-custody review. | Conditional feature; no signing claim before qualification. |
+| WP-08 Process isolation | Selected jobs cross a bounded IPC boundary, enforce resource ceilings, terminate and clean up predictably. | Explicit threat model; no credential/filesystem/network escape; no alternate authority; tenant claims require separate evidence. | Independent adversarial process tests, namespace/resource checks, crash/kill, timeout, cancellation, cleanup and escape attempts. | **Conditional release inclusion; retained in scope.** |
+| WP-09 Human approval | Durable create/read/revoke/consume/expire lifecycle, operation binding and reauthorization path. | Identity, digest, job/step/tenant, risk and policy version are bound; replay, mismatch, stale policy and revoked approval deny. | Independent concurrency/replay corpus, policy-change tests, expiry/revocation timing, duplicate submission and recovery tests. | Required architecture/security gate. |
+| WP-10 Service security | Bounded resource use, cancellation, safe credential handling, authorized evidence access and operational telemetry. | Rate/resource exhaustion, auth failure, direct execution, secret leakage and cross-caller access controls pass. | External security review plus adversarial load/fuzz tests, dependency audit and deployment-profile review. | Required cross-cutting gate. |
+| WP-11 Integration/release qualification | Packages compose across at least two language clients and qualified persistence/execution profiles. | Governance inventory clean against the approved base; no qualification relaxation; complete provenance. | `npm run check`, quality comparison against fixed/approved base, package/artifact verification, independent qualification report and maintainer release decision. | Final release gate. |
+
+## Cross-cutting invariants that must remain green
+
+1. Denied work produces no capability/provider entry.
+2. A caller cannot read, cancel, approve, revoke or retrieve evidence for another caller’s job without an explicitly qualified shared authority.
+3. Approval never overrides current policy, identity, ownership, tenant scope, limits or Core authorization.
+4. Persistence and recovery never replay uncertain external effects.
+5. Evidence gaps, truncation, predecessor mismatch and incomplete terminal state fail closed.
+6. Cryptographic validity never substitutes for semantic, completeness, policy or provider-effect verification.
+7. Process isolation failure fails closed and does not fall back silently to a less isolated profile.
+8. Service overload and authentication failure do not disclose credentials, internal paths, provider messages or authority-bearing details.
+9. No direct capability/provider execution path exists from service, policy, approval, evidence, persistence or isolation packages.
+10. Existing Core contracts, public job/result/event contracts, governance controls and trusted baselines remain unchanged unless separately authorized.
+
+## Qualification decision rule
+
+Each row requires named environment/profile, exact artifact identity, test corpus, limitations, reviewer and independent evidence. Local tests, a signed evidence record, a passing happy path or an estimate cannot substitute for an independent qualification gate. WP-05 and WP-08 are included in the planned sequence and may be released only if their rows pass; otherwise the maintainer must make an explicit release decision that records the exclusion and its reason without lowering the remaining gates.

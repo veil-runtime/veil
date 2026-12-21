@@ -1,6 +1,6 @@
 # Ecosystem database governance review packets
 
-These are separate VEIL-GOV-001 review requests for the candidate on `feature/ecosystem-completion-qualification`. The immutable quality comparison base is `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`. No entry below is a trusted approval. The scanner has no package approval scope; any scope and exact-site inventory update needs trusted maintainer review.
+These are the separate VEIL-GOV-001 review packets for the database candidate on `feature/ecosystem-completion-qualification`. The immutable quality comparison base is `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`. Final trusted records are hash-bound in `ca254bd`; the fixed-base comparison remains historical and intentionally retains the three pre-transition findings.
 
 ## MySQL provider call
 
@@ -30,14 +30,14 @@ These are separate VEIL-GOV-001 review requests for the candidate on `feature/ec
 
 | Field | Review evidence |
 | --- | --- |
-| Site | `packages/capabilities-oracle/test/oracle.test.js:72:33`, `setup.execute` inside `runSetup` |
-| Scanner anchor | `813d644a1d88eafdc17b22c9c2be9d7375eacb02c2b22b00977facf8d81c524d` |
-| File SHA-256 | `7491a03f652276c0647f25ae7e6277f9ee9e48de789eeb7e14a5287e8c777957` |
+| Site | `packages/capabilities-oracle/test/oracle.test.js:77:33`, `setup.execute` inside `runSetup` |
+| Scanner anchor | `beb04788a6c97b467c31fdb9e743ab6026dbc6ca956ee4d64685727e0ae0c6b0` |
+| File SHA-256 | `edf63f999e4d0e13c36293add24b3e7b9df873ca0dbbe3ea465cf770919e2317` |
 | Scope | Test-only setup, teardown, and inspection of fixed disposable objects; no production capability authority. |
-| Boundary | The fixture connects outside the runtime to check resulting rows and does not accept plan-generated SQL. Governed capability calls remain subject to authorization in the test. |
-| Decision | The maintainer separately authorized normal hash-bound review in this session; trusted site approval and reviewed inventory remain outstanding. Provider-site approval would not cover it. |
+| Boundary | The fixture connects outside the runtime to check resulting rows and does not accept plan-generated SQL. Destructive cases require a valid forwarded loopback port and explicit `VEIL_ORACLE_DISPOSABLE=1`; otherwise the fixture fails closed or skips. Governed capability calls remain subject to authorization in the test. |
+| Decision | ECO-3 is approved only for this exact guarded test-only hash. The loopback and marker safeguards do not independently prove database disposability; dedicated credentials and disposable infrastructure remain host responsibilities. Provider-site approval does not cover it. |
 
-At this candidate, fixed-base quality fails only on these three unresolved references, and the exact-site inventory test reports the same three additions. The approval manifest, baseline, scanner, and verification controls have not been changed. Publication, merging into `develop`, and release promotion require separate maintainer decisions.
+At the pre-transition candidate, fixed-base quality failed only on these three unresolved references. The adopted transition changed only the reviewed scopes, contexts, approvals and inventory assertions; the baseline and scanner strictness remain preserved. Publication, merging into `develop`, and release promotion require separate maintainer decisions.
 
 ## Exact execution paths for maintainer inspection
 
