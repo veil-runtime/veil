@@ -101,7 +101,11 @@ least-privilege provider profiles, HSM/certified signing custody, successful
 network confinement and general hostile-code isolation remain explicitly
 unclaimed. No external security certification or independent external reviewer
 was available; local adversarial qualification must not be represented as such.
-The `oracledb` install script also remains pending npm approval in the packed
-consumer run; no script approval was granted.
+The normal Oracle package install executed the upstream `oracledb@26.1.0`
+install hook successfully on Node 24.18.1/Linux x64. It reports that Thin mode
+needs no additional client; optional Thick mode remains host-owned. npm emitted
+an `allowScripts` review warning, but installation succeeded and no repository
+script approval was added. This is a local package-manager policy notice, not a
+failed pre-merge qualification.
 
 No package version, merge, publication, trust or release action was taken.
