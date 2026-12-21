@@ -1,0 +1,12 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0", "externalService": "unverified" },
+  "capabilities": {
+    "oracle.connection.validate": { "effects": "connection attempt", "replaySafety": "safe" },
+    "oracle.tables.list": { "effects": "none", "replaySafety": "safe" },
+    "oracle.columns.list": { "effects": "none", "replaySafety": "safe" },
+    "oracle.rows.select": { "effects": "database read with possible function effects", "replaySafety": "host-dependent" },
+    "oracle.rows.insert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "oracle.rows.batchInsert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "oracle.procedures.call": { "effects": "unbounded database procedure effects", "replaySafety": "unsafe" }
+  }
+}

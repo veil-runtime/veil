@@ -1,5 +1,10 @@
 'use strict';
 const { zipSync, strToU8 } = require('fflate');
+const { readWorkbook } = require('./xlsx-inline-reader.js');
+const { readGeneralWorkbook } = require('./xlsx-reader.js');
+const { readDocument } = require('./docx-text-reader.js');
+const { readPdfText } = require('./pdf-reader.js');
+const { readDocxText } = require('./docx-reader.js');
 
 const VERSION = '0.1.0';
 const short = () => ({ type: 'string', maxLength: 2000 });
@@ -10,7 +15,7 @@ const capability = (name, description, inputJsonSchema, outputJsonSchema, execut
   name, version: VERSION, description, risk: 'read', inputJsonSchema, outputJsonSchema,
   async execute(input, context) {
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
-    const result = execute(input);
+    const result = await execute(input, context);
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
     return result;
   },
@@ -54,6 +59,32 @@ function makePdf(lines) {
   for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return Buffer.from(pdf, 'ascii').toString('base64');
+}
+function readPdf(encoded) {
+  if (typeof encoded !== 'string' || !encoded || encoded.length > 50000 ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+    throw new Error('Invalid PDF base64');
+  }
+  const bytes = Buffer.from(encoded, 'base64');
+  const pdf = bytes.toString('ascii');
+  if (!Buffer.from(pdf, 'ascii').equals(bytes) || !pdf.startsWith('%PDF-1.4\n')) {
+    throw new Error('Unsupported PDF encoding');
+  }
+  const start = pdf.indexOf('stream\n');
+  const end = pdf.indexOf('\nendstream', start + 7);
+  if (start < 0 || end < 0) throw new Error('PDF text stream is missing');
+  const commands = pdf.slice(start + 7, end + 1).split('\n');
+  if (commands.at(-1) !== '' || commands[0] !== 'BT' || commands[1] !== '/F1 12 Tf' ||
+      commands[2] !== '50 750 Td' || commands.at(-2) !== 'ET') throw new Error('Unsupported PDF text commands');
+  const lines = [];
+  for (let index = 3; index < commands.length - 2; index++) {
+    if (lines.length && commands[index++] !== '0 -16 Td') throw new Error('Unsupported PDF text positioning');
+    const match = /^\(((?:\\[\\()]|[^\\()])*)\) Tj$/.exec(commands[index]);
+    if (!match) throw new Error('Unsupported PDF text command');
+    lines.push(match[1].replace(/\\([\\()])/g, '$1'));
+  }
+  if (!Buffer.from(makePdf(lines), 'base64').equals(bytes)) throw new Error('PDF differs from bounded ASCII subset');
+  return { lines };
 }
 
 function makeWorkbook(headers, rows) {
@@ -124,11 +155,47 @@ function createDocumentModule() {
       schema({ lines: { type: 'array', maxItems: 40, items: { type: 'string', maxLength: 100 } } }, ['lines']),
       schema({ pdfBase64: { type: 'string', maxLength: 50000 } }, ['pdfBase64']),
       ({ lines }) => ({ pdfBase64: makePdf(lines) })),
+    capability('document.pdf.readAsciiText', 'Read text only from the exact bounded one-page ASCII PDF subset.',
+      schema({ pdfBase64: { type: 'string', minLength: 1, maxLength: 50000 } }, ['pdfBase64']),
+      schema({ lines: { type: 'array', maxItems: 40, items: { type: 'string', maxLength: 100 } } }, ['lines']),
+      ({ pdfBase64 }) => readPdf(pdfBase64)),
+    capability('document.pdf.readText', 'Extract bounded native text from PDF pages in an isolated parser worker.',
+      schema({ pdfBase64: { type: 'string', minLength: 1, maxLength: 2800000 } }, ['pdfBase64']),
+      schema({ pages: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', maxLength: 20000 } } }, ['pages']),
+      ({ pdfBase64 }, context) => readPdfText(pdfBase64, context?.signal)),
     capability('document.xlsx.generateStrings', 'Generate a one-sheet XLSX workbook of bounded string cells.',
       schema({ headers: { type: 'array', minItems: 1, maxItems: 20, items: short() },
         rows: { type: 'array', maxItems: 1000, items: stringList(20) } }, ['headers', 'rows']),
       schema({ xlsxBase64: { type: 'string', maxLength: 1000000 } }, ['xlsxBase64']),
       ({ headers, rows }) => ({ xlsxBase64: makeWorkbook(headers, rows) })),
+    capability('document.xlsx.readInlineStrings', 'Read a bounded one-sheet XLSX subset with dense inline-string cells only.',
+      schema({ xlsxBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['xlsxBase64']),
+      schema({ sheetName: { type: 'string', minLength: 1, maxLength: 100 },
+        headers: { type: 'array', minItems: 1, maxItems: 20, items: short() },
+        rows: { type: 'array', maxItems: 100, items: stringList(20) } }, ['sheetName', 'headers', 'rows']),
+      ({ xlsxBase64 }) => readWorkbook(xlsxBase64)),
+    capability('document.xlsx.readWorkbook', 'Read bounded XLSX worksheets with ordinary cell values.',
+      schema({ xlsxBase64: { type: 'string', minLength: 1, maxLength: 3000000 } }, ['xlsxBase64']),
+      schema({ sheets: { type: 'array', minItems: 1, maxItems: 10, items: schema({
+        name: { type: 'string', maxLength: 100 }, rows: { type: 'array', maxItems: 1001, items: {
+          type: 'array', maxItems: 40, items: schema({
+            kind: { type: 'string', enum: ['text', 'number', 'boolean', 'date', 'blank'] },
+            value: { type: 'string', maxLength: 2000 },
+          }, ['kind', 'value']),
+        } },
+      }, ['name', 'rows']) } }, ['sheets']),
+      ({ xlsxBase64 }) => readGeneralWorkbook(xlsxBase64)),
+    capability('document.docx.readText', 'Read plain paragraphs, headings and tables from a strict bounded DOCX subset.',
+      schema({ docxBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['docxBase64']),
+      schema({ blocks: { type: 'array', maxItems: 100, items: schema({
+        kind: { type: 'string', enum: ['paragraph', 'heading', 'table'] },
+        text: { type: 'string', maxLength: 100000 },
+      }, ['kind', 'text']) } }, ['blocks']),
+      ({ docxBase64 }) => readDocument(docxBase64)),
+    capability('document.docx.extractText', 'Extract bounded plain text from an ordinary DOCX in an isolated parser worker.',
+      schema({ docxBase64: { type: 'string', minLength: 1, maxLength: 2800000 } }, ['docxBase64']),
+      schema({ text: { type: 'string', maxLength: 100000 } }, ['text']),
+      ({ docxBase64 }, context) => readDocxText(docxBase64, context?.signal)),
   ];
   return { manifest: { name: '@veil-runtime/capabilities-document', version: VERSION,
     description: 'Bounded document generation', capabilities: capabilities.map(item => item.name),

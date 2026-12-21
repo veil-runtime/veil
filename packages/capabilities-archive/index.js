@@ -1,12 +1,15 @@
 'use strict';
 const { zipSync, strToU8 } = require('fflate');
 const { inflateRawSync } = require('node:zlib');
+const { configuredRoot, extractToFilesystem } = require('./zip-extract-filesystem.js');
 const VERSION = '0.1.0';
 const MAX_BYTES = 750000;
+const MAX_COMPRESSION_RATIO = 1000;
 const pathSchema = { type: 'string', minLength: 1, maxLength: 1024 };
 const entrySchema = { type: 'object', additionalProperties: false, required: ['path', 'text'],
   properties: { path: pathSchema, text: { type: 'string', maxLength: 100000 } } };
 const entriesSchema = { type: 'array', maxItems: 100, items: entrySchema };
+const zipInput = { zipBase64: { type: 'string', minLength: 1, maxLength: 1000000 } };
 const schema = (properties, required) => ({ type: 'object', additionalProperties: false, properties, required });
 function safePath(name) {
   if (!name || name.length > 1024 || name.startsWith('/') || name.includes('\\') || name.includes('\0') ||
@@ -101,6 +104,9 @@ function extractText(encoded) {
       throw new Error('ZIP local and central entries differ');
     }
     if (uncompressed > MAX_BYTES - total) throw new Error('ZIP uncompressed byte limit exceeded');
+    if (method === 8 && uncompressed > compressed * MAX_COMPRESSION_RATIO) {
+      throw new Error('ZIP compression ratio limit exceeded');
+    }
     const source = zip.subarray(start, dataEnd);
     if (method === 0 && compressed !== uncompressed) throw new Error('Invalid stored ZIP size');
     const bytes = method === 0 ? source : inflateRawSync(source, { maxOutputLength: uncompressed + 1 });
@@ -122,7 +128,8 @@ function extractText(encoded) {
   if (end !== directoryOffset) throw new Error('ZIP local entry region invalid');
   return entries;
 }
-function createArchiveModule() {
+function createArchiveModule(config) {
+  const root = config?.root === undefined ? undefined : configuredRoot(config.root);
   const capabilities = [
     { name: 'archive.zip.createText', version: VERSION, description: 'Create a bounded ZIP from plain text entries.', risk: 'read',
       inputJsonSchema: schema({ entries: entriesSchema }, ['entries']),
@@ -136,7 +143,7 @@ function createArchiveModule() {
         return { zipBase64: Buffer.from(archive).toString('base64') };
       } },
     { name: 'archive.zip.extractText', version: VERSION, description: 'Extract bounded UTF-8 text entries from a strict ZIP subset.', risk: 'read',
-      inputJsonSchema: schema({ zipBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['zipBase64']),
+      inputJsonSchema: schema(zipInput, ['zipBase64']),
       outputJsonSchema: schema({ entries: entriesSchema }, ['entries']),
       async execute({ zipBase64 }, context) {
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
@@ -144,8 +151,34 @@ function createArchiveModule() {
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
         return { entries };
       } },
+    { name: 'archive.zip.inspectText', version: VERSION, description: 'List validated UTF-8 text entries and their decoded sizes from a strict ZIP subset.', risk: 'read',
+      inputJsonSchema: schema(zipInput, ['zipBase64']),
+      outputJsonSchema: schema({ entries: { type: 'array', maxItems: 100, items: schema({
+        path: pathSchema, byteLength: { type: 'integer', minimum: 0, maximum: MAX_BYTES },
+        characterLength: { type: 'integer', minimum: 0, maximum: 100000 },
+      }, ['path', 'byteLength', 'characterLength']) } }, ['entries']),
+      async execute({ zipBase64 }, context) {
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        const entries = extractText(zipBase64).map(({ path, text }) => ({
+          path, byteLength: Buffer.byteLength(text, 'utf8'), characterLength: text.length,
+        }));
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        return { entries };
+      } },
+    { name: 'archive.zip.extractFiles', version: VERSION, description: 'Extract bounded ZIP files into a configured Linux root without overwriting.', risk: 'write',
+      inputJsonSchema: schema({ zipBase64: { type: 'string', minLength: 1, maxLength: 2800000 },
+        destination: { type: 'string', minLength: 1, maxLength: 1024 } }, ['zipBase64', 'destination']),
+      outputJsonSchema: schema({ status: { type: 'string', enum: ['completed', 'partial'] },
+        createdFiles: { type: 'array', maxItems: 100, items: { ...pathSchema } },
+        createdDirectories: { type: 'array', maxItems: 100, items: { ...pathSchema } },
+        error: { type: 'string', maxLength: 2000 } }, ['status', 'createdFiles', 'createdDirectories', 'error']),
+      async execute({ zipBase64, destination }, context) {
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        return extractToFilesystem(zipBase64, root, destination, context?.signal);
+      } },
   ];
   return { manifest: { name: '@veil-runtime/capabilities-archive', version: VERSION,
-    capabilities: capabilities.map(item => item.name), operator: { minVersion: '1.1.0' } }, capabilities };
+    capabilities: capabilities.map(item => item.name), providerRequirements: ['Linux procfs and trusted host-configured root for archive.zip.extractFiles'],
+    operator: { minVersion: '1.1.0' } }, capabilities };
 }
 module.exports = { createArchiveModule };

@@ -1,0 +1,59 @@
+# Ecosystem completion: 33-work-package reconciliation
+
+This reconciles the candidate against every row of the 33-work-package ledger in [the execution record](ecosystem-completion-execution.md). The repository does not contain a verbatim copy of the original directive, so this matrix uses that ledger and its recorded acceptance prerequisites. Baseline `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` and historical evidence remain unchanged. **Implemented** means the code exists; **tested** means a stated local fixture passed; **qualified** means the evidence supports only the named environment and boundary. Assessment complete, deferred and blocked do not mean adoption complete.
+
+| WP | Objective | Disposition | Evidence and remaining acceptance work |
+| --- | --- | --- | --- |
+| 01 | Adopted baseline verification | Completed verification | PR #142 and baseline gates are recorded; fixed base is preserved and trusted ecosystem transition `ca254bd` is adopted. |
+| 02 | Ecosystem gap analysis | Completed assessment | Inventory and domain-by-domain utility, risk, ownership and qualification decisions are recorded. |
+| 03 | MySQL | Adopted within exact qualified scope | Eight operations passed disposable MySQL 8.4.13, rollback, role and closure tests. The approved driver boundary is hash-bound; managed MySQL/MariaDB remain unverified. |
+| 04 | Oracle | Adopted within exact qualified scope | Seven Thin-mode operations passed disposable Free Lite 23.26.4.0.0. Production and fixture sites remain independently scoped; other versions, Thick mode and host disposability remain unverified. |
+| 05 | SQL Server | Implemented locally | Eight operations passed disposable 2022 Developer tests. Remote unencrypted configuration is rejected. Other versions, Azure/auth modes and procedure output binds remain unverified. |
+| 06 | Database consistency | Completed assessment | Five providers use table allowlists and bound values. Provider-specific timeout, cancellation, transaction and host ownership differences are documented; live driver termination is unproven. |
+| 07 | Bounded workbook reading | Implemented and locally tested; compatibility partial | Strict and ordinary readers cover both Excel date epochs, shared strings, numeric cached formulas, and hostile ZIP/XML fixtures. ExcelJS and five independent CC0 corpus workbooks pass the stated expectations, including malformed parts and literal stale formula cache. Actual office-suite/version breadth remains unqualified. |
+| 08 | PDF text extraction | Implemented locally | Isolated native-text parsing passes PDFKit two-page, encrypted and over-limit fixtures and worker cancellation. Other PDF producers and worker fault paths remain unverified. |
+| 09 | Word/DOCX extraction | Implemented and locally tested; compatibility partial | Strict block and isolated plain-text readers pass a third-party DOCX library fixture, two Word-metadata Mammoth corpus fixtures, hostile ZIP/XML cases and worker cancellation. Wider Office/version behavior remains unqualified. |
+| 10 | Secure filesystem archive extraction | Implemented, tested and locally qualified on Linux | Bounded binary extraction under a trusted root rejects traversal, links, collisions and CRC errors, never overwrites and reports partial effects. Simulated directory relocation, disk-full and in-flight cancellation pass; the cancelled Core job is inconclusive and leaves its earlier file. Hostile post-check races, process termination and other OSs remain outside the guarantee. |
+| 11 | Structured data | Completed assessment | Existing data/XML/security coverage and reasons to defer generic YAML/schema work are documented. |
+| 12 | Filesystem | Completed assessment | Six Linux scoped operations qualified; new mutation/race policy remains a separate future prerequisite. |
+| 13 | HTTP/network | Completed assessment; fixture corrected | Eight operations and local transport tests exist. DNS-pinned egress and new protocols need host policy; the late-settlement fixture timer has been corrected without extending its limit and passed isolated and concurrent reruns. |
+| 14 | Communication | Completed assessment | Local SMTP qualified; hosted Slack/Teams/SMS compatibility belongs to WP-28. |
+| 15 | Storage/queues | Completed assessment | Host-backed contracts pass in-memory fixtures; real provider behavior belongs to WP-28. |
+| 16 | Developer services | Completed assessment | Local Git and loopback service evidence exists; hosted mutation compatibility belongs to WP-28. |
+| 17 | Intelligence/MCP | Completed assessment | Host-injected operations and fixed-tool adapter qualified; concrete host/tool compatibility belongs to WP-28. |
+| 18 | Additional domains | Completed assessment | Operations/security cover current utility; enterprise/cloud additions lack named API and fixtures. |
+| 19 | Core architectural completeness | Completed assessment | Public contracts, plan/router/runtime boundary, value-ownership ADRs, capacity and recovery were reviewed; no new locked-contract decision is justified. Legacy 1.0 aliases remain characterized. |
+| 20 | Lifecycle/concurrency | Partial | Deterministic capacity, cancellation and late-settlement tests pass; one eight-wide inert profile completed. Real provider concurrency and longer-lived measurement remain. |
+| 21 | Resource cleanup | Partial | Database pool/connection, HTTP body and filesystem handle paths reviewed; host-backed concrete-client cleanup matrix remains. |
+| 22 | Security/trust | Partial | New document ZIP CRC, entity-escaped external relationships, PDF encryption/page bounds and archive traversal/link/CRC/rename/disk-full cases pass locally; broader database and hostile filesystem concurrency review remain. |
+| 23 | Reliability/recovery | Partial | Durable reconciliation/idempotency tests and external-effect uncertainty are documented; concrete provider retry and interruption semantics remain. |
+| 24 | Performance | Partial | Short sequential, eight-wide, SQLite-backed and 256 KiB-input inert profiles completed; repeatable long-run and real-provider profiles remain. |
+| 25 | Independent contribution | Completed local qualification | Contributor suite and fresh packed consumer pass with new packages present. |
+| 26 | Compatibility | Partial | Node 24 Linux and disposable database versions are qualified. New-package macOS/Windows, managed providers and other Node/driver versions remain unverified. |
+| 27 | Operation matrix | Partial | All 115 static names match catalogue; installed contract evidence exists. Deeper live/provider and document compatibility cases remain marked precisely in matrix. |
+| 28 | External providers | Partial; environment dependent | Disposable PostgreSQL/MySQL/Oracle/SQL Server and loopback SMTP qualified. Hosted communication, storage, queues, developer APIs, managed databases and host tools require controlled accounts or compatible infrastructure. |
+| 29 | Cross-package workflows | Partial | Adopted workflows, database fixture flows, workbook-to-storage, and DOCX-to-ZIP-to-Linux-extraction pass with denial before write entry. Live Oracle/SQL Server composition remains environment dependent. |
+| 30 | Distribution | Completed local qualification | 20 packed consumers, 19/19 candidate release-manifest dry-run packs, and direct packed PDF/DOCX/ZIP execution pass. Publication is a separate decision. |
+| 31 | Dependencies/licences | Partial | Twelve production lockfile audits found zero advisories; new document/archive direct dependencies have licence metadata and their production audits pass. Full transitive source/licence and install-policy review remains. |
+| 32 | Catalogue/evidence | Completed local reconciliation | Generated catalogue has 19 official packages and 115 static operations; matrix matches exactly. |
+| 33 | Final qualification/adoption | Completed within qualified scope | Core check and governance suite pass; all three exact sites are adopted by `ca254bd`. Fixed-base quality still reports the three historical unresolved sites because `0546abf8` predates them. Hosted CI, broader provider/platform qualification and publication remain outside this completion. |
+
+## Execution order and genuine blockers
+
+WPs 07–10 now have bounded implementations beyond their strict subsets. Independent office-suite compatibility, larger hostile corpora, worker fault behavior and hostile filesystem rename behavior remain outside local qualification. WPs 20–24, 27, 29 and 31 contain independent local review or fixture work. WP-26 and the hosted portions of WP-28 require environments or accounts that are not established by local evidence.
+
+The first bounded contracts and hostile fixture requirements are specified in the historical [reader readiness](document-archive-reader-readiness.md) design gate. General bounded XLSX, PDF and DOCX readers and a Linux binary disk extractor now have local tests. Broader producer, platform and hostile-concurrency behavior remains outside qualification.
+
+The present governance checker reads trusted approvals from the **comparison-base** approval manifest (`tools/quality-governance.mjs`, `checkGovernance`). Base `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` predates all three database sites, so the fixed-base comparison intentionally retains three unresolved findings. ECO-1 through ECO-4 and the trusted transition `ca254bd` are complete within the reviewed scope; WP-33 remains limited by hosted-provider, platform and release-promotion evidence.
+
+## Security, ownership and qualification limits
+
+| Boundary | Confirmed local evidence | Remaining limit |
+| --- | --- | --- |
+| Core architecture | Public root/SDK, `ExecutionPlan`, router, `OperatorRuntime` admission, versioned value ownership, capacity, durability and recovery tests pass. | Legacy 1.0 value aliases are characterized; no new Core defect or locked-contract amendment is established. |
+| Database access | All five packages validate table identifiers and bind values. MySQL, Oracle and SQL Server disposable tests cover mutations, rollback, denial and closure. | Database roles, triggers/functions/procedures, transport settings and effects after cancellation remain host/provider concerns. No remote termination or exactly-once claim. |
+| Resource closure | SQLite handle, PostgreSQL/MySQL/Oracle/SQL Server pools, Oracle cursor/connection, filesystem handles and HTTP bodies have reviewed closure paths and local tests. | Host-injected storage, queue, communication, intelligence and MCP clients require concrete host closure tests after work settles. |
+| Archive and filesystem | Strict in-memory ZIP text limits and Linux binary disk extraction pass path/link/CRC, collision, simulated relocation, disk-full and cancellation tests. A governed workflow reports surviving partial effects. | The extraction root and ancestors must be trusted; hostile post-check rename races, process termination and cross-OS effects remain unqualified. |
+| HTTP/network | Origin checks, manual redirects, bounded bodies and cancellation fixtures pass; a fixture timer started too early and is now measured after release. | Origin allowlists do not pin DNS or routing; real hosted and long-run transport reliability are unverified. |
+| Performance/compatibility | One Node 24 Linux/x64 sequential, eight-wide, SQLite and large-input inert profile completed; package distribution passed Linux packed consumers. | Samples are short and provider-free. New database package behavior on Windows/macOS, other Node versions and managed services is unverified. |
+| External providers/workflows | Disposable PostgreSQL/MySQL/Oracle/SQL Server, loopback SMTP, five baseline workflows, live MySQL V2, Oracle/SQL Server fixture V2, bounded workbook, Linux archive-to-files and DOCX-to-ZIP-to-disk flows are recorded. | Hosted providers and live Oracle/SQL Server composition need controlled environments. Cross-platform disk extraction remains unqualified. |
