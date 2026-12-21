@@ -4,6 +4,8 @@ Checkpoint `98c62d1` is accepted as an intermediate engineering milestone.
 This report does not authorize merge, publication, version changes, trust
 advancement or release promotion.
 
+Qualification implementation candidate: `3659a9cbeee0ec1d45257a195d23d16b4ad170cb`.
+
 ## Governance review — retired evidence scanner site
 
 At the checkpoint, the scanner reported:

@@ -15,6 +15,7 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | Ecosystem governance proposal | `25ed412` |
 | Fixed comparison base | `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` |
 | Current worktree | `feature/ecosystem-governance-adoption-proposal` after trusted ecosystem transition `ca254bd`; planning baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` |
+| Qualification implementation candidate | `3659a9cbeee0ec1d45257a195d23d16b4ad170cb` — ownership convergence, durable PostgreSQL approval integration, opt-in TLS transport, independent qualification evidence and release classification |
 | Existing ecosystem gate | ECO-1 through ECO-4 approved for exact hashes and memberships; ECO-3 remains test-only and does not prove disposability; trusted transition `ca254bd` adopted |
 | Adopted v1.2 implementation baseline | `c7eb1f36710e9fa9148c3824a706968a7e0ae855` — reconciled planning package; follow-up ledger commit `32a38179abe3b69cc639f1daf273213949fa87b8` preserves the baseline scope |
 | Merge/publication/version authorization | None |
@@ -70,6 +71,7 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | `node --import tsx --test packages/runtime-*/test/*.test.ts integration/*.test.ts` | Passed: 17/17 | Package-owned and cross-package qualification is independently runnable outside the fixed Core context. |
 | `npm run check` | Passed: typecheck, 586/586 Core tests, build, packed consumer verification, repeat-pack integrity and production audit | Core/package gate remains green after ownership convergence. |
 | `npm run test:quality` | 244/245 before staged rename; failure was an unreadable old path in the unstaged index | The fixed context itself was not changed; the rename must be committed before the regression harness can read the candidate tree. |
+| `npm run test:quality` | Passed: 245/245 after the ownership convergence commit | Fixed `core-v1-hardening` membership, scanner strictness and adopted approvals remain unchanged. |
 | `npm run quality -- --base c7eb1f36710e9fa9148c3824a706968a7e0ae855` | Passed; source/test/harness deltas `0/0/0`, no unresolved current findings | Approved planning comparison remains unchanged by test ownership convergence. |
 | `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` | Historical fixed-base comparison reports only the three approved ecosystem-site identities as unresolved | Fixed comparison base and historical evidence remain preserved; no approval or scanner weakening occurred. |
 | `postgres-approval-cross-instance` | Passed real PostgreSQL 18 two-manager atomic consume, persisted state and reopen replay rejection | Durable approval integration is qualified for the PostgreSQL 18 profile. |
