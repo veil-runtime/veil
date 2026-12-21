@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const http = require('node:http');
 
 class ServiceError extends Error {
   constructor(code, status = 400) {
@@ -59,6 +60,7 @@ function createRuntimeService(options) {
   if (!Number.isSafeInteger(rateWindowMs) || rateWindowMs < 1 || !Number.isSafeInteger(maxRequestsPerWindow) || maxRequestsPerWindow < 1) throw new Error('Invalid service rate limits');
   const policy = options.policy;
   if (!policy || typeof policy.evaluate !== 'function') throw new Error('A policy composer is required');
+  const evidence = options.evidence;
   const active = new Map();
   const ownership = new Map();
   const requestTimes = new Map();
@@ -114,6 +116,7 @@ function createRuntimeService(options) {
         policyResult = await policy.evaluate({
           caller, job: { requestId: requestKey }, capability: { plan: request.plan },
           resource: { timeoutMs: request.timeoutMs },
+          ...(request.approvalReference ? { approval: { reference: request.approvalReference } } : {}),
           ...(deployment ? { deployment } : {}),
         });
       } catch {
@@ -160,10 +163,77 @@ function createRuntimeService(options) {
       entry.controller.abort(new Error('Execution cancelled'));
       return { requestId: request.requestId, cancelled: true };
     },
+    async readEvidence(request) {
+      const caller = await authenticate(request);
+      if (!evidence || typeof evidence.read !== 'function') throw new ServiceError('EVIDENCE_UNAVAILABLE', 503);
+      if (!request || typeof request.id !== 'string' || !request.id) throw new ServiceError('INVALID_REQUEST', 400);
+      if (!visible(caller, request.id)) throw new ServiceError('NOT_FOUND', 404);
+      const after = request.after === undefined ? -1 : Number(request.after);
+      const limit = request.limit === undefined ? 100 : Number(request.limit);
+      if (!Number.isSafeInteger(after) || after < -1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new ServiceError('INVALID_REQUEST', 400);
+      let records;
+      try { records = await evidence.read(request.id, after, limit); }
+      catch { throw new ServiceError('EVIDENCE_UNAVAILABLE', 503); }
+      return { records, truncated: records.length === limit, nextAfter: records.length ? records.at(-1).sequence : after };
+    },
     hashRequest(request) {
       return crypto.createHash('sha256').update(JSON.stringify(request)).digest('hex');
     },
   });
 }
 
-module.exports = { createRuntimeService, ServiceError };
+function createRuntimeHttpServer(options) {
+  if (!options || !options.service || typeof options.service.submit !== 'function' ||
+      typeof options.service.getJob !== 'function' || typeof options.service.listJobs !== 'function' ||
+      typeof options.service.cancel !== 'function') throw new Error('A runtime service is required');
+  const maxBodyBytes = options.maxBodyBytes ?? 1_048_576;
+  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 1 || maxBodyBytes > 16 * 1024 * 1024) throw new Error('Invalid HTTP body limit');
+  const service = options.service;
+  const server = http.createServer(async (request, response) => {
+    const send = (status, body) => {
+      const encoded = Buffer.from(JSON.stringify(body));
+      response.writeHead(status, { 'content-type': 'application/json', 'content-length': encoded.length, 'cache-control': 'no-store' });
+      response.end(encoded);
+    };
+    try {
+      const url = new URL(request.url ?? '/', 'http://veil.local');
+      const method = request.method ?? 'GET';
+      const headers = Object.freeze({ authorization: request.headers.authorization, 'x-request-id': request.headers['x-request-id'] });
+      const readBody = async () => {
+        const declared = request.headers['content-length'];
+        if (declared !== undefined && (!/^\d+$/.test(declared) || Number(declared) > maxBodyBytes)) throw new ServiceError('REQUEST_LIMIT_EXCEEDED', 413);
+        const chunks = []; let size = 0;
+        for await (const chunk of request) {
+          size += chunk.length;
+          if (size > maxBodyBytes) throw new ServiceError('REQUEST_LIMIT_EXCEEDED', 413);
+          chunks.push(chunk);
+        }
+        if (size === 0) return {};
+        try { const body = JSON.parse(Buffer.concat(chunks).toString('utf8')); return body && typeof body === 'object' && !Array.isArray(body) ? body : (() => { throw new ServiceError('INVALID_REQUEST', 400); })(); }
+        catch (error) { if (error instanceof ServiceError) throw error; throw new ServiceError('INVALID_REQUEST', 400); }
+      };
+      if (method === 'POST' && url.pathname === '/v1/jobs') {
+        const body = await readBody();
+        return send(201, await service.submit({ ...body, headers }));
+      }
+      if (method === 'POST' && url.pathname === '/v1/cancel') {
+        const body = await readBody();
+        return send(200, await service.cancel({ ...body, headers }));
+      }
+      if (method === 'GET' && url.pathname === '/v1/jobs') {
+        return send(200, { jobs: await service.listJobs({ filter: Object.fromEntries(url.searchParams), headers }) });
+      }
+      const evidenceMatch = /^\/v1\/jobs\/([^/]+)\/evidence$/.exec(url.pathname);
+      if (method === 'GET' && evidenceMatch) return send(200, await service.readEvidence({ id: decodeURIComponent(evidenceMatch[1]), after: url.searchParams.get('after') ?? undefined, limit: url.searchParams.get('limit') ?? undefined, headers }));
+      const match = /^\/v1\/jobs\/([^/]+)$/.exec(url.pathname);
+      if (method === 'GET' && match) return send(200, await service.getJob({ id: decodeURIComponent(match[1]), headers }));
+      return send(404, { error: 'NOT_FOUND' });
+    } catch (error) {
+      const status = error instanceof ServiceError ? error.status : 500;
+      return send(status, { error: error instanceof ServiceError ? error.code : 'SERVICE_UNAVAILABLE' });
+    }
+  });
+  return server;
+}
+
+module.exports = { createRuntimeService, createRuntimeHttpServer, ServiceError };

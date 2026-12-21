@@ -14,8 +14,9 @@ const { createRuntimeAdapter } = requireFromRoot('./packages/runtime-adapter/ind
 const { createPolicyComposer } = requireFromRoot('./packages/runtime-policy/index.js') as {
   createPolicyComposer(policies: unknown[], options?: { version?: string }): PolicyComposer;
 };
-const { createRuntimeService, ServiceError } = requireFromRoot('./packages/runtime-service/index.js') as {
+const { createRuntimeService, createRuntimeHttpServer, ServiceError } = requireFromRoot('./packages/runtime-service/index.js') as {
   createRuntimeService(options: unknown): RuntimeService;
+  createRuntimeHttpServer(options: unknown): import('node:http').Server;
   ServiceError: new (code: string, status?: number) => Error & { code: string; status: number };
 };
 
@@ -76,4 +77,58 @@ test('service projects failures safely and rejects caller exhaustion before disp
   await assert.rejects(() => service.submit({ requestId: 'two', plan: { version: '1.0', steps: [{ id: 's', capability: 'x' }] }, identity: 'alice' } as never), /RATE_LIMIT_EXCEEDED/);
   assert.deepEqual(calls, ['submit']);
   await assert.rejects(() => service.getJob({ id: 'job', identity: 'alice' } as never), /STORAGE_UNAVAILABLE/);
+});
+
+test('HTTP adapter exposes only bounded service operations', async () => {
+  const policy = { async evaluate() { return { decision: 'allow' as const }; } };
+  const service = createRuntimeService({
+    adapter: {
+      async submit() { return { id: 'http-job', status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return { id: 'http-job', status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async listJobs() { return []; },
+    }, policy,
+    authenticate: async (request: unknown) => {
+      const token = (request as { headers?: { authorization?: string } }).headers?.authorization;
+      if (token !== 'Bearer alice') throw new Error('bad token');
+      return { subject: 'alice' };
+    },
+  });
+  const server = createRuntimeHttpServer({ service });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const response = await fetch(`http://127.0.0.1:${address.port}/v1/jobs`, {
+    method: 'POST', headers: { authorization: 'Bearer alice', 'content-type': 'application/json' },
+    body: JSON.stringify({ requestId: 'http-1', plan: { version: '1.0', steps: [{ id: 's', capability: 'x' }] } }),
+  });
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).id, 'http-job');
+  const denied = await fetch(`http://127.0.0.1:${address.port}/v1/jobs`, { headers: { authorization: 'Bearer bob' } });
+  assert.equal(denied.status, 401);
+  await new Promise<void>(resolve => server.close(() => resolve()));
+});
+
+test('service cancellation and evidence reads enforce active ownership', async () => {
+  let entered!: () => void;
+  let release!: (value: string) => void;
+  const started = new Promise<void>(resolve => { entered = resolve; });
+  const pending = new Promise<string>(resolve => { release = resolve; });
+  const policy = { async evaluate() { return { decision: 'allow' as const }; } };
+  const runtime = new OperatorRuntime({ state: 'isolated' });
+  const name = 'service.cancel.fixture';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{ name, version: '1', risk: 'read', description: 'cancel', async execute() { entered(); return pending; } }] });
+  const adapter = createRuntimeAdapter(runtime);
+  const service = createRuntimeService({ adapter, policy, evidence: { async read() { return [{ sequence: 0 }]; } }, authenticate: async (request: unknown) => ({ subject: (request as { identity?: string }).identity ?? 'alice' }) });
+  const running = service.submit({ requestId: 'cancel-1', plan: { version: '1.0', steps: [{ id: 's', capability: name, input: {} }] }, identity: 'alice' } as never);
+  await started;
+  assert.deepEqual(await service.cancel({ requestId: 'cancel-1', identity: 'alice' } as never), { requestId: 'cancel-1', cancelled: true });
+  await assert.rejects(() => service.cancel({ requestId: 'cancel-1', identity: 'bob' } as never), /NOT_FOUND/);
+  const stopped = await running;
+  assert.equal(stopped.outcome, 'inconclusive');
+  const [job] = await service.listJobs({ identity: 'alice' } as never);
+  assert.deepEqual(await service.readEvidence({ id: job.id, identity: 'alice' } as never), { records: [{ sequence: 0 }], truncated: false, nextAfter: 0 });
+  await assert.rejects(() => service.readEvidence({ id: job.id, identity: 'bob' } as never), /NOT_FOUND/);
+  release('late');
+  await new Promise(resolve => setImmediate(resolve));
+  runtime.dispose();
 });

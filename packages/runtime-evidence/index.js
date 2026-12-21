@@ -81,8 +81,8 @@ function verifyEvidence(records, options = {}) {
   let predecessor = null;
   let terminalIndex = -1;
   let expectedProfile;
-  for (let index = 0; index < records.length; index++) {
-    const record = records[index];
+  let index = 0;
+  for (const record of records) {
     try {
       if (!record || typeof record !== 'object' || Array.isArray(record)) throw new Error('Record is not an object');
       if (record.sequence !== index) throw new Error('Sequence is not contiguous');
@@ -99,6 +99,7 @@ function verifyEvidence(records, options = {}) {
       } else if (record.completeness !== 'open') throw new Error('Non-terminal record has invalid completeness');
       predecessor = recordHash;
     } catch (error) { errors.push(`record ${index}: ${error instanceof Error ? error.message : 'invalid record'}`); }
+    index++;
   }
   if (terminalIndex !== -1 && terminalIndex !== records.length - 1) errors.push('Terminal record is not the final record');
   if (terminalIndex === -1) errors.push('Missing terminal record');
