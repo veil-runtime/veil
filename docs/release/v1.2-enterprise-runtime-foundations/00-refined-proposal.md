@@ -6,7 +6,7 @@ Status: **architectural refinement and discovery only**. The initiative is appro
 
 The existing ecosystem initiative remains separate. Its engineering checkpoint is `4618b3a`; the governance proposal is `25ed412`; the trusted ecosystem transition is `ca254bd`; and the fixed comparison base is `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`. ECO-1 through ECO-4 are approved for their exact reviewed hashes and memberships, with ECO-3 remaining test-only and subject to host disposability responsibilities. The v1.2 planning package is now reconciled and committed; implementation authorization remains separate. Candidate records cannot self-authorize sites.
 
-The exact v1.2 implementation baseline is reconciled planning-package commit `c8006ee24b44ef1ccd66cc58720b1706103cc83e`, based on trusted ecosystem transition `ca254bd`, the `v0.1.0-arch-lock` architecture and the fixed comparison base above. This baseline authorizes no implementation. The fixed base remains preserved historical evidence and must not be changed to make a later quality result pass.
+The exact v1.2 implementation baseline is reconciled planning-package commit `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, based on trusted ecosystem transition `ca254bd`, the `v0.1.0-arch-lock` architecture and the fixed comparison base above. This baseline authorizes no implementation. The fixed base remains preserved historical evidence and must not be changed to make a later quality result pass.
 
 ## Objective
 
@@ -26,7 +26,7 @@ Deliver a cohesive, extensible, language-independent governed execution infrastr
 
 | WP | Work package and intended boundary | Required outcome | Release disposition |
 | --- | --- | --- | --- |
-| WP-01 | Core integration boundary | Define the narrow adapter seams that let external packages submit work to `OperatorRuntime` without changing locked contracts or duplicating admission. | Required from baseline `c8006ee`; implementation authorization remains outstanding. |
+| WP-01 | Core integration boundary | Define the narrow adapter seams that let external packages submit work to `OperatorRuntime` without changing locked contracts or duplicating admission. | Required from baseline `c7eb1f3`; implementation authorization remains outstanding. |
 | WP-02 | Runtime service hosting | An independently consumable, language-independent service host and protocol adapter for submission, status, cancellation, approval references and evidence retrieval. Service code calls Core; it never calls a capability or provider directly. | Required; host compatibility is independently qualified. |
 | WP-03 | Policy composition package | Compose runtime, caller, optional host-defined organisational-boundary metadata, capability, resource, rate, cancellation and approval policies with deterministic precedence and fail-closed behavior. Policy metadata is not authority until evaluated by the runtime. Shared multi-tenant policy infrastructure is outside v1.2. | Required; policy semantics and conflict tests are independently qualified. |
 | WP-04 | Identity, ownership and authorization | Bind caller, job, submission, approval actor and evidence reader identities; enforce instance ownership and cross-caller access checks. Optional host-defined organisational boundaries are deployment metadata, not mandatory tenant identifiers. | Required; service-security gate. |

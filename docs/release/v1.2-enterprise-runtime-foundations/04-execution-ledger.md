@@ -14,9 +14,9 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | Ecosystem checkpoint | `4618b3a` |
 | Ecosystem governance proposal | `25ed412` |
 | Fixed comparison base | `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` |
-| Current worktree | `feature/ecosystem-governance-adoption-proposal` after trusted ecosystem transition `ca254bd`; planning baseline `c8006ee24b44ef1ccd66cc58720b1706103cc83e` |
+| Current worktree | `feature/ecosystem-governance-adoption-proposal` after trusted ecosystem transition `ca254bd`; planning baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` |
 | Existing ecosystem gate | ECO-1 through ECO-4 approved for exact hashes and memberships; ECO-3 remains test-only and does not prove disposability; trusted transition `ca254bd` adopted |
-| Adopted v1.2 implementation baseline | `c8006ee24b44ef1ccd66cc58720b1706103cc83e` — reconciled planning package; implementation not authorized |
+| Adopted v1.2 implementation baseline | `c7eb1f36710e9fa9148c3824a706968a7e0ae855` — reconciled planning package; implementation not authorized |
 | Merge/publication/version authorization | None |
 
 ## Work-package state
@@ -47,7 +47,7 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | 2026-12-21 | Enterprise architecture direction | Single-tenant deployments with authenticated caller identity, instance-owned state and explicit job ownership are in scope. Shared multi-tenant runtime support, mandatory tenant identifiers, tenant-aware persistence/provisioning and shared multi-tenant Core infrastructure are outside v1.2. RFC 8785 constrained canonical JSON, SHA-256 chains, optional Ed25519 checkpoints, host-owned trust, durable atomic approvals and Linux-first fail-closed isolation are approved in principle, subject to qualification. | Planning decisions are recorded in the exact v1.2 baseline; implementation authorization remains outstanding. |
 | 2026-12-21 | ECO-3 safeguard candidate | Added the fail-closed test-only guard requiring a valid configured forwarded port and `VEIL_ORACLE_DISPOSABLE=1`; invalid or unmarked configured targets are rejected. New fixture hash: `edf63f999e4d0e13c36293add24b3e7b9df873ca0dbbe3ea465cf770919e2317`; new site anchor: `beb04788a6c97b467c31fdb9e743ab6026dbc6ca956ee4d64685727e0ae0c6b0`. | Focused no-service and adversarial guard checks passed. Full unchanged qualification is intentionally not rerun; ECO-3 final approval remains requested. |
 | 2026-12-21 | ECO-5 trusted adoption | Applied and explicitly adopted the exact three scopes, three hash-bound contexts, three site approvals and corresponding inventory assertions, together with the approved ECO-3 guard, in commit `ca254bd`. | Post-transition quality with `ca254bd` as trust context passed with no unapproved execution references; fixed-base history remains unchanged. |
-| 2026-12-21 | v1.2 planning baseline | Reconciled and committed all eleven Enterprise Runtime Foundations work packages and their architecture, dependency, qualification, design and test records in `c8006ee24b44ef1ccd66cc58720b1706103cc83e`. | Exact implementation baseline is recorded; no implementation, package version, merge or publication authorization follows from the planning commit. |
+| 2026-12-21 | v1.2 planning baseline | Reconciled and committed all eleven Enterprise Runtime Foundations work packages and their architecture, dependency, qualification, design and test records in `c7eb1f36710e9fa9148c3824a706968a7e0ae855`. | Exact implementation baseline is recorded; no implementation, package version, merge or publication authorization follows from the planning commit. |
 | 2026-12-21 | v1.2 mandate | Scope approved in principle for refinement, discovery and planning; all eleven WPs retained. | WP-05/WP-08 remain conditional qualification items, not premature deferrals. |
 | 2026-12-21 | Authorization boundary | No locked-contract, implementation, version, merge, publication or release change authorized. | Planning baseline is established; implementation remains blocked pending separate authorization. |
 
@@ -77,7 +77,7 @@ This is the persistent initiative ledger. It records authorization, dependencies
 
 1. Review this proposal, decision register, dependency graph and qualification matrix with the maintainer.
 2. Refine the non-invasive design and test specifications in this directory.
-3. Use baseline `c8006ee24b44ef1ccd66cc58720b1706103cc83e` for the implementation authorization review.
+3. Use baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` for the implementation authorization review.
 4. Present the final eleven-work-package execution sequence and request separate implementation authorization; do not begin implementation before that authorization.
 
 No action in this ledger authorizes Enterprise Runtime Foundations implementation, package changes, merge, publication or release promotion. The ecosystem trusted transition is the separately authorized `ca254bd`.
