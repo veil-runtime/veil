@@ -7,6 +7,18 @@ const { OperatorRuntime } = require('../../../dist/index.js');
 const { unzipSync, strFromU8, zipSync, strToU8 } = require('fflate');
 const { createDocumentModule } = require('../index.js');
 
+test('independently packed XLSX reads shared strings, numeric cached formula values and multiple sheets', async () => {
+  const fixture = require('node:fs').readFileSync(require('node:path').join(__dirname, 'fixtures/python-general.xlsx')).toString('base64');
+  const runtime = host();
+  const job = await run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64: fixture });
+  assert.equal(job.status, 'completed');
+  assert.deepEqual(job.result.sheets.map(sheet => sheet.name), ['Sales', 'Totals']);
+  assert.deepEqual(job.result.sheets[0].rows[1], [
+    { kind: 'number', value: '7' }, { kind: 'number', value: '14' },
+  ]);
+  await runtime.dispose();
+});
+
 function host(authorizer = { async authorize() { return { decision: 'allow' }; } }) {
   const runtime = new OperatorRuntime({ state: 'isolated', authorizer });
   runtime.use(createDocumentModule());

@@ -192,13 +192,16 @@
         "document.pdf.readAsciiText",
         "document.xlsx.generateStrings",
         "document.xlsx.readInlineStrings",
+        "document.xlsx.readWorkbook",
         "document.docx.readText"
       ],
       "dynamicAdapter": false,
       "corePeer": ">=1.1.0 <2",
       "dependencies": {
         "fflate": "0.8.4",
-        "saxes": "6.0.0"
+        "read-excel-file": "9.3.30",
+        "saxes": "6.0.0",
+        "yauzl": "3.4.0"
       },
       "exports": {
         ".": {
@@ -210,8 +213,8 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-document-0.1.0.tgz",
-      "integrity": "sha512-wusSvQN9TTt8Piy/njqICYwmVTvEOEccRawTc9s0hIe2H2Q7/RbdtodL5Fzd3q5NcH3Ims3fZRZ92ljJc+nXDw==",
-      "bytes": 14955,
+      "integrity": "sha512-L1Igm1R7j6u8rCskGsPo+rzZMCSqzhrzTt9lqH2f3R6YYAzO1m4llU3HZmhm/Dji11S53uGA1U0ipidQ+Ph6Jw==",
+      "bytes": 16560,
       "files": [
         "LICENSE",
         "NOTICE",
@@ -223,7 +226,8 @@
         "office-xml.js",
         "package.json",
         "strict-zip-text.js",
-        "xlsx-inline-reader.js"
+        "xlsx-inline-reader.js",
+        "xlsx-reader.js"
       ]
     },
     {

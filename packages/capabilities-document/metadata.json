@@ -8,6 +8,7 @@
     "document.pdf.readAsciiText": { "effects": "none", "replaySafety": "safe" },
     "document.xlsx.generateStrings": { "effects": "none", "replaySafety": "safe" },
     "document.xlsx.readInlineStrings": { "effects": "none", "replaySafety": "safe" },
+    "document.xlsx.readWorkbook": { "effects": "none", "replaySafety": "safe" },
     "document.docx.readText": { "effects": "none", "replaySafety": "safe" }
   }
 }

@@ -2,7 +2,7 @@
 
 Bounded document generation and strict inline-string XLSX reading for Veil Core 1.1.x. Register
 `createDocumentModule()` explicitly with `OperatorRuntime.use`. The host owns
-authorization. All eight operations are deterministic and have no external
+authorization. All nine operations are deterministic and have no external
 effects or credentials.
 
 ```js
@@ -42,6 +42,15 @@ additional parts, macros and embedded objects are rejected. Cells are returned
 as literal text; formula-looking inline strings are not evaluated. The reader
 is qualified against the package writer and hostile local fixtures; general
 office-suite workbook compatibility is unverified.
+
+`document.xlsx.readWorkbook` accepts ordinary XLSX worksheets with shared
+strings, numeric and boolean cells, dates and cached formula values. It returns
+up to ten sheets, each with at most 1001 rows and 40 cells per row. Each cell
+has a kind and string value; formulas are never evaluated. ZIP input is capped
+at 2 MB and preflight limits entries and declared expansion before parsing.
+Unsupported or malformed workbooks fail. The independent Python ZIP fixture
+covers shared strings, numbers, a cached formula and two sheets; broader office
+compatibility and adversarial date fixtures remain unverified.
 
 `document.docx.readText` extracts bounded plain paragraphs, headings and
 rectangular tables from a three-part DOCX subset. It returns ordered blocks;

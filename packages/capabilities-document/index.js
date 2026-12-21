@@ -1,6 +1,7 @@
 'use strict';
 const { zipSync, strToU8 } = require('fflate');
 const { readWorkbook } = require('./xlsx-inline-reader.js');
+const { readGeneralWorkbook } = require('./xlsx-reader.js');
 const { readDocument } = require('./docx-text-reader.js');
 
 const VERSION = '0.1.0';
@@ -12,7 +13,7 @@ const capability = (name, description, inputJsonSchema, outputJsonSchema, execut
   name, version: VERSION, description, risk: 'read', inputJsonSchema, outputJsonSchema,
   async execute(input, context) {
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
-    const result = execute(input);
+    const result = await execute(input);
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
     return result;
   },
@@ -167,6 +168,17 @@ function createDocumentModule() {
         headers: { type: 'array', minItems: 1, maxItems: 20, items: short() },
         rows: { type: 'array', maxItems: 100, items: stringList(20) } }, ['sheetName', 'headers', 'rows']),
       ({ xlsxBase64 }) => readWorkbook(xlsxBase64)),
+    capability('document.xlsx.readWorkbook', 'Read bounded XLSX worksheets with ordinary cell values.',
+      schema({ xlsxBase64: { type: 'string', minLength: 1, maxLength: 3000000 } }, ['xlsxBase64']),
+      schema({ sheets: { type: 'array', minItems: 1, maxItems: 10, items: schema({
+        name: { type: 'string', maxLength: 100 }, rows: { type: 'array', maxItems: 1001, items: {
+          type: 'array', maxItems: 40, items: schema({
+            kind: { type: 'string', enum: ['text', 'number', 'boolean', 'date', 'blank'] },
+            value: { type: 'string', maxLength: 2000 },
+          }, ['kind', 'value']),
+        } },
+      }, ['name', 'rows']) } }, ['sheets']),
+      ({ xlsxBase64 }) => readGeneralWorkbook(xlsxBase64)),
     capability('document.docx.readText', 'Read plain paragraphs, headings and tables from a strict bounded DOCX subset.',
       schema({ docxBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['docxBase64']),
       schema({ blocks: { type: 'array', maxItems: 100, items: schema({
