@@ -1,6 +1,6 @@
 # Governance-only adoption proposal for three database execution sites
 
-Status: **proposal for independent maintainer review, not an approval or adoption**. This document is the only change on `feature/ecosystem-governance-adoption-proposal` relative to engineering checkpoint `194f84baf523b01d49c5419b76811c542a65098f`. It authorizes no execution site, does not change a scanner, approval manifest, inventory test or baseline, and does not request a package publication. The immutable comparison base remains `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`.
+Status: **proposal for independent maintainer review, not an approval or adoption**. This document is the only file difference on `feature/ecosystem-governance-adoption-proposal` relative to engineering checkpoint `f46e349a2a970aa6df6fdc9fab3a1d4241ec62d7`. It authorizes no execution site, does not change a scanner, approval manifest, inventory test or baseline, and does not request a package publication. The immutable comparison base remains `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`.
 
 ## Site-by-site review evidence
 
