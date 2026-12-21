@@ -1,6 +1,6 @@
 # @veil-runtime/capabilities-xml
 
-Three bounded XML operations for Veil Core 1.1.x. Register `createXmlModule()`
+Three bounded XML operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Register `createXmlModule()`
 explicitly; the host owns authorization. All operations are deterministic,
 `read` risk, and have no external effects.
 

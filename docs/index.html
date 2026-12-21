@@ -1393,6 +1393,7 @@ description: Independent tools for governed execution and expressive interfaces.
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="Veil home"><span class="mark" aria-hidden="true"></span>Veil</a>
     <div class="navlinks">
       <a href="{{ '/ecosystem.html' | relative_url }}">Ecosystem</a>
+      <a href="#v12-capabilities">v1.2 capabilities</a>
       <a href="{{ '/showcase/' | relative_url }}">UI Showcase</a>
       <a href="{{ '/playground/' | relative_url }}">Playground</a>
       <a href="#architecture">Architecture</a>
@@ -1503,7 +1504,21 @@ description: Independent tools for governed execution and expressive interfaces.
           <article class="card"><h3>Developer and operational tooling</h3><p>Wrap a status check or staging operation as a capability. Allow it only for the caller and target your host policy permits.</p></article>
           <article class="card"><h3>Human-approved actions</h3><p>Use your application's approval process to establish a trusted decision. Its authorizer checks that decision before allowing the requested action.</p></article>
         </div>
-        <p class="section-note"><strong>Demonstrated in repository examples:</strong> a deterministic echo, dependent plan steps and a policy that denies unauthorized production actions. Human approval is an application integration pattern; Core does not ship an approval inbox or approval workflow. Explore the <a href="{{ '/cookbook/deterministic-planning.html' | relative_url }}">deterministic example</a> and <a href="{{ '/cookbook/deny-production-action.html' | relative_url }}">production-denial example</a>.</p>
+        <p class="section-note"><strong>Demonstrated in repository examples:</strong> a deterministic echo, dependent plan steps and a policy that denies unauthorized production actions. The v1.2 candidate adds an optional approval package; the host still owns its review interface and trusted identity. Explore the <a href="{{ '/cookbook/deterministic-planning.html' | relative_url }}">deterministic example</a>, <a href="{{ '/cookbook/deny-production-action.html' | relative_url }}">production-denial example</a> and <a href="{{ '/getting-started/v1.2-candidate.html' | relative_url }}">v1.2 capability matrix</a>.</p>
+      </div>
+    </section>
+
+    <section id="v12-capabilities" aria-labelledby="v12-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">Combined v1.2 source candidate</p><h2 id="v12-title">Explore the work Veil can govern.</h2></div>
+          <p>Capabilities are independently packaged operations. They do not bypass Core authorization, and a package name does not imply every provider or file format has been qualified. Choose a workflow to see its boundaries.</p>
+        </div>
+        <div class="details technical-details">
+          <details><summary>Documents, spreadsheets, PDF and archives</summary><div class="technical-copy"><p>Compose a report, read a bounded workbook, process a PDF or DOCX in the supported operation profile, or create and inspect a strict in-memory ZIP. XML and data packages connect these steps. Parser limits and format coverage differ by operation; general HTML transformation and unrestricted ZIP extraction are outside the candidate.</p><p><a href="{{ '/getting-started/v1.2-candidate.html' | relative_url }}">Capability and qualification matrix</a> · <a href="https://github.com/veil-runtime/veil/tree/develop/examples/capability-ecosystem">Runnable source examples</a></p></div></details>
+          <details><summary>Databases and external systems</summary><div class="technical-copy"><p>Scoped SQLite and PostgreSQL operations join MySQL and Oracle profiles tested against named live servers. SQL Server has package and local workflow coverage without live-server qualification. HTTP, MCP, queue, object storage and communication operations depend on host-controlled endpoints, credentials and adapters.</p><p><a href="{{ '/getting-started/v1.2-candidate.html' | relative_url }}">See provider limits</a></p></div></details>
+          <details><summary>Approval, recovery and verifiable evidence</summary><div class="technical-copy"><p>Optional runtime packages compose deterministic deny-overrides policy, operation-bound single-use approval, durable PostgreSQL transitions, evidence-chain verification and host-owned Ed25519 signatures. A bounded authenticated HTTP service lets another language submit work; Python interoperability is qualified. Idempotency reservations cannot promise exactly-once external effects, and a signature does not prove that a provider completed its work.</p><p><a href="{{ '/getting-started/v1.2-candidate.html' | relative_url }}">Explore runtime profiles</a> · <a href="https://github.com/veil-runtime/veil/tree/develop/examples/runtime-foundations">Service example</a></p></div></details>
+        </div>
       </div>
     </section>
 
@@ -1532,7 +1547,7 @@ description: Independent tools for governed execution and expressive interfaces.
       <div class="wrap">
         <div class="section-head">
           <div><p class="kicker">Architecture and ecosystem</p><h2 id="architecture-title">Separate the decision from the authority to act.</h2></div>
-          <p>Reasoning and planning are modular inputs. Core receives plans and governs execution. Interfaces and experimental autonomous behaviour have their own product boundaries.</p>
+          <p>Reasoning and planning are modular inputs. Core receives plans and governs execution. The combined v1.2 candidate extends this boundary with optional capability and runtime packages; interfaces and experimental autonomous behaviour retain their own product boundaries.</p>
         </div>
         <div class="triad">
           <article class="card"><span class="number">Core</span><h3>Governed execution</h3><p>The runtime, capability and authorization model, plans, jobs and events. Independently usable without a model, UI or autonomous loop.</p></article>
@@ -1548,14 +1563,14 @@ description: Independent tools for governed execution and expressive interfaces.
     <section id="today" aria-labelledby="status-title">
       <div class="wrap">
         <div class="section-head">
-          <div><p class="kicker">Current status and roadmap</p><h2 id="status-title">A published Core. An experimental ecosystem.</h2></div>
+          <div><p class="kicker">Current status and roadmap</p><h2 id="status-title">Published Core and a qualified source candidate.</h2></div>
           <p>Core {{ site.data.core.version }} and UI 0.5.0 are published on npm. Core's fully qualified execution platform is Linux; UI 0.5.0 remains Developer Preview.</p>
         </div>
         <div class="roadmap">
           <article class="phase"><small>Published / Developer Preview</small><h3>UI 0.5.0</h3><p>Responsive Grid, interactive Tables, richer forms, host-driven Status phases and capability manifest v5. Works without Core.</p><a href="{{ '/ui.html' | relative_url }}">UI guide</a></article>
           <article class="phase current"><small>Published / Linux-qualified</small><h3>Core {{ site.data.core.version }}</h3><p>Governed capability registration, structural admission and terminal persistence. Cooperative cancellation, optional deadlines and per-instance capacity limits extend governed execution. Full native qualification remains outstanding on Windows and macOS.</p><a href="https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}">Release notes</a></article>
           <article class="phase"><small>Experimental / not Core releases</small><h3>Local planning and tools</h3><p>Ollama/Qwen planning is opt-in and can select incorrect work or time out. Sandbox, repository-task and browser capabilities are not published Core features.</p><a href="{{ '/guides/local-planning.html' | relative_url }}">Read local-planning limits</a></article>
-          <article class="phase"><small>Proposed</small><h3>Sandbox</h3><p>Potential execution isolation. No release or integration contract is announced. The <a href="{{ '/playground/' | relative_url }}">UI playground</a> is available now.</p></article>
+          <article class="phase"><small>Candidate / qualified profiles</small><h3>Combined v1.2</h3><p>Document, data, integration and workflow capabilities join policy, approvals, evidence, signing, persistence and a bounded service. Linux process isolation has restricted prerequisites and no successful network-confinement claim.</p><a href="{{ '/getting-started/v1.2-candidate.html' | relative_url }}">Explore capabilities and limits</a></article>
         </div>
         <p class="section-note" id="v030">Existing V1/V2 execution contracts are unchanged. <a href="{{ '/guides/migrate-to-execution-plan-v2.html' | relative_url }}">Review the opt-in V2 migration guide</a>.</p>
         <p class="section-note">Core {{ site.data.core.version }} cancellation is cooperative and cannot guarantee external rollback. Capacity limits apply per runtime instance. <a href="{{ '/ecosystem.html' | relative_url }}">Review product status and boundaries</a>.</p>

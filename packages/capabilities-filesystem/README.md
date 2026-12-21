@@ -1,6 +1,6 @@
 # @veil-runtime/capabilities-filesystem
 
-Confined Linux file operations for Veil Core 1.1.x. The host supplies an absolute,
+Confined Linux file operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. The host supplies an absolute,
 existing, real directory; the configured root and its ancestors are trusted.
 Linux procfs must be mounted. This package is trusted in-process code, not a
 hostile-code sandbox. It rejects traversal, symbolic links and hard-linked files,

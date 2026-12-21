@@ -38,7 +38,7 @@ Consumers import OperatorRuntime, types, createCapability SDK exports, and McpAd
 
 ## Determinism and governance
 
-Plans execute in array order, and capability lookup uses registered names and
+V1 plans execute in array order; V2 supports dependency-aware execution graphs with host-bounded concurrency. Capability lookup uses registered names and
 exact versions when supplied. These rules do not make capability results,
 external systems, or reasoning deterministic. Validation checks Veil's declared
 field contract; authorization applies the host's policy before invocation.
@@ -52,4 +52,4 @@ authorization remains separate.
 
 ## Current limits
 
-The registry is process-global, plan execution is linear, and the public package has no provider SDK or planner-registration API. See [execution lifecycle](execution-lifecycle.html) and [extension model](extension-model.html).
+The Core capability registry is process-global; capacity is runtime-instance scoped. Core has no public provider SDK or planner-registration API. Durable SQLite checkpoints and host-scoped idempotency reservations do not establish exactly-once external effects. Optional v1.2 packages add policy, approval, evidence, signing, service and PostgreSQL adapters within their [qualified profiles](../getting-started/v1.2-candidate.html). See [execution lifecycle](execution-lifecycle.html) and [extension model](extension-model.html).

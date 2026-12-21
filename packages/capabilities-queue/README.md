@@ -1,6 +1,6 @@
 # @veil-runtime/capabilities-queue
 
-Four bounded queue operations for Veil Core 1.1.x. The host injects a trusted
+Four bounded queue operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. The host injects a trusted
 provider, controls credentials and queue selection, and registers the module
 explicitly. The package carries no cloud SDK or credentials.
 
