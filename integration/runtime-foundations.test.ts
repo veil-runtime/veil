@@ -1,3 +1,4 @@
+// Cross-package integration qualification; not a Core contract test.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { createRequire } from 'node:module';

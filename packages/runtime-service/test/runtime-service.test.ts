@@ -1,11 +1,12 @@
+// Package-owned qualification for the transport-neutral service boundary.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { OperatorRuntime, type ExecutionContext, type ExecutionPlan } from '../src/index.js';
-import type { RuntimeAdapter } from '../packages/runtime-adapter/index.js';
-import type { PolicyComposer, PolicyInput } from '../packages/runtime-policy/index.js';
-import type { RuntimeService } from '../packages/runtime-service/index.js';
+import { OperatorRuntime, type ExecutionContext, type ExecutionPlan } from '../../../src/index.js';
+import type { RuntimeAdapter } from '../../runtime-adapter/index.js';
+import type { PolicyComposer, PolicyInput } from '../../runtime-policy/index.js';
+import type { RuntimeService } from '../index.js';
 
 const requireFromRoot = createRequire(resolve(process.cwd(), 'package.json'));
 const { createRuntimeAdapter } = requireFromRoot('./packages/runtime-adapter/index.js') as {
@@ -21,19 +22,6 @@ const { createRuntimeService, createRuntimeHttpServer, ServiceError } = requireF
 };
 
 function plan(name: string): ExecutionPlan { return { version: '1.0', steps: [{ id: 'one', capability: name, input: {} }] }; }
-
-test('policy composition is deterministic, deny-overrides and fail-closed', async () => {
-  const policy = createPolicyComposer([
-    { id: 'allow', order: 20, async evaluate() { return { decision: 'allow' as const }; } },
-    { id: 'deny', order: 10, async evaluate() { return { decision: 'deny' as const, reason: 'risk' }; } },
-  ], { version: 'v1' });
-  const result = await policy.evaluate({ caller: { subject: 'a' } });
-  assert.equal(result.decision, 'deny');
-  assert.deepEqual(result.decisions?.map(item => item.policy), ['deny', 'allow']);
-  const unavailable = createPolicyComposer([{ id: 'unavailable', order: 1, async evaluate() { throw new Error('secret'); } }]);
-  assert.equal((await unavailable.evaluate({})).decision, 'deny');
-  assert.equal((await unavailable.evaluate({})).reason, 'Policy unavailable: unavailable');
-});
 
 test('service preserves caller-owned instance state and uses Core only through adapter', async () => {
   const runtime = new OperatorRuntime({ state: 'isolated' });

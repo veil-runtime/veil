@@ -10,3 +10,9 @@ missing, expired, mismatched, revoked or already-consumed approval returns no
 record. Recovery records report state and never replay an uncertain external
 effect. Credentials and connection details remain host-owned and are not
 serialized into records.
+
+`createPostgresApprovalStore` adapts these operations to
+`@veil-runtime/runtime-approvals`. Multiple approval managers can share the
+provider; consumption remains atomic at the database boundary. PostgreSQL
+version, role privileges, TLS and deployment profile remain host qualification
+responsibilities.

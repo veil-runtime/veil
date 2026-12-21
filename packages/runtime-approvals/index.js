@@ -82,9 +82,11 @@ function createApprovalManager(options) {
         try { current = await options.policy.evaluate({ approval: record, caller: targetCaller, job: { id: record.jobId, stepId: record.stepId }, capability: { name: record.capability, risk: record.risk } }); }
         catch { throw new Error('Current policy unavailable'); }
         if (!current || current.decision !== 'allow' || current.policyDigest !== record.policyDigest) throw new Error('Approval is not authorized by current policy');
-        const consumed = { ...record, state: 'consumed', consumedAt: new Date().toISOString() };
-        await options.store.update(consumed);
-        return Object.freeze({ approvalId, jobId: record.jobId, stepId: record.stepId, operationDigest: record.operationDigest, policyDigest: record.policyDigest, consumedAt: consumed.consumedAt });
+        const consumed = typeof options.store.consume === 'function'
+          ? await options.store.consume({ approvalId, operationDigest: record.operationDigest, callerSubject: record.callerSubject, policyDigest: record.policyDigest })
+          : await options.store.update({ ...record, state: 'consumed', consumedAt: new Date().toISOString() });
+        if (!consumed) throw new Error('Approval is not usable');
+        return Object.freeze({ approvalId, jobId: record.jobId, stepId: record.stepId, operationDigest: record.operationDigest, policyDigest: record.policyDigest, consumedAt: consumed.consumedAt ?? new Date().toISOString() });
       });
     },
     async revoke(approvalId, actor) {

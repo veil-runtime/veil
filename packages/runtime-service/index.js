@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const http = require('node:http');
+const https = require('node:https');
 
 class ServiceError extends Error {
   constructor(code, status = 400) {
@@ -188,8 +189,14 @@ function createRuntimeHttpServer(options) {
       typeof options.service.cancel !== 'function') throw new Error('A runtime service is required');
   const maxBodyBytes = options.maxBodyBytes ?? 1_048_576;
   if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes < 1 || maxBodyBytes > 16 * 1024 * 1024) throw new Error('Invalid HTTP body limit');
+  if (options.tls !== undefined && (!options.tls || typeof options.tls !== 'object' || options.tls.key === undefined || options.tls.cert === undefined)) {
+    throw new Error('TLS key and certificate are required');
+  }
   const service = options.service;
-  const server = http.createServer(async (request, response) => {
+  const createServer = options.tls === undefined
+    ? handler => http.createServer(handler)
+    : handler => https.createServer(options.tls, handler);
+  const server = createServer(async (request, response) => {
     const send = (status, body) => {
       const encoded = Buffer.from(JSON.stringify(body));
       response.writeHead(status, { 'content-type': 'application/json', 'content-length': encoded.length, 'cache-control': 'no-store' });

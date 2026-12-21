@@ -1,10 +1,11 @@
+// Package-owned qualification for canonical evidence verification.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 const requireFromRoot = createRequire(resolve(process.cwd(), 'package.json'));
-const evidence = requireFromRoot('./packages/runtime-evidence/index.js') as typeof import('../packages/runtime-evidence/index.js');
+const evidence = requireFromRoot('./packages/runtime-evidence/index.js') as typeof import('../index.js');
 
 test('evidence canonicalization and verification accept a complete chain', () => {
   assert.equal(evidence.canonicalEvidence({ b: 2, a: 1 }), '{"a":1,"b":2}');

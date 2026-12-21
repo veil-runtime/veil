@@ -15,7 +15,10 @@ export interface RuntimeService {
   readEvidence(request: { id: string; after?: number; limit?: number }): Promise<{ records: readonly unknown[]; truncated: boolean; nextAfter: number }>;
   hashRequest(request: unknown): string;
 }
-export declare function createRuntimeHttpServer(options: { service: RuntimeService; maxBodyBytes?: number }): import('node:http').Server;
+export declare function createRuntimeHttpServer(options: {
+  service: RuntimeService; maxBodyBytes?: number;
+  tls?: { key: string | Buffer; cert: string | Buffer; [key: string]: unknown };
+}): import('node:http').Server;
 export declare class ServiceError extends Error { readonly code: string; readonly status: number; }
 export declare function createRuntimeService(options: {
   adapter: RuntimeAdapterLike;

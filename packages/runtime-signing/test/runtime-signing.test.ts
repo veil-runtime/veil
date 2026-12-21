@@ -1,3 +1,4 @@
+// Package-owned qualification for host-anchored Ed25519 verification.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { createRequire } from 'node:module';

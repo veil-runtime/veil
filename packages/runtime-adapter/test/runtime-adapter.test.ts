@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { OperatorRuntime, type CapabilityDescriptor, type ExecutionContext, type ExecutionPlan } from '../src/index.js';
-import type { RuntimeAdapter } from '../packages/runtime-adapter/index.js';
+// Package-owned qualification for the public adapter boundary.
+import { OperatorRuntime, type CapabilityDescriptor, type ExecutionContext, type ExecutionPlan } from '../../../src/index.js';
+import type { RuntimeAdapter } from '../index.js';
 
 const requireFromRoot = createRequire(resolve(process.cwd(), 'package.json'));
 const createRuntimeAdapter = requireFromRoot('./packages/runtime-adapter/index.js').createRuntimeAdapter as

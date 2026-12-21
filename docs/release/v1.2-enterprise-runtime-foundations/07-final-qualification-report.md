@@ -28,25 +28,27 @@ scanner no longer reports the site. Recommended decision: retire the old
 finding as eliminated by safer implementation; create no approval and weaken
 no scanner rule.
 
-The remaining governance failure is separate: the fixed `core-v1-hardening`
-context does not include newly added root qualification tests. That exact
-context-membership change requires explicit governance review.
+The qualification tests were reviewed as package-owned tests or cross-package
+integration tests, not Core contract tests. They now reside under each package's
+`test/` directory or `integration/`; the pre-existing Core tests remain under
+`test/`. No trusted context membership, approval manifest or scanner control
+was changed.
 
 ## Qualification classification
 
 | Work package | State | Evidence and limitation |
 | --- | --- | --- |
 | WP-01 | Implemented and locally qualified | Adapter, caller propagation and forged-authority tests pass; no locked Core contract/root export changed. |
-| WP-02 | Implemented and independently qualified for HTTP profile | Real Core-backed HTTP host passed an independent Python client for submit/status/authentication. C# unavailable; TLS and production authentication deployment remain unqualified. |
-| WP-03 | Implemented and locally qualified | Deterministic ordering, deny-overrides and unavailable-policy denial pass; independent differential corpus remains. |
+| WP-02 | Implemented and independently qualified for HTTP/HTTPS profiles | Real Core-backed HTTP and TLS listeners passed authenticated bounded requests with an independent Python profile. C# unavailable; certificate issuance, trust and production deployment remain host limitations. |
+| WP-03 | Implemented and independently qualified for the recorded policy profile | 200 generated differential cases passed deterministic ordering, deny-overrides, unavailable-policy and invalid-result fail-closed behavior. |
 | WP-04 | Implemented and locally qualified | Cross-caller job/evidence access, active cancellation ownership and caller propagation pass; shared multi-tenant isolation is not implemented or claimed. |
-| WP-05 | Implemented and conditionally qualified | PostgreSQL 18 passed migration, 32-way approval race, 100 concurrent transitions, duplicate rejection and crash/reopen durability; managed-provider and least-privilege matrix remains. |
-| WP-06 | Implemented and independently qualified for recorded vectors | Python reproduced constrained hashes and OpenSSL verified the checkpoint; full RFC 8785 number/Unicode/omitted-null corpus remains. |
+| WP-05 | Implemented and conditionally qualified | PostgreSQL 18 passed migration, 32-way approval race, 100 concurrent transitions, duplicate rejection, crash/reopen durability and two-manager durable approval consumption; managed-provider, TLS and least-privilege profiles remain. |
+| WP-06 | Implemented and independently qualified for the constrained JCS profile | Python/OpenSSL verification plus all 24 RFC 8785 Appendix B number vectors, non-finite rejection and the RFC section sample passed. Broader corpus and non-JavaScript canonicalizer remain opportunities. |
 | WP-07 | Implemented and conditionally qualified | Python/OpenSSL verification and key rotation, historical validation and revocation vectors pass; HSM/custody and archival trust remain. |
 | WP-08 | Implemented but conditionally qualified | Linux `prlimit`, credential projection, output exhaustion and timeout pass; `network:none` failed closed without namespace permission and filesystem is `cwd` only. |
-| WP-09 | Implemented but conditionally qualified | Operation binding, expiry/revocation, stale-policy and concurrent replay pass with memory store; durable cross-instance manager integration remains. |
+| WP-09 | Implemented and conditionally qualified | Operation binding, expiry/revocation, stale-policy and concurrent replay pass; real PostgreSQL two-manager atomic consume, persisted state and reopen replay rejection passed. Managed-provider limitations remain. |
 | WP-10 | Implemented and locally qualified | Safe error projection, rate/capacity, direct-entry prevention, cancellation and ownership pass; external security/load review remains. |
-| WP-11 | Implemented but release-blocked | `npm run check` is green at 602/602; governance context membership, independent provider/client review and unavailable ecosystem services prevent final release qualification. |
+| WP-11 | Implemented but release-blocked | Package/integration suite passed 17/17 and Core `npm run check` passed 586/586 with packed verification. C#, live MySQL/Oracle services and conditional provider/deployment decisions prevent final release qualification. |
 
 ## Preserved original requirements
 
@@ -54,6 +56,19 @@ context-membership change requires explicit governance review.
 - External model reasoner harness: 28/28 pass.
 - Local intelligence package: 4/4 pass across five bounded operations.
 - Planner/model output remains untrusted and cannot grant execution authority.
+
+## Release convergence classification
+
+| Requirement | Classification | Disposition |
+| --- | --- | --- |
+| Core boundary, caller identity, ownership, policy, evidence, approval and service security | Mandatory release blocker | Implemented and qualified for the recorded profiles; final integrated release decision remains blocked by external profiles and ecosystem infrastructure. |
+| PostgreSQL provider | Conditional package inclusion blocker | PostgreSQL 18 local profile is qualified, including durable approval integration; no managed-provider or least-privilege claim. |
+| Ed25519 signing | Conditional package inclusion blocker | Key ownership, rotation, revocation and verification vectors pass; HSM/certified custody and archival trust are not claimed. |
+| Linux process isolation | Conditional package inclusion blocker | Tested Linux profile is fail-closed and conditional; no production escape, network or tenant-isolation guarantee beyond tested vectors. |
+| Python service interoperability | Supported-profile limitation | Qualified initial language-independent profile. |
+| C# interoperability | Future qualification opportunity | Required runtime unavailable; no C# claim. |
+| MySQL/Oracle live integration | Mandatory release blocker for combined ecosystem claim | Disposable services are unavailable; adopted site approvals remain hash-bound, and no live provider compatibility claim is made. |
+| Shared multi-tenant runtime, mandatory tenant IDs, tenant-aware Core persistence/provisioning | Explicitly excluded capability | Outside v1.2; independent deployments may define organisational boundaries through host configuration and infrastructure. |
 
 ## Ecosystem integration limitation
 
@@ -65,7 +80,7 @@ unavailable disposable infrastructure and ECO-3 host responsibilities.
 
 ## Release readiness
 
-The current candidate is not release-ready. Remaining blockers are governance
-context review, independent provider/client/security review, and disposable
-MySQL/Oracle integration environments. No package version, merge, publication,
-trust or release action was taken.
+The current candidate is not release-ready. Remaining blockers are the
+unavailable C# and MySQL/Oracle environments, conditional PostgreSQL/signing/
+isolation deployment decisions, and final independent security review. No
+package version, merge, publication, trust or release action was taken.

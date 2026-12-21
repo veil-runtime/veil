@@ -96,12 +96,19 @@ function createPostgresPersistence(options) {
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)
         ON CONFLICT (approval_id) DO UPDATE SET data = EXCLUDED.data, state = EXCLUDED.state`, values);
     },
+    async getApproval(approvalId) {
+      const result = await query(`SELECT jsonb_set(data, '{state}', to_jsonb(state), true) AS data
+        FROM veil_runtime_approvals WHERE approval_id = $1`, [id(approvalId, 'approval id')]);
+      return result.rows[0]?.data;
+    },
     async consumeApproval(approvalId, operationDigest, callerSubject, policyDigest) {
       const result = await withClient(async client => {
         await client.query('BEGIN');
         try {
           const consumed = await client.query(`UPDATE veil_runtime_approvals
-            SET state = 'consumed'
+            SET state = 'consumed',
+                data = jsonb_set(jsonb_set(data, '{state}', '"consumed"'::jsonb, true),
+                  '{consumedAt}', to_jsonb(CURRENT_TIMESTAMP::text), true)
             WHERE approval_id = $1 AND operation_digest = $2 AND caller_subject = $3 AND policy_digest = $4
               AND state = 'usable' AND expires_at::timestamptz > CURRENT_TIMESTAMP
             RETURNING data`, [id(approvalId, 'approval id'), requiredText(operationDigest, 'operation digest'),
@@ -136,4 +143,17 @@ function createPostgresPersistence(options) {
   });
 }
 
-module.exports = { createPostgresPersistence, POSTGRES_MIGRATION: MIGRATION };
+function createPostgresApprovalStore(persistence) {
+  if (!persistence || typeof persistence.putApproval !== 'function' || typeof persistence.getApproval !== 'function' ||
+      typeof persistence.consumeApproval !== 'function') throw new Error('PostgreSQL persistence approval operations are required');
+  return Object.freeze({
+    async create(record) { await persistence.putApproval(record); return record; },
+    async get(approvalId) { return persistence.getApproval(approvalId); },
+    async update(record) { await persistence.putApproval(record); return record; },
+    async consume(input) {
+      return persistence.consumeApproval(input.approvalId, input.operationDigest, input.callerSubject, input.policyDigest);
+    },
+  });
+}
+
+module.exports = { createPostgresPersistence, createPostgresApprovalStore, POSTGRES_MIGRATION: MIGRATION };

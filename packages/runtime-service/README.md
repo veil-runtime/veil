@@ -11,3 +11,8 @@ The package does not import or dispatch capabilities, providers, registries or
 stores. Job ownership is instance-local and is not a shared multi-tenant
 facility. Independent deployments may supply deployment metadata in caller
 configuration; no tenant identifier or tenant provisioning is required.
+
+`createRuntimeHttpServer` uses plain HTTP by default for host-local or
+externally terminated deployments. Hosts may provide Node TLS key/certificate
+options for an HTTPS listener; certificate issuance, trust anchors, rotation,
+and network exposure remain host-owned deployment responsibilities.

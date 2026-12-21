@@ -2,6 +2,7 @@ export interface ApprovalStore {
   create(record: Record<string, unknown>): Promise<Record<string, unknown>>;
   get(id: string): Promise<Record<string, any> | undefined>;
   update(record: Record<string, unknown>): Promise<Record<string, unknown>>;
+  consume?(input: { approvalId: string; operationDigest: string; callerSubject: string; policyDigest: string }): Promise<Record<string, unknown> | undefined>;
   list?(): Promise<Record<string, unknown>[]>;
 }
 export interface ApprovalManager {
