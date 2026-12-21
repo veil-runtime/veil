@@ -1,4 +1,16 @@
 sections:
+  - title: Explore Core
+    pages:
+      - title: Core overview
+        url: /core/overview.html
+      - title: Capability explorer
+        url: /core/capabilities.html
+      - title: Business automation
+        url: /core/onboarding.html
+      - title: Recorded execution
+        url: /core/execution.html
+      - title: Engineering evidence
+        url: /core/evidence.html
   - title: Developer Docs
     home: true
     pages:
@@ -38,14 +50,6 @@ sections:
         url: /getting-started/first-runtime.html
       - title: Production Considerations
         url: /getting-started/production.html
-      - title: Veil v0.2.0
-        url: /getting-started/v0.2.0.html
-      - title: Veil v0.3.0
-        url: /getting-started/v0.3.0.html
-      - title: Veil Core v0.4.0 Release
-        url: /getting-started/v0.4.0.html
-      - title: Veil Core v1.0.0
-        url: /getting-started/v1.0.0.html
       - title: Veil Core v1.1.0
         url: /release/v1.1.0.html
       - title: v1.2 Candidate and Capability Matrix
@@ -176,3 +180,13 @@ sections:
         url: /contributing/releases.html
       - title: Website Build and Deployment
         url: /contributing/website.html
+  - title: Historical releases
+    pages:
+      - title: Veil v0.2.0
+        url: /getting-started/v0.2.0.html
+      - title: Veil v0.3.0
+        url: /getting-started/v0.3.0.html
+      - title: Veil Core v0.4.0 Release
+        url: /getting-started/v0.4.0.html
+      - title: Veil Core v1.0.0
+        url: /getting-started/v1.0.0.html

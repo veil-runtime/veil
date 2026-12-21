@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090c">
+<title>{{ page.title }} | Veil Core</title><meta name="description" content="{{ page.description | escape }}">
+<meta property="og:title" content="{{ page.title | escape }}"><meta property="og:description" content="{{ page.description | escape }}"><meta property="og:type" content="website"><meta property="og:url" content="{{ page.url | absolute_url }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}"><link rel="stylesheet" href="{{ '/assets/core/core.css' | relative_url }}">
+</head><body class="core-site"><a class="skip-link" href="#main-content">Skip to content</a>
+{% include core-header.html %}
+<main class="core-wrap core-article" id="main-content" tabindex="-1"><nav class="journey-nav" aria-label="Learning journey"><a href="{{ '/core/overview.html' | relative_url }}">01 Understand</a><a href="{{ '/core/capabilities.html' | relative_url }}">02 Explore</a><a href="{{ '/getting-started/five-minutes.html' | relative_url }}">03 Build</a></nav>
+<p class="eyebrow">Veil Core {{ site.data.core.version }}</p>
+{{ content | replace: '<pre', '<pre tabindex="0" role="region" aria-label="Code example"' }}
+</main><footer class="core-wrap core-footer"><a href="{{ '/core/evidence.html' | relative_url }}">Engineering evidence</a><a href="{{ '/developer.html' | relative_url }}">Full documentation</a><a href="https://github.com/veil-runtime/veil">Source on GitHub</a><span>Core {{ site.data.core.version }} · Linux-qualified</span></footer></body></html>

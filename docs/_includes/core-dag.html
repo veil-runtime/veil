@@ -1,0 +1,5 @@
+<figure class="diagram dag-diagram"><div class="diagram-heading"><span class="eyebrow">Dependency graph</span><span class="diagram-label">Host concurrency limit: 2</span></div>
+<div class="dag-root">Customer request <span>Application supplies the plan</span></div>
+<div class="dag-branches"><div class="dag-node" data-step="identity"><span class="node-index">01</span><strong>Check identity</strong><span class="node-state">Independent check</span></div><div class="dag-node" data-step="eligibility"><span class="node-index">02</span><strong>Check eligibility</strong><span class="node-state">Independent check</span></div></div>
+<div class="dag-join" aria-hidden="true"></div><div class="dag-node dag-result" data-step="summary"><span class="node-index">03</span><strong>Prepare summary</strong><span class="node-state">Waits for both checks</span></div>
+<figcaption>Independent checks may overlap. The summary enters only after both prerequisites succeed. All capability invocations pass runtime authorization.</figcaption></figure>

@@ -26,11 +26,14 @@ terminal persistence succeeds. Admission failures reject before execution; stora
 failures may reject after effects. Reconcile provider state before any retry.
 Events are best-effort observations, not a durable outbox or proof of persistence.
 
-Memory storage is process-local and aliases live objects. Set JOB_STORE=sqlite
-before importing Core to use cwd/data/operator.db. Hosts own directory permissions,
-backups and access control. SQLite JSON snapshots cannot preserve every V2 value.
-There is no public store injection, custom database path or recovery/resume API.
-Native better-sqlite3 must install and load even for memory mode.
+Memory storage is process-local and aliases live objects. An isolated runtime can
+opt into SQLite persistence with `persistence: { kind: 'sqlite', path }`. The host
+owns directory permissions, backups, access control and exclusive ownership across
+processes. `reconcileInterrupted()` classifies interrupted work and uncertain effects;
+it does not replay or resume actions. SQLite JSON snapshots do not guarantee round
+trips for arbitrary V1 values. There is no public custom store injection.
+Native better-sqlite3 must install and load even for memory mode. See the
+[durability contract](../reference/operator-runtime.html#optional-durable-execution-state-wp-06wp-07-development).
 
 ## Cancellation, deadlines and capacity
 

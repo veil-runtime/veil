@@ -6,8 +6,13 @@
   <meta name="theme-color" content="#08090c">
   <title>{{ page.title | default: site.title }} | {{ site.title }}</title>
   <meta name="description" content="{{ page.description | default: site.description | default: 'Veil developer documentation' | escape }}">
+  <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
+  <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="stylesheet" href="{{ '/assets/docs.css' | relative_url }}">
+
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,7 +39,7 @@
     <nav class="site-nav" aria-label="Main navigation">
       <a class="brand" href="{{ '/' | relative_url }}"><span class="mark"></span>Veil</a>
       <div class="nav-links">
-        <a href="{{ '/getting-started/evaluate.html' | relative_url }}">Evaluate</a>
+        <a href="{{ '/core/overview.html' | relative_url }}">Explore Core</a>
         <a href="{{ '/developer.html' | relative_url }}">Developer docs</a>
         <a href="https://github.com/veil-runtime/veil">GitHub</a>
       </div>
@@ -62,7 +67,9 @@
           <span aria-current="page">{{ current.title }}</span>
         </nav>
       {% endif %}
-      {% if page.product == 'ui' %}
+      {% if current_section.title == 'Historical releases' %}
+      <p class="version-note">Historical release documentation. For current Core {{ site.data.core.version }}, use the <a href="{{ '/core/capabilities.html' | relative_url }}">capability explorer</a> and current reference.</p>
+      {% elsif page.product == 'ui' %}
       <p class="version-note">Veil UI <strong>0.5.0</strong> is published on npm with Developer Preview maturity.</p>
       {% elsif page.product == 'ecosystem' %}
       <p class="version-note">Core {{ site.data.core.version }} and UI 0.5.0 are versioned independently. Check npm for Core availability. Emergence is experimental; Sandbox is proposed; the UI playground is available.</p>
