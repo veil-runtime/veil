@@ -51,7 +51,7 @@ The persistence SPI should expose bounded operations for job transitions, approv
 
 ## Process isolation boundary
 
-The isolation provider must declare a profile before execution: executable/runtime identity, IPC schema, environment and credential projection, filesystem roots, network policy, CPU/memory/process/time limits, cancellation/termination behavior and retained evidence. A failed isolation setup must deny execution; it must not transparently fall back to in-process execution. The profile must state whether it protects against accidental faults, malicious capability code, tenant escape or only operational crashes.
+The isolation provider must declare a profile before execution: executable/runtime identity, IPC schema, environment and credential projection, filesystem roots, network policy, CPU/memory/process/time limits, cancellation/termination behavior and retained evidence. A failed isolation setup must deny execution; it must not transparently fall back to in-process execution. The profile must state whether it protects against accidental faults, malicious capability code, optional host-defined organisational-boundary escape or only operational crashes; it must not claim shared multi-tenant isolation for v1.2.
 
 ## Evidence retrieval and service security
 

@@ -24,6 +24,6 @@ Status: **architecture directions approved in principle; no implementation autho
 2. Qualify RFC 8785 constrained canonical JSON, SHA-256 chains, Ed25519 checkpoints and host-owned key lifecycle.
 3. Implement service identity, caller authentication, instance-owned job ownership and cross-caller authorization without mandatory tenant identifiers or shared multi-tenant Core infrastructure.
 4. Define and qualify the Linux-first OS-enforced process-isolation threat model.
-5. Review the exact planning baseline, work-package sequence and package boundaries, then separately authorize implementation.
+5. Review exact planning baseline `c8006ee24b44ef1ccd66cc58720b1706103cc83e`, work-package sequence and package boundaries, then separately authorize implementation.
 
 None of these prepared entries changes a locked contract. If implementation requires changing `ExecutionPlan`, `OperatorRuntime`, `Capability`, public job/result/event contracts or package-root exports beyond existing additive authority, stop and request a new maintainer architecture decision.
