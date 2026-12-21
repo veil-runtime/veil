@@ -13,6 +13,7 @@
     "@veil-runtime/capabilities-intelligence",
     "@veil-runtime/capabilities-mcp",
     "@veil-runtime/capabilities-mysql",
+    "@veil-runtime/capabilities-oracle",
     "@veil-runtime/capabilities-object-storage",
     "@veil-runtime/capabilities-operations",
     "@veil-runtime/capabilities-postgres",
@@ -464,6 +465,45 @@
       ]
     },
     {
+      "name": "@veil-runtime/capabilities-oracle",
+      "version": "0.1.0",
+      "staticOperations": [
+        "oracle.connection.validate",
+        "oracle.tables.list",
+        "oracle.columns.list",
+        "oracle.rows.select",
+        "oracle.rows.insert",
+        "oracle.rows.batchInsert",
+        "oracle.procedures.call"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "oracledb": "26.1.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-oracle-0.1.0.tgz",
+      "integrity": "sha512-KL7MPuQ0xQAljp9Eaz2gBkpGAadBdrT1NbM2Iypgvo3XisW8cVAJEFyYsgESEkWbblObd5mVoVL27EnTqjwSIA==",
+      "bytes": 10298,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
       "name": "@veil-runtime/capabilities-postgres",
       "version": "0.1.0",
       "staticOperations": [
@@ -633,8 +673,8 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-sqlserver-0.1.0.tgz",
-      "integrity": "sha512-G4w03pGc44VGKQ7NJb9Za4ekYA4Sq3jZwnQ+2SxSGaYy5cUrUp63SD1xlS5nTw0EiC/3aP5q7pa4nm2aUbZAkQ==",
-      "bytes": 9666,
+      "integrity": "sha512-PEJLj1z2izXKx/W6OUQlluRDbqAm9vDQlXj07qeogb4OMANb/Ol1Dt8ZnqbTClS+0GWKi5CsDTDzPEE9SLseIA==",
+      "bytes": 9725,
       "files": [
         "LICENSE",
         "NOTICE",

@@ -25,6 +25,7 @@ const packages = [
   { directory: 'packages/capabilities-mcp', name: '@veil-runtime/capabilities-mcp', factory: 'createMcpModule' },
   { directory: 'packages/capabilities-postgres', name: '@veil-runtime/capabilities-postgres', factory: 'createPostgresModule' },
   { directory: 'packages/capabilities-mysql', name: '@veil-runtime/capabilities-mysql', factory: 'createMysqlModule' },
+  { directory: 'packages/capabilities-oracle', name: '@veil-runtime/capabilities-oracle', factory: 'createOracleModule' },
   { directory: 'packages/capabilities-sqlserver', name: '@veil-runtime/capabilities-sqlserver', factory: 'createSqlServerModule' },
   { directory: 'examples/external-contributor', name: '@example/veil-capability', factory: 'createContributorModule' },
 ];
@@ -105,6 +106,10 @@ try {
     '      async listTables() { return []; }, async listColumns() { return []; }, async select() { return []; },',
     '      async insert() { return { changes: 1 }; }, async batchInsert() { return { changes: 1 }; },',
     '      async update() { return { changes: 1 }; }, async delete() { return { changes: 1 }; } } :',
+    '    entry.factory === "createOracleModule" ? { async validate() { return { connected: true }; },',
+    '      async listTables() { return []; }, async listColumns() { return []; }, async select() { return []; },',
+    '      async insert() { return { changes: 1 }; }, async batchInsert() { return { changes: 1 }; },',
+    '      async callProcedure() { return { outputs: {} }; } } :',
     '    entry.factory === "createSqlServerModule" ? { async validate() { return { connected: true }; },',
     '      async listTables() { return []; }, async listColumns() { return []; }, async select() { return []; },',
     '      async insert() { return { changes: 1 }; }, async batchInsert() { return { changes: 1 }; },',

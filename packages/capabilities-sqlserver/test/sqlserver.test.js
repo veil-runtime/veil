@@ -29,6 +29,8 @@ test('module, catalogue and risk labels match eight public operations', () => {
   assert.throws(() => createSqlServerModule({}), /provider/);
   assert.throws(() => createSqlServerProvider({ ...connection, allowedTables: ['orders; DROP TABLE secret'] }), /identifier/);
   assert.throws(() => createSqlServerProvider({ ...connection, server: 'remote.example', allowedTables: ['orders'] }), /loopback/);
+  assert.throws(() => createSqlServerProvider({ ...connection, server: 'remote.example', encrypt: false,
+    trustServerCertificate: false, allowedTables: ['orders'] }), /Unencrypted/);
 });
 test('denial and invalid input prevent provider entry; failures publish no result', async () => {
   for (const [capability, method, input] of cases) {

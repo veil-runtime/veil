@@ -27,7 +27,8 @@ Cancellation is checked before dispatch and between batch statements; it does
 not prove termination of an in-flight request. Commit errors and late cancel
 can leave remote effects uncertain. There are no automatic retries or
 exactly-once guarantees. `trustServerCertificate` is permitted only for
-loopback qualification; remote deployments should use verified TLS.
+loopback qualification. Disabling encryption is also restricted to loopback;
+remote deployments should use verified TLS.
 
 Stored procedures and output parameters are deferred until a host-approved
 procedure allowlist, effect classification and result schema are qualified.

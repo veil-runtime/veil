@@ -28,6 +28,9 @@ function createSqlServerProvider(options) {
   if (options.trustServerCertificate === true && !['127.0.0.1', '::1', 'localhost'].includes(options.server)) {
     throw new Error('Unverified SQL Server certificate is permitted only for loopback qualification');
   }
+  if (options.encrypt === false && !['127.0.0.1', '::1', 'localhost'].includes(options.server)) {
+    throw new Error('Unencrypted SQL Server connections are permitted only for loopback qualification');
+  }
   const pool = new sql.ConnectionPool({ server: options.server, port: options.port, database: options.database,
     user: options.user, password: options.password, options: { encrypt: options.encrypt !== false,
       trustServerCertificate: options.trustServerCertificate === true },
