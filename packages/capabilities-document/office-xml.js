@@ -40,4 +40,21 @@ function exact(node, name, children, attributes) {
   }
   return node;
 }
-module.exports = { parseXml, exact };
+function inspectRelationships(xml) {
+  if (xml.length > 100000) throw new Error('Office relationship part limit exceeded');
+  const parser = new SaxesParser({ xmlns: false });
+  let nodes = 0;
+  parser.on('doctype', () => { throw new Error('Office relationship DTD is forbidden'); });
+  parser.on('opentag', tag => {
+    if (++nodes > 500 || Object.keys(tag.attributes).length > 20) throw new Error('Office relationship structure limit exceeded');
+    if (tag.name.split(':').at(-1) !== 'Relationship') return;
+    const mode = tag.attributes.TargetMode;
+    const target = tag.attributes.Target;
+    if ((mode && mode !== 'Internal') || typeof target !== 'string' ||
+        /^[A-Za-z][A-Za-z0-9+.-]*:/.test(target) || target.startsWith('//') || target.includes('\\')) {
+      throw new Error('External or unsupported Office relationship');
+    }
+  });
+  parser.write(xml).close();
+}
+module.exports = { parseXml, exact, inspectRelationships };

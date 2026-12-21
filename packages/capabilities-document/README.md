@@ -49,7 +49,8 @@ up to ten sheets, each with at most 1001 rows and 40 cells per row. Each cell
 has a kind and string value; formulas are never evaluated. ZIP input is capped
 at 2 MB and preflight limits entries and declared expansion before parsing.
 Unsupported or malformed workbooks fail. The independent Python ZIP fixture
-covers shared strings, numbers, a cached formula and two sheets; broader office
+covers shared strings, numbers, a cached formula and two sheets. An ExcelJS
+workbook covers styled dates, booleans and multiple sheets; office-suite
 compatibility remains unverified. Styled date cells are returned as UTC ISO
 timestamps; unstyled serials remain numbers. Local adversarial fixtures cover
 duplicate paths, external relationships, active parts, DTDs and expansion bounds.
@@ -57,14 +58,17 @@ duplicate paths, external relationships, active parts, DTDs and expansion bounds
 `document.pdf.readText` extracts native page text with PDF.js in a worker with
 a three-second deadline and 64 MiB old-generation heap limit. Input is capped
 at 2 MB, output at 20 pages and 100000 characters. It does not OCR scanned
-pages, render annotations or execute document actions. PDF text order follows
+pages, render annotations or execute document actions. PDFKit fixtures cover
+two pages, encrypted input and the 20-page ceiling. PDF text order follows
 the parser's page text items and may differ from visual reading order.
 
 `document.docx.extractText` uses Mammoth in an isolated worker after ZIP
 preflight. It accepts at most 2 MB compressed input, 200 entries and 8 MB
 declared expansion, and returns at most 100000 plain-text characters. External
 relationships, macros, embedded objects, DTDs and links are rejected. It does
-not preserve layout or rich formatting.
+not preserve layout or rich formatting. A third-party DOCX library fixture
+covers headings, paragraphs and table text; office-suite compatibility remains
+unverified.
 
 `document.docx.readText` extracts bounded plain paragraphs, headings and
 rectangular tables from a three-part DOCX subset. It returns ordered blocks;

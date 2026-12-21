@@ -6,6 +6,15 @@ const { test } = require('node:test');
 const { OperatorRuntime } = require('../../../dist/index.js');
 const { unzipSync, strFromU8, zipSync, strToU8 } = require('fflate');
 const { createDocumentModule } = require('../index.js');
+const { readPdfText } = require('../pdf-reader.js');
+const { readDocxText } = require('../docx-reader.js');
+function corruptCentralCrc(bytes) {
+  const copy = Buffer.from(bytes);
+  const central = copy.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
+  assert.ok(central >= 0);
+  copy.writeUInt32LE((copy.readUInt32LE(central + 16) ^ 1) >>> 0, central + 16);
+  return copy.toString('base64');
+}
 
 test('independently packed XLSX reads shared strings, numeric cached formula values and multiple sheets', async () => {
   const fixture = require('node:fs').readFileSync(require('node:path').join(__dirname, 'fixtures/python-general.xlsx')).toString('base64');
@@ -50,9 +59,11 @@ test('ordinary XLSX reader converts styled dates and rejects hostile workbooks',
     { ...dated, 'xl/externalLinks/link1.xml': '<link/>' },
     { ...dated, 'xl/vbaProject.bin': 'macro' },
     { ...dated, '_rels/.rels': dated['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="External" Target="https://example.com"/></Relationships>') },
+    { ...dated, '_rels/.rels': dated['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="Ex&#116;ernal" Target="https://example.com"/></Relationships>') },
     { ...dated, 'XL/WORKBOOK.XML': dated['xl/workbook.xml'] },
     { ...dated, 'xl/styles.xml': ' '.repeat(2000001) },
   ]) assert.equal((await read(encoded(parts))).status, 'failed');
+  assert.equal((await read(corruptCentralCrc(Buffer.from(encoded(dated), 'base64')))).status, 'failed');
   assert.equal((await read(encoded(dated).slice(0, -4))).status, 'failed');
   await runtime.dispose();
 });
@@ -227,6 +238,44 @@ test('isolated DOCX reader extracts ordinary text and rejects active or external
     { ...parts, 'word/vbaProject.bin': 'macro' },
     { ...parts, 'word/document.xml': parts['word/document.xml'].replace('<w:body>', '<!DOCTYPE w:body><w:body>') },
     { ...parts, '_rels/.rels': parts['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="External" Target="https://example.com"/></Relationships>') },
+    { ...parts, '_rels/.rels': parts['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="Ex&#116;ernal" Target="https://example.com"/></Relationships>') },
   ]) assert.equal((await read(encoded(files))).status, 'failed');
+  assert.equal((await read(corruptCentralCrc(original))).status, 'failed');
   await runtime.dispose();
+});
+
+test('independent document libraries produce compatible workbook, multipage PDF and DOCX text', async () => {
+  const runtime = host();
+  const fixture = name => fs.readFileSync(path.join(__dirname, 'fixtures', name)).toString('base64');
+  const workbook = await run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64: fixture('exceljs-dates.xlsx') });
+  assert.equal(workbook.status, 'completed');
+  assert.deepEqual(workbook.result.sheets.map(sheet => sheet.name), ['Calendar', 'Notes']);
+  assert.deepEqual(workbook.result.sheets[0].rows[1], [
+    { kind: 'date', value: '2024-01-01T00:00:00.000Z' },
+    { kind: 'number', value: '42' },
+    { kind: 'boolean', value: 'true' },
+  ]);
+  const pdf = await run(runtime, 'document.pdf.readText', { pdfBase64: fixture('pdfkit-two-pages.pdf') });
+  assert.equal(pdf.status, 'completed');
+  assert.equal(pdf.result.pages.length, 2);
+  assert.match(pdf.result.pages[0], /Independent first page/);
+  assert.match(pdf.result.pages[1], /Independent second page/);
+  assert.equal((await run(runtime, 'document.pdf.readText', { pdfBase64: fixture('pdfkit-21-pages.pdf') })).status, 'failed');
+  assert.equal((await run(runtime, 'document.pdf.readText', { pdfBase64: fixture('pdfkit-encrypted.pdf') })).status, 'failed');
+  const word = await run(runtime, 'document.docx.extractText', { docxBase64: fixture('docx-library.docx') });
+  assert.equal(word.status, 'completed');
+  assert.match(word.result.text, /Independent report/);
+  assert.match(word.result.text, /Alpha and beta/);
+  assert.match(word.result.text, /One/);
+  await runtime.dispose();
+});
+
+test('isolated document parser workers settle promptly after cancellation', async () => {
+  const fixture = name => fs.readFileSync(path.join(__dirname, 'fixtures', name)).toString('base64');
+  for (const [reader, name] of [[readPdfText, 'pdfkit-two-pages.pdf'], [readDocxText, 'docx-library.docx']]) {
+    const controller = new AbortController();
+    const pending = reader(fixture(name), controller.signal);
+    setTimeout(() => controller.abort(), 10);
+    await assert.rejects(pending, /Operation cancelled/);
+  }
 });

@@ -68,6 +68,37 @@ test('filesystem extraction writes bounded binary files, reports partial effects
   const link = await run(zipSync({ 'link/escape': strToU8('x') }));
   assert.equal(link.status, 'failed');
   await assert.rejects(() => fs.stat(path.join(outside, 'escape')));
+  await fs.mkdir(path.join(root, 'destination/race'));
+  const originalOpen = fs.open;
+  let moved = false;
+  try {
+    fs.open = async (...args) => {
+      const handle = await originalOpen(...args);
+      if (!moved && String(args[0]).endsWith('/race')) {
+        moved = true;
+        await fs.rename(path.join(root, 'destination/race'), path.join(outside, 'moved'));
+      }
+      return handle;
+    };
+    assert.equal((await run(zipSync({ 'race/escape': strToU8('x') }))).status, 'failed');
+  } finally { fs.open = originalOpen; }
+  await assert.rejects(() => fs.stat(path.join(outside, 'moved/escape')));
+  try {
+    fs.open = async (...args) => {
+      const handle = await originalOpen(...args);
+      if (String(args[0]).endsWith('/disk.txt')) {
+        handle.writeFile = async bytes => {
+          await handle.write(bytes.subarray(0, 1));
+          throw Object.assign(new Error('disk full'), { code: 'ENOSPC' });
+        };
+      }
+      return handle;
+    };
+    const disk = await run(zipSync({ 'before.txt': strToU8('before'), 'disk.txt': strToU8('disk') }));
+    assert.equal(disk.result.status, 'partial');
+    assert.deepEqual(disk.result.createdFiles, ['before.txt']);
+  } finally { fs.open = originalOpen; }
+  await assert.rejects(() => fs.stat(path.join(root, 'destination/disk.txt')));
   await host.dispose();
   const denied = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'deny' }; } } });
   denied.use(createArchiveModule({ root }));

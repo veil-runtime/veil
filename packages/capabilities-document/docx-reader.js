@@ -2,6 +2,11 @@
 const yauzl = require('yauzl');
 const { Worker } = require('node:worker_threads');
 const path = require('node:path');
+const { inspectRelationships } = require('./office-xml.js');
+const crcTable = Array.from({ length: 256 }, (_, value) => {
+  for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xEDB88320 ^ (value >>> 1) : value >>> 1;
+  return value >>> 0;
+});
 
 function preflight(bytes) {
   return new Promise((resolve, reject) => {
@@ -28,20 +33,26 @@ function preflight(bytes) {
         zip.openReadStream(entry, (streamError, stream) => {
           if (streamError) return fail(streamError.message);
           let observed = 0;
+          let crc = 0xFFFFFFFF;
           const xml = /(?:\.xml|\.rels)$/i.test(name) || name === '[content_types].xml';
           const chunks = xml ? [] : null;
           stream.on('data', chunk => {
             observed += chunk.length;
+            for (const byte of chunk) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
             if (observed > 2000000 || observed > entry.uncompressedSize) { stream.destroy(); fail('DOCX expanded entry limit exceeded'); }
             if (xml && !finished) chunks.push(chunk);
           });
           stream.on('error', error => fail(error.message));
           stream.on('end', () => {
             if (observed !== entry.uncompressedSize) return fail('DOCX expanded entry size mismatch');
+            if (((crc ^ 0xFFFFFFFF) >>> 0) !== entry.crc32) return fail('DOCX entry CRC mismatch');
             if (xml) {
               const content = Buffer.concat(chunks).toString('utf8');
               if (content.includes('\uFFFD') || /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(content) ||
                   /TargetMode\s*=\s*["']External["']/i.test(content)) return fail('Unsupported DOCX XML');
+              if (name.endsWith('.rels')) {
+                try { inspectRelationships(content); } catch (error) { return fail(error.message); }
+              }
             }
             if (!finished) zip.readEntry();
           });
