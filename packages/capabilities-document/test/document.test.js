@@ -279,3 +279,38 @@ test('isolated document parser workers settle promptly after cancellation', asyn
     await assert.rejects(pending, /Operation cancelled/);
   }
 });
+
+test('Word-authored fixture metadata and ordinary text extraction agree', async () => {
+  const runtime = host();
+  for (const [name, expected] of [
+    ['word-paragraph.docx', ['Walking on imported air']],
+    ['word-tables.docx', ['Above', 'Top left', 'Top right', 'Bottom left', 'Bottom right', 'Below']],
+  ]) {
+    const bytes = fs.readFileSync(path.join(__dirname, 'fixtures', name));
+    const files = unzipSync(bytes);
+    assert.match(strFromU8(files['docProps/app.xml']), /<Application>Microsoft Office Word<\/Application>/);
+    const job = await run(runtime, 'document.docx.extractText', { docxBase64: bytes.toString('base64') });
+    assert.equal(job.status, 'completed', job.error);
+    for (const text of expected) assert.match(job.result.text, new RegExp(text));
+  }
+  await runtime.dispose();
+});
+
+test('independent CC0 XLSX corpus covers styled dates, sheets, malformed parts and literal formula caches', async () => {
+  const runtime = host();
+  const read = name => run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64:
+    fs.readFileSync(path.join(__dirname, 'fixtures', `sheetparity-${name}.xlsx`)).toString('base64') });
+  const dates = await read('good-03-dates');
+  assert.equal(dates.status, 'completed');
+  assert.deepEqual(dates.result.sheets[0].rows[5][5], { kind: 'date', value: '2026-12-31T00:00:00.000Z' });
+  const sheets = await read('good-18-multiple-sheets');
+  assert.equal(sheets.status, 'completed');
+  assert.deepEqual(sheets.result.sheets.map(sheet => sheet.name), ['Report', 'Inputs']);
+  for (const name of ['bad-09-malformed-workbook-xml', 'bad-11-broken-relationship-target']) {
+    assert.equal((await read(name)).status, 'failed');
+  }
+  const stale = await read('bad-17-stale-cache-d6');
+  assert.equal(stale.status, 'completed');
+  assert.deepEqual(stale.result.sheets[0].rows[5][3], { kind: 'number', value: '0' });
+  await runtime.dispose();
+});
