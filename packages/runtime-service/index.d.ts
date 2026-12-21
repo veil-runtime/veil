@@ -22,4 +22,6 @@ export declare function createRuntimeService(options: {
   maxSteps?: number;
   maxActiveRequests?: number;
   maxRequestBytes?: number;
+  rateWindowMs?: number;
+  maxRequestsPerWindow?: number;
 }): RuntimeService;

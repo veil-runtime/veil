@@ -26,6 +26,21 @@ function safeCaller(value) {
       ? { metadata: Object.freeze({ ...value.metadata }) } : {}),
   });
 }
+function projectJob(job) {
+  if (!job || typeof job !== 'object') return job;
+  return {
+    id: job.id, goal: job.goal, planner: job.planner, idempotencyKey: job.idempotencyKey,
+    status: job.status, outcome: job.outcome, createdAt: job.createdAt, updatedAt: job.updatedAt,
+    startedAt: job.startedAt, completedAt: job.completedAt, result: job.result,
+    error: job.error ? 'EXECUTION_FAILED' : undefined,
+    steps: Array.isArray(job.steps) ? job.steps.map(step => ({
+      id: step.id, capability: step.capability, capabilityVersion: step.capabilityVersion,
+      status: step.status, createdAt: step.createdAt, startedAt: step.startedAt, completedAt: step.completedAt,
+      result: step.result, error: step.error ? 'STEP_FAILED' : undefined,
+    })) : [],
+    events: Array.isArray(job.events) ? job.events.map(event => ({ type: event.type, timestamp: event.timestamp, jobId: event.jobId, stepId: event.stepId })) : [],
+  };
+}
 
 function createRuntimeService(options) {
   if (!options || !options.adapter || typeof options.adapter.submit !== 'function' ||
@@ -36,13 +51,17 @@ function createRuntimeService(options) {
   const maxSteps = options.maxSteps ?? 64;
   const maxActiveRequests = options.maxActiveRequests ?? 32;
   const maxRequestBytes = options.maxRequestBytes ?? 1_048_576;
+  const rateWindowMs = options.rateWindowMs ?? 60_000;
+  const maxRequestsPerWindow = options.maxRequestsPerWindow ?? 60;
   for (const value of [maxSteps, maxActiveRequests, maxRequestBytes]) {
     if (!Number.isSafeInteger(value) || value < 1) throw new Error('Invalid service limits');
   }
+  if (!Number.isSafeInteger(rateWindowMs) || rateWindowMs < 1 || !Number.isSafeInteger(maxRequestsPerWindow) || maxRequestsPerWindow < 1) throw new Error('Invalid service rate limits');
   const policy = options.policy;
   if (!policy || typeof policy.evaluate !== 'function') throw new Error('A policy composer is required');
   const active = new Map();
   const ownership = new Map();
+  const requestTimes = new Map();
 
   async function authenticate(request) {
     let caller;
@@ -83,6 +102,10 @@ function createRuntimeService(options) {
       boundedRequest(request);
       if (active.size >= maxActiveRequests) throw new ServiceError('SERVICE_CAPACITY_EXCEEDED', 429);
       const caller = await authenticate(request);
+      const now = Date.now();
+      const times = (requestTimes.get(caller.subject) ?? []).filter(time => now - time < rateWindowMs);
+      if (times.length >= maxRequestsPerWindow) throw new ServiceError('RATE_LIMIT_EXCEEDED', 429);
+      times.push(now); requestTimes.set(caller.subject, times);
       const deployment = caller.metadata?.deployment;
       const requestKey = request.requestId;
       if (active.has(requestKey)) throw new ServiceError('DUPLICATE_REQUEST', 409);
@@ -107,7 +130,7 @@ function createRuntimeService(options) {
           ...(request.idempotencyKey === undefined ? {} : { idempotencyKey: request.idempotencyKey }),
         });
         ownership.set(job.id, { subject: caller.subject, deployment });
-        return job;
+        return projectJob(job);
       } catch (error) {
         if (error instanceof ServiceError) throw error;
         throw new ServiceError(controller.signal.aborted ? 'REQUEST_CANCELLED' : 'EXECUTION_REJECTED', controller.signal.aborted ? 409 : 400);
@@ -117,13 +140,17 @@ function createRuntimeService(options) {
       const caller = await authenticate(request);
       if (!request || typeof request.id !== 'string' || !request.id) throw new ServiceError('INVALID_REQUEST', 400);
       if (!visible(caller, request.id)) throw new ServiceError('NOT_FOUND', 404);
-      const job = await options.adapter.getJob(request.id);
-      return job && visible(caller, job.id) ? job : undefined;
+      let job;
+      try { job = await options.adapter.getJob(request.id); }
+      catch { throw new ServiceError('STORAGE_UNAVAILABLE', 503); }
+      return job && visible(caller, job.id) ? projectJob(job) : undefined;
     },
     async listJobs(request) {
       const caller = await authenticate(request);
-      const jobs = await options.adapter.listJobs(request?.filter);
-      return jobs.filter(job => visible(caller, job.id));
+      let jobs;
+      try { jobs = await options.adapter.listJobs(request?.filter); }
+      catch { throw new ServiceError('STORAGE_UNAVAILABLE', 503); }
+      return jobs.filter(job => visible(caller, job.id)).map(projectJob);
     },
     async cancel(request) {
       const caller = await authenticate(request);

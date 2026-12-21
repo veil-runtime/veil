@@ -59,3 +59,21 @@ test('service preserves caller-owned instance state and uses Core only through a
     (error: unknown) => error instanceof ServiceError && error.code === 'UNTRUSTED_AUTHORITY_FIELD');
   runtime.dispose();
 });
+
+test('service projects failures safely and rejects caller exhaustion before dispatch', async () => {
+  const calls: unknown[] = [];
+  const policy = { async evaluate() { return { decision: 'allow' as const, policyDigest: 'p' }; } };
+  const service = createRuntimeService({
+    adapter: {
+      async submit() { calls.push('submit'); return { id: 'job', status: 'failed', outcome: 'failed', error: 'secret provider detail', steps: [], events: [] }; },
+      async getJob() { throw new Error('database password leaked'); }, async listJobs() { return []; },
+    }, policy, maxRequestsPerWindow: 1, rateWindowMs: 60_000,
+    authenticate: async (request: unknown) => ({ subject: (request as { identity?: string }).identity ?? 'alice' }),
+  });
+  const first = await service.submit({ requestId: 'one', plan: { version: '1.0', steps: [{ id: 's', capability: 'x' }] }, identity: 'alice' } as never);
+  assert.equal(first.error, 'EXECUTION_FAILED');
+  assert.equal((first as { steps: unknown[] }).steps.length, 0);
+  await assert.rejects(() => service.submit({ requestId: 'two', plan: { version: '1.0', steps: [{ id: 's', capability: 'x' }] }, identity: 'alice' } as never), /RATE_LIMIT_EXCEEDED/);
+  assert.deepEqual(calls, ['submit']);
+  await assert.rejects(() => service.getJob({ id: 'job', identity: 'alice' } as never), /STORAGE_UNAVAILABLE/);
+});

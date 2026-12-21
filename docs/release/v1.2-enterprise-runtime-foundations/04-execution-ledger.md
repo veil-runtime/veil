@@ -8,7 +8,7 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | --- | --- |
 | Initiative | Enterprise Runtime Foundations |
 | Target | Veil v1.2 |
-| Scope authorization | Architectural refinement, discovery and planning only |
+| Scope authorization | Full implementation authorized by maintainer on 2026-12-21; release, publication, merge and version changes remain unauthorized |
 | Proposed scope | All WP-01 through WP-11, including conditional WP-05 PostgreSQL and WP-08 process isolation |
 | Architecture lock | `v0.1.0-arch-lock` |
 | Ecosystem checkpoint | `4618b3a` |
@@ -16,24 +16,24 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | Fixed comparison base | `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` |
 | Current worktree | `feature/ecosystem-governance-adoption-proposal` after trusted ecosystem transition `ca254bd`; planning baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` |
 | Existing ecosystem gate | ECO-1 through ECO-4 approved for exact hashes and memberships; ECO-3 remains test-only and does not prove disposability; trusted transition `ca254bd` adopted |
-| Adopted v1.2 implementation baseline | `c7eb1f36710e9fa9148c3824a706968a7e0ae855` — reconciled planning package; implementation not authorized |
+| Adopted v1.2 implementation baseline | `c7eb1f36710e9fa9148c3824a706968a7e0ae855` — reconciled planning package; follow-up ledger commit `32a38179abe3b69cc639f1daf273213949fa87b8` preserves the baseline scope |
 | Merge/publication/version authorization | None |
 
 ## Work-package state
 
 | WP | State | Entry condition | Exit evidence | Owner/next action |
 | --- | --- | --- | --- | --- |
-| WP-01 | Planned | Adopted baseline and implementation authorization | Core seam review and no-contract-change proof | Maintainer: approve adapter boundary |
-| WP-02 | Planned | WP-01 boundary | Interoperable service profile and security qualification | Runtime-service owner: prepare protocol vectors |
-| WP-03 | Planned | Identity inputs and policy model | Deterministic composition corpus | Policy owner: resolve precedence/version rules |
-| WP-04 | Planned | WP-02/WP-03 identity seam | Ownership and authority negative matrix | Security owner: define caller and optional host-boundary profile |
-| WP-05 | Planned / conditional | Persistence SPI and authorization | Independent PostgreSQL qualification | Persistence owner: prepare version/driver test profile |
-| WP-06 | Planned | Event/evidence semantics | Independent canonical/hash verifier vectors | Evidence owner: freeze canonical profile proposal |
-| WP-07 | Planned / conditional feature | WP-06 bytes and trust model | Independent signing/key lifecycle qualification | Security owner: prepare key custody decision |
-| WP-08 | Planned / conditional | Approved isolation threat model | Independent adversarial isolation report | Isolation owner: define supported process profile |
-| WP-09 | Planned | Identity, policy and evidence binding | Approval lifecycle/replay/stale-policy corpus | Maintainer: decide prepared ADR-V12-09 |
-| WP-10 | Planned | Service and package threat model | External security and exhaustion evidence | Security owner: draft attack matrix |
-| WP-11 | Planned | All selected work-package evidence | Full functional, governance, artifact and release review | Release steward: define final evidence bundle |
+| WP-01 | Implemented | Authorized baseline; public Core contracts preserved | `21e911f`: narrow adapter, forged-authority and caller propagation tests; no Core contract/root export changes | Independent package/artifact qualification remains in WP-11 |
+| WP-02 | Implemented | WP-01 adapter | `f120b19`: bounded transport-neutral service, authentication, submission, status/list and active cancellation tests | Language-independent interoperability and deployment review remain |
+| WP-03 | Implemented | Identity inputs and policy model | `f120b19`: deterministic ordering, deny-overrides and unavailable-policy denial tests | Independent differential policy corpus remains |
+| WP-04 | Implemented | WP-02/WP-03 identity seam | `f120b19`: authenticated caller propagation, instance-local ownership and cross-caller denial tests | Shared multi-tenant isolation is outside scope; external service review remains |
+| WP-05 | Implemented / conditional | Persistence SPI and authorization | `d0b8e3d`: fixed PostgreSQL migration, bounded operations, atomic approval consume and recovery record implementation | Independent PostgreSQL version/driver, crash, concurrency and least-privilege qualification remains |
+| WP-06 | Implemented | Event/evidence semantics | `4594407`: constrained canonicalization, SHA-256 chain and independent verifier mutation/truncation tests | Independent byte-vector/interoperability qualification remains |
+| WP-07 | Implemented / conditional feature | WP-06 bytes and trust model | `93dc204`: host-owned Ed25519 signer/verifier, key lifecycle time/revocation and tamper tests | Independent key-custody and algorithm qualification remains |
+| WP-08 | Implemented / conditional | Approved isolation threat model | `aea5807`: Linux `prlimit`, fixed executable/no-shell, bounded IPC, cancellation and fail-closed boundary tests | Independent adversarial isolation qualification remains; no network/filesystem escape claim |
+| WP-09 | Implemented | Identity, policy and evidence binding | `f0fccb4`: operation-bound issue/consume/revoke/supersede, stale/mismatch and concurrent replay tests | Durable cross-instance store qualification remains |
+| WP-10 | In progress | Service and package threat model | Bounded service/policy/isolation tests exist; cross-cutting exhaustion matrix pending | Complete adversarial resource/security review |
+| WP-11 | In progress | All selected work-package evidence | Core gate and targeted package tests pass; final governance/artifact/release review pending | Run final integration, package and fixed-base comparisons |
 
 ## Decision and authorization log
 
@@ -50,13 +50,15 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | 2026-12-21 | v1.2 planning baseline | Reconciled and committed all eleven Enterprise Runtime Foundations work packages and their architecture, dependency, qualification, design and test records in `c7eb1f36710e9fa9148c3824a706968a7e0ae855`. | Exact implementation baseline is recorded; no implementation, package version, merge or publication authorization follows from the planning commit. |
 | 2026-12-21 | v1.2 mandate | Scope approved in principle for refinement, discovery and planning; all eleven WPs retained. | WP-05/WP-08 remain conditional qualification items, not premature deferrals. |
 | 2026-12-21 | Authorization boundary | No locked-contract, implementation, version, merge, publication or release change authorized. | Planning baseline is established; implementation remains blocked pending separate authorization. |
+| 2026-12-21 | Full implementation authorization | Maintainer authorized all eleven work packages against `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, preserving `32a38179abe3b69cc639f1daf273213949fa87b8`, `ca254bd` and the fixed comparison base. | Implementation may proceed autonomously in the exact sequence; no locked-contract change, merge, publication, promotion or version change is authorized. |
+| 2026-12-21 | WP-01 through WP-09 implementation | Focused commits `21e911f`, `f120b19`, `d0b8e3d`, `4594407`, `f0fccb4`, `93dc204`, `aea5807` implement the approved passive boundaries and lifecycle primitives. | Existing Core contracts, planner/intelligence qualification boundaries and single-tenant scope are preserved; WP-05/WP-07/WP-08 remain conditional pending independent qualification. |
 
 ## Verification record for this planning change
 
 | Command | Result | Interpretation |
 | --- | --- | --- |
 | `git diff --check` | Passed | New documentation has no whitespace errors. |
-| `npm run check` | Passed: typecheck, 586/586 Core tests, build, packed consumer verification, repeat-pack integrity and production audit | Functional/package gate remains green; no source or package behavior changed here. |
+| `npm run check` | Passed through WP-01/WP-03: typecheck, 590/590 Core tests, build, packed consumer verification, repeat-pack integrity and production audit | Core functional/package gate remains green; later package slices have targeted coverage and require the final WP-11 rerun. |
 | `npm run test:quality` | 245/245 passed | Post-transition governance and adversarial regression passed under the adopted candidate. |
 | `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` | Exit 1; exactly three unresolved VEIL-GOV-001 references | Fixed base was preserved. Source/test/harness deltas are `0/0/0`; root lockfile and verification controls are unchanged. The findings are the deferred MySQL production, Oracle production and Oracle test-only sites. |
 | `node --test $(find packages -path '*/node_modules' -prune -o -path '*/test/*.test.js' -print | sort) $(find examples/capability-ecosystem -maxdepth 1 -name '*.test.js' -print | sort)` | Passed: 104; skipped: 7 unavailable live-database cases | Current local package and workflow qualification passed. Skips are MySQL, Oracle and SQL Server disposable-service cases, not successful compatibility evidence. |
@@ -70,14 +72,13 @@ This is the persistent initiative ledger. It records authorization, dependencies
 - The exact ecosystem adoption is complete within the reviewed scope at `ca254bd`. The fixed-base comparison remains historical and unresolved by design; it is not replaced or weakened.
 - Qualification must confirm the approved canonicalization/signing profile, human approval lifecycle, service identity/ownership model and Linux-first isolation threat model.
 - Shared multi-tenant runtime support is explicitly outside v1.2; future extensibility must not introduce mandatory tenant infrastructure into Core.
-- No package version or dependency set is selected or approved.
-- A future implementation request must name the exact baseline, work-package sequence, package boundaries, contract decisions and qualification environments.
+- New package versions remain local `0.1.0` implementation metadata; no release package version change is authorized.
+- WP-05, WP-07 and WP-08 are implemented but cannot enter a release claim until their independent qualification gates pass.
 
 ## Next authorized actions
 
-1. Review this proposal, decision register, dependency graph and qualification matrix with the maintainer.
-2. Refine the non-invasive design and test specifications in this directory.
-3. Use baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` for the implementation authorization review.
-4. Present the final eleven-work-package execution sequence and request separate implementation authorization; do not begin implementation before that authorization.
+1. Complete WP-10 cross-cutting adversarial security and exhaustion review.
+2. Complete WP-11 integration, package/artifact, governance and release qualification.
+3. Preserve all conditional limitations and request a separate maintainer release decision; do not merge, publish, promote or change versions.
 
-No action in this ledger authorizes Enterprise Runtime Foundations implementation, package changes, merge, publication or release promotion. The ecosystem trusted transition is the separately authorized `ca254bd`.
+This ledger records implementation authorization only; it does not authorize merge, publication, release promotion or package-version changes. The ecosystem trusted transition is the separately authorized `ca254bd`.

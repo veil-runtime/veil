@@ -1,12 +1,12 @@
 # Enterprise Runtime Foundations — v1.2 refined proposal
 
-Status: **architectural refinement and discovery only**. The initiative is approved in principle as a separate v1.2 workstream, including all eleven work packages below. This record authorizes design, dependency analysis and non-invasive test specifications. It does not authorize source changes, locked-contract changes, governance-control changes, trusted-baseline changes, package publication, version changes, merge or release.
+Status: **implementation authorized; release qualification in progress**. The initiative is approved as a separate v1.2 workstream, including all eleven work packages below. The maintainer authorized implementation against the exact planning baseline recorded below. This does not authorize locked-contract changes, governance-control changes, package publication, version changes, merge or release.
 
 ## Boundary and prerequisites
 
 The existing ecosystem initiative remains separate. Its engineering checkpoint is `4618b3a`; the governance proposal is `25ed412`; the trusted ecosystem transition is `ca254bd`; and the fixed comparison base is `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`. ECO-1 through ECO-4 are approved for their exact reviewed hashes and memberships, with ECO-3 remaining test-only and subject to host disposability responsibilities. The v1.2 planning package is now reconciled and committed; implementation authorization remains separate. Candidate records cannot self-authorize sites.
 
-The exact v1.2 implementation baseline is reconciled planning-package commit `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, based on trusted ecosystem transition `ca254bd`, the `v0.1.0-arch-lock` architecture and the fixed comparison base above. This baseline authorizes no implementation. The fixed base remains preserved historical evidence and must not be changed to make a later quality result pass.
+The exact v1.2 implementation baseline is reconciled planning-package commit `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, based on trusted ecosystem transition `ca254bd`, the `v0.1.0-arch-lock` architecture and the fixed comparison base above. Follow-up ledger commit `32a38179abe3b69cc639f1daf273213949fa87b8` records the baseline relationship without changing implementation scope. The maintainer authorized the exact work-package sequence; the fixed base remains preserved historical evidence and must not be changed to make a later quality result pass.
 
 ## Objective
 
@@ -26,7 +26,7 @@ Deliver a cohesive, extensible, language-independent governed execution infrastr
 
 | WP | Work package and intended boundary | Required outcome | Release disposition |
 | --- | --- | --- | --- |
-| WP-01 | Core integration boundary | Define the narrow adapter seams that let external packages submit work to `OperatorRuntime` without changing locked contracts or duplicating admission. | Required from baseline `c7eb1f3`; implementation authorization remains outstanding. |
+| WP-01 | Core integration boundary | Define the narrow adapter seams that let external packages submit work to `OperatorRuntime` without changing locked contracts or duplicating admission. | Implemented in `21e911f`; no contract/root export change. |
 | WP-02 | Runtime service hosting | An independently consumable, language-independent service host and protocol adapter for submission, status, cancellation, approval references and evidence retrieval. Service code calls Core; it never calls a capability or provider directly. | Required; host compatibility is independently qualified. |
 | WP-03 | Policy composition package | Compose runtime, caller, optional host-defined organisational-boundary metadata, capability, resource, rate, cancellation and approval policies with deterministic precedence and fail-closed behavior. Policy metadata is not authority until evaluated by the runtime. Shared multi-tenant policy infrastructure is outside v1.2. | Required; policy semantics and conflict tests are independently qualified. |
 | WP-04 | Identity, ownership and authorization | Bind caller, job, submission, approval actor and evidence reader identities; enforce instance ownership and cross-caller access checks. Optional host-defined organisational boundaries are deployment metadata, not mandatory tenant identifiers. | Required; service-security gate. |

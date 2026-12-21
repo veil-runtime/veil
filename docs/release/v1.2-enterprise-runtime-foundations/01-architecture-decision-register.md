@@ -1,6 +1,6 @@
 # Enterprise Runtime Foundations v1.2 — architecture decision register
 
-Status: **architecture directions approved in principle; no implementation authorization**. Decisions below preserve the `v0.1.0-arch-lock` architecture and do not amend locked contracts. Qualification, exact package boundaries and the adopted implementation baseline remain separate gates.
+Status: **implementation authorized against the recorded planning baseline; release qualification remains outstanding**. Decisions below preserve the `v0.1.0-arch-lock` architecture and do not amend locked contracts. Qualification, exact package boundaries and conditional release inclusion remain separate gates.
 
 | ID | Decision | State | Rationale and required evidence |
 | --- | --- | --- | --- |
@@ -16,14 +16,14 @@ Status: **architecture directions approved in principle; no implementation autho
 | ADR-V12-10 | Process isolation is an optional Linux-first, OS-enforced provider with an explicit threat model and fail-closed setup. | Approved in principle; WP-08 conditional | A process boundary alone does not prove tenant, credential, network or filesystem isolation. Require independent adversarial qualification, resource limits, termination and cleanup evidence before release inclusion. |
 | ADR-V12-11 | No evidence, approval, persisted job, transport or planner output grants execution authority. | Prepared invariant | Preserves the trust boundary and blocks replay/forged-authority shortcuts. Verify forged-record, replay, stale-policy, alternate-entry and direct-provider negative tests. |
 | ADR-V12-12 | No delivery estimate may reduce security, acceptance, governance or independent qualification gates. | Prepared invariant | WP-05 and WP-08 remain in scope until independently accepted or explicitly rejected by maintainer decision. A conditional release disposition is not premature deferral. |
-| ADR-V12-13 | The existing ecosystem adoption gate is a prerequisite, not a dependency to be bypassed. | Completed prerequisite | Trusted ecosystem transition `ca254bd` is adopted for ECO-1 through ECO-4. The v1.2 planning baseline is established separately; implementation authorization remains outstanding. |
+| ADR-V12-13 | The existing ecosystem adoption gate is a prerequisite, not a dependency to be bypassed. | Completed prerequisite | Trusted ecosystem transition `ca254bd` is adopted for ECO-1 through ECO-4. The v1.2 planning baseline is established separately and implementation is authorized against it. |
 
-## Required maintainer decisions before implementation
+## Qualification and release decisions remaining after implementation authorization
 
 1. Qualify the approved-in-principle human approval lifecycle, including atomic consumption and reauthorization after policy changes.
 2. Qualify RFC 8785 constrained canonical JSON, SHA-256 chains, Ed25519 checkpoints and host-owned key lifecycle.
 3. Implement service identity, caller authentication, instance-owned job ownership and cross-caller authorization without mandatory tenant identifiers or shared multi-tenant Core infrastructure.
 4. Define and qualify the Linux-first OS-enforced process-isolation threat model.
-5. Review exact planning baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, work-package sequence and package boundaries, then separately authorize implementation.
+5. Decide final inclusion of conditional PostgreSQL, signing and process-isolation profiles after independent qualification.
 
-None of these prepared entries changes a locked contract. If implementation requires changing `ExecutionPlan`, `OperatorRuntime`, `Capability`, public job/result/event contracts or package-root exports beyond existing additive authority, stop and request a new maintainer architecture decision.
+None of these entries changes a locked contract. If implementation requires changing `ExecutionPlan`, `OperatorRuntime`, `Capability`, public job/result/event contracts or package-root exports beyond existing additive authority, stop and request a new maintainer architecture decision.
