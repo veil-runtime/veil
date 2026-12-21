@@ -32,8 +32,8 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | WP-07 | Implemented / conditional feature | WP-06 bytes and trust model | `93dc204`: host-owned Ed25519 signer/verifier, key lifecycle time/revocation and tamper tests | Independent key-custody and algorithm qualification remains |
 | WP-08 | Implemented / conditional | Approved isolation threat model | `aea5807`: Linux `prlimit`, fixed executable/no-shell, bounded IPC, cancellation and fail-closed boundary tests | Independent adversarial isolation qualification remains; no network/filesystem escape claim |
 | WP-09 | Implemented | Identity, policy and evidence binding | `f0fccb4`: operation-bound issue/consume/revoke/supersede, stale/mismatch and concurrent replay tests | Durable cross-instance store qualification remains |
-| WP-10 | In progress | Service and package threat model | Bounded service/policy/isolation tests exist; cross-cutting exhaustion matrix pending | Complete adversarial resource/security review |
-| WP-11 | In progress | All selected work-package evidence | Core gate and targeted package tests pass; final governance/artifact/release review pending | Run final integration, package and fixed-base comparisons |
+| WP-10 | Implemented / qualification open | Service and package threat model | `9372f62`: safe error projection, per-caller rate/capacity limits and no-dispatch exhaustion tests; `aea5807` isolation boundary tests | External security, load and deployment-profile review |
+| WP-11 | Blocked release gate | All selected work-package evidence | `e07d9c3` integrated path; `npm run check` passed 600/600; fixed/adopted quality comparisons preserve controls but identify one new unapproved evidence scanner site plus historical ecosystem findings | Obtain independent provider/client evidence and maintainer governance review; no release claim |
 
 ## Decision and authorization log
 
@@ -52,6 +52,8 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | 2026-12-21 | Authorization boundary | No locked-contract, implementation, version, merge, publication or release change authorized. | Planning baseline is established; implementation remains blocked pending separate authorization. |
 | 2026-12-21 | Full implementation authorization | Maintainer authorized all eleven work packages against `c7eb1f36710e9fa9148c3824a706968a7e0ae855`, preserving `32a38179abe3b69cc639f1daf273213949fa87b8`, `ca254bd` and the fixed comparison base. | Implementation may proceed autonomously in the exact sequence; no locked-contract change, merge, publication, promotion or version change is authorized. |
 | 2026-12-21 | WP-01 through WP-09 implementation | Focused commits `21e911f`, `f120b19`, `d0b8e3d`, `4594407`, `f0fccb4`, `93dc204`, `aea5807` implement the approved passive boundaries and lifecycle primitives. | Existing Core contracts, planner/intelligence qualification boundaries and single-tenant scope are preserved; WP-05/WP-07/WP-08 remain conditional pending independent qualification. |
+| 2026-12-21 | Planner/intelligence reconciliation | Existing `test/local-planner.test.ts`, planner routing tests, external model harness and `packages/capabilities-intelligence` qualification remain unchanged and in the v1.2 regression scope. | No planner/model output gains authority; intelligence providers remain host-injected capabilities behind Core authorization; no capability was silently omitted. |
+| 2026-12-21 | WP-10/WP-11 qualification result | `npm run check` passed 600/600 with build and packed Core verification. `npm run test:quality` failed only because the current governance inventory expected set lacks the new `packages/runtime-evidence/index.js` dynamic canonical traversal; fixed comparison reports that site plus the three historical ecosystem sites. | Scanner, approval manifest, trusted contexts, fixed base and historical results were not changed. WP-11 remains blocked from release qualification pending independent governance review. |
 
 ## Verification record for this planning change
 
@@ -66,6 +68,10 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | `node --test packages/capabilities-oracle/test/oracle.test.js` | Passed: 3; skipped: 2 live Oracle cases | Focused fixture regression after the guard; no disposable service was available. |
 | `VEIL_ORACLE_PORT=not-a-port node --test packages/capabilities-oracle/test/oracle.test.js` | Failed closed as expected with `Invalid disposable Oracle port` | Adversarial safeguard evidence; no database connection was attempted. |
 | `npm run quality -- --base ca254bd4262a6c6836bc85714bb0edffc2e9a512` | Passed; no unapproved execution references; source/test/harness deltas `0/0/0` | Post-transition verification using the explicitly adopted trust context. |
+| `npm run check` | Passed: typecheck, 600/600 tests, build, packed Core verification, repeat-pack integrity and production audit | Authoritative Core/package gate is green; optional package qualification limitations remain separate. |
+| `npm run test:quality` | Failed: governance regression expected-set mismatch for one new `packages/runtime-evidence/index.js` dynamic site | New evidence canonicalization requires independent governance review; controls were not relaxed. |
+| `npm run quality -- --base c7eb1f36710e9fa9148c3824a706968a7e0ae855` | Exit 2; source delta `0`, test delta `+300`, one unresolved new runtime-evidence site | Approved implementation comparison preserves baseline and exposes the exact new governance limitation. |
+| `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` | Exit 2; source delta `0`, test delta `+300`, one new runtime-evidence site plus the exact three historical ecosystem findings | Fixed comparison base and historical verification evidence remain unchanged; no control weakening was attempted. |
 
 ## Blocking conditions
 
