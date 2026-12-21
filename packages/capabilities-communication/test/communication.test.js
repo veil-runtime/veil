@@ -93,6 +93,18 @@ test('invalid configuration and input are rejected', async () => {
   await runtime.dispose();
 });
 
+test('SMTP address validation remains linear for adversarial input', () => {
+  const repeatedAt = '!@'.repeat(50_000);
+  const repeatedDot = '!.'.repeat(50_000);
+  const base = { host: 'localhost', port: 25, secure: false,
+    from: 'sender@example.test', allowedRecipients: ['receiver@example.test'] };
+  const smtp = createSmtpProvider(base);
+  assert.ok(smtp);
+  assert.throws(() => createSmtpProvider({ ...base, from: repeatedAt }));
+  assert.throws(() => createSmtpProvider({ ...base, allowedRecipients: [repeatedDot] }));
+  smtp.close();
+});
+
 test('each communication adapter rejects dependency failure and late cancellation', async () => {
   const cases = [
     ['smtp', 'communication.smtp.sendText', { to: 'receiver@example.test', subject: 'Test', text: 'Hello' }],

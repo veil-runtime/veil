@@ -8,13 +8,30 @@ const resultSchema = { type: 'object', required: ['accepted'], additionalPropert
   properties: { accepted: { type: 'boolean', const: true } } };
 function schema(properties, required) { return { type: 'object', properties, required, additionalProperties: false }; }
 
+function isEmailAddress(value) {
+  if (typeof value !== 'string') return false;
+  let at = -1;
+  let dotAfterAt = -1;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+    if (character.trim().length === 0) return false;
+    if (character === '@') {
+      if (at !== -1) return false;
+      at = index;
+    } else if (at !== -1 && character === '.' && dotAfterAt === -1) {
+      dotAfterAt = index;
+    }
+  }
+  return at > 0 && dotAfterAt > at + 1 && dotAfterAt < value.length - 1;
+}
+
 function createSmtpProvider(options) {
   if (!options || typeof options.host !== 'string' || !options.host ||
       !Number.isInteger(options.port) || options.port < 1 || options.port > 65535 ||
       typeof options.secure !== 'boolean' || typeof options.from !== 'string' ||
       !Array.isArray(options.allowedRecipients) || options.allowedRecipients.length === 0 ||
-      options.allowedRecipients.some(value => typeof value !== 'string' || !/^\S+@\S+\.\S+$/.test(value)) ||
-      !/^\S+@\S+\.\S+$/.test(options.from)) throw new Error('Invalid host SMTP configuration');
+      options.allowedRecipients.some(value => !isEmailAddress(value)) ||
+      !isEmailAddress(options.from)) throw new Error('Invalid host SMTP configuration');
   const timeoutMs = options.timeoutMs ?? 10000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) throw new Error('Invalid SMTP timeout');
   if (options.auth && (!options.secure || typeof options.auth.user !== 'string' || typeof options.auth.pass !== 'string')) {
