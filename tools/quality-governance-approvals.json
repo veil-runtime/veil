@@ -137,15 +137,15 @@
         },
         {
           "path": "package-lock.json",
-          "sha256": "57396c52aa82ac45438469042531aafd67c43f1a4420a48488cdf25edcf62aad"
+          "sha256": "a627c9ce58247025e2a0bcfed35e29dbeed81a1a3f113f77a07809a8194c1a63"
         },
         {
           "path": "package.json",
-          "sha256": "f0b776fc160d223044d129cb471e4f3b2516412b9c97638e931f59c0f4b7354d"
+          "sha256": "1f32863f9cb349ab254040344928cf6a8fd39053b3d49b3dcbed393974d0fef0"
         },
         {
           "path": "README.md",
-          "sha256": "ab8cb72f1a3eed5423f16c2967bb4764b988ad652f9168145f37e41c2873a472"
+          "sha256": "2f7ba8bf54fdf20c0f9b41699f29f067afba696f50c7bd6e49fae45192dd91b9"
         },
         {
           "path": "src/api/routes/capabilities.routes.ts",
