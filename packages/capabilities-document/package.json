@@ -14,6 +14,10 @@
   },
   "files": [
     "index.js",
+    "strict-zip-text.js",
+    "office-xml.js",
+    "xlsx-inline-reader.js",
+    "docx-text-reader.js",
     "index.d.ts",
     "catalogue.json",
     "README.md", "LICENSE", "NOTICE"
@@ -30,6 +34,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "fflate": "0.8.4"
+    "fflate": "0.8.4",
+    "saxes": "6.0.0"
   }
 }

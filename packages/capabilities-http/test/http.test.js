@@ -156,9 +156,10 @@ test('every HTTP operation retains active work until late transport settlement',
     });
     const lifecycle = [];
     let settle;
+    let rejectSettlement;
     const workSettled = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`${capability}: late work did not settle`)), 2000);
-      settle = () => { clearTimeout(timer); resolve(); };
+      settle = resolve;
+      rejectSettlement = reject;
     });
     runtime.subscribeLifecycle('*', event => {
       lifecycle.push(event);
@@ -194,7 +195,10 @@ test('every HTTP operation retains active work until late transport settlement',
     await assert.rejects(() => runtime.executePlan(plan), /capacity/);
     const snapshot = JSON.stringify(job);
     release();
-    await workSettled;
+    // Measure late settlement after release, not scheduling time before the held fetch starts.
+    const timer = setTimeout(() => rejectSettlement(new Error(`${capability}: late work did not settle`)), 2000);
+    try { await workSettled; }
+    finally { clearTimeout(timer); }
     assert.equal(cancelledBodies, 1);
     assert.equal(JSON.stringify(job), snapshot);
     assert.ok(lifecycle.some(event => event.type === 'work.settled' && event.jobId === job.id));

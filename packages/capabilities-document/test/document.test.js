@@ -1,8 +1,10 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const { OperatorRuntime } = require('../../../dist/index.js');
-const { unzipSync, strFromU8 } = require('fflate');
+const { unzipSync, strFromU8, zipSync, strToU8 } = require('fflate');
 const { createDocumentModule } = require('../index.js');
 
 function host(authorizer = { async authorize() { return { decision: 'allow' }; } }) {
@@ -58,5 +60,89 @@ test('invalid canonical input and denied work never execute', async () => {
   assert.equal(calls, 0);
   assert.notEqual((await run(runtime, 'document.markdown.table', { headers: ['A'], rows: [] })).status, 'completed');
   assert.equal(calls, 1);
+  await runtime.dispose();
+});
+
+test('bounded inline-string XLSX reader round-trips literal cells and rejects hostile parts', async () => {
+  const runtime = host();
+  const workbook = (await run(runtime, 'document.xlsx.generateStrings', {
+    headers: ['Name', 'Value'], rows: [['Ada', '=1+1'], ['O’Neil', '😀 & <x>']],
+  })).result.xlsxBase64;
+  const read = input => run(runtime, 'document.xlsx.readInlineStrings', { xlsxBase64: input });
+  assert.deepEqual((await read(workbook)).result, { sheetName: 'Sheet1', headers: ['Name', 'Value'],
+    rows: [['Ada', '=1+1'], ['O’Neil', '😀 & <x>']] });
+  const pythonZip = fs.readFileSync(path.join(__dirname, 'fixtures/python-inline.xlsx')).toString('base64');
+  assert.deepEqual((await read(pythonZip)).result, { sheetName: 'Sheet1', headers: ['Name', 'Kind'], rows: [['Ada', 'book']] });
+  const original = Object.fromEntries(Object.entries(unzipSync(Buffer.from(workbook, 'base64')))
+    .map(([name, bytes]) => [name, strFromU8(bytes)]));
+  const encoded = files => Buffer.from(zipSync(Object.fromEntries(Object.entries(files)
+    .map(([name, value]) => [name, strToU8(value)])), { level: 1 })).toString('base64');
+  const sheet = original['xl/worksheets/sheet1.xml'];
+  const cases = [
+    { ...original, 'xl/worksheets/sheet1.xml': sheet.replace('<is><t', '<f>1+1</f><is><t') },
+    { ...original, 'xl/worksheets/sheet1.xml': sheet.replace('t="inlineStr"', 't="s"') },
+    { ...original, 'xl/worksheets/sheet1.xml': sheet.replace('r="A2"', 'r="C2"') },
+    { ...original, 'xl/worksheets/sheet1.xml': sheet.replace('<sheetData>', '<!DOCTYPE sheetData><sheetData>') },
+    { ...original, '_rels/.rels': original['_rels/.rels'].replace('Target="xl/workbook.xml"',
+      'Target="https://example.com/book" TargetMode="External"') },
+    { ...original, 'xl/externalLinks/externalLink1.xml': '<externalLink/>' },
+    { ...original, 'xl/worksheets/sheet1.xml': ' '.repeat(700000) },
+  ];
+  for (const files of cases) assert.equal((await read(encoded(files))).status, 'failed');
+  const corruptCrc = Buffer.from(workbook, 'base64');
+  const footer = corruptCrc.length - 22;
+  const firstCentral = corruptCrc.readUInt32LE(footer + 16);
+  const wrongCrc = (corruptCrc.readUInt32LE(14) ^ 1) >>> 0;
+  corruptCrc.writeUInt32LE(wrongCrc, 14);
+  corruptCrc.writeUInt32LE(wrongCrc, firstCentral + 16);
+  assert.equal((await read(corruptCrc.toString('base64'))).status, 'failed');
+  assert.equal((await read(workbook.slice(0, -4))).status, 'failed');
+  await runtime.dispose();
+});
+
+test('bounded ASCII PDF reader extracts only the fixed one-page text subset', async () => {
+  const runtime = host();
+  const lines = ['Hello (PDF)', 'backslash \\', 'endstream'];
+  const written = await run(runtime, 'document.pdf.asciiText', { lines });
+  const encoded = written.result.pdfBase64;
+  const read = input => run(runtime, 'document.pdf.readAsciiText', { pdfBase64: input });
+  assert.deepEqual((await read(encoded)).result, { lines });
+  const ascii = Buffer.from(encoded, 'base64').toString('ascii');
+  for (const changed of [
+    ascii.replace('/F1 12 Tf', '/F1 11 Tf'),
+    ascii.replace('xref\n', '/JavaScript\nxref\n'),
+    ascii.replace('%%EOF', '%%BROKEN'),
+    ascii.replace('(Hello \\(PDF\\)) Tj', '(Hello PDF) Tj'),
+  ]) assert.equal((await read(Buffer.from(changed, 'ascii').toString('base64'))).status, 'failed');
+  assert.equal((await read(encoded.slice(0, -4))).status, 'failed');
+  assert.equal((await read('not base64')).status, 'failed');
+  await runtime.dispose();
+});
+
+test('strict DOCX reader extracts plain blocks and rejects relationships and active parts', async () => {
+  const runtime = host();
+  const original = fs.readFileSync(path.join(__dirname, 'fixtures/python-plain.docx')).toString('base64');
+  const read = input => run(runtime, 'document.docx.readText', { docxBase64: input });
+  assert.deepEqual((await read(original)).result, { blocks: [
+    { kind: 'heading', text: 'Report' },
+    { kind: 'paragraph', text: 'Ada & Bob' },
+    { kind: 'table', text: 'Name\tKind\nAda\tbook' },
+  ] });
+  const files = Object.fromEntries(Object.entries(unzipSync(Buffer.from(original, 'base64')))
+    .map(([name, bytes]) => [name, strFromU8(bytes)]));
+  const encoded = parts => Buffer.from(zipSync(Object.fromEntries(Object.entries(parts)
+    .map(([name, value]) => [name, strToU8(value)])), { level: 1 })).toString('base64');
+  const document = files['word/document.xml'];
+  const cases = [
+    { ...files, 'word/document.xml': document.replace('<w:body>', '<!DOCTYPE w:body><w:body>') },
+    { ...files, 'word/document.xml': document.replace('<w:r>', '<w:object/><w:r>') },
+    { ...files, 'word/document.xml': document.replace('<w:t>Report</w:t>', '<w:instrText>MACRO</w:instrText>') },
+    { ...files, '_rels/.rels': files['_rels/.rels'].replace('Target="word/document.xml"',
+      'Target="https://example.com/file" TargetMode="External"') },
+    { ...files, 'word/vbaProject.bin': 'active content' },
+    { ...files, 'word/document.xml': ' '.repeat(700000) },
+  ];
+  for (const parts of cases) assert.equal((await read(encoded(parts))).status, 'failed');
+  assert.equal((await read(original.slice(0, -4))).status, 'failed');
   await runtime.dispose();
 });

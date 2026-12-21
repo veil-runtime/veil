@@ -30,6 +30,22 @@ selects database rows, filters them through the data package, and denies or
 allows a later insert. The denied run leaves the server row count unchanged.
 Without that environment variable, the live workflow is skipped.
 
+Oracle and SQL Server also have local V2 composition fixtures. They select
+host-injected rows into the data package and verify that authorization blocks a
+later insert before provider entry. These fixtures qualify cross-package plan
+references and denial, not live database compatibility.
+
+A bounded workbook workflow generates and reads the strict one-sheet XLSX
+subset, renders the returned rows as a Markdown table, and attempts to store
+the report through a host-scoped object provider. Denial prevents the storage
+provider call; authorization permits one local fixture write.
+
+The Linux archive-to-files workflow validates a strict UTF-8 ZIP in memory,
+then the host submits one governed `file.createText` step per validated entry
+under its trusted root. Denial creates no files. A later link collision leaves
+an earlier created file visible in the Job's per-step results, so the workflow
+does not claim atomic extraction or support arbitrary binary ZIP content.
+
 The XML report example composes XML selection, HTML report generation and
 host-scoped object storage. A denied storage write makes zero provider calls;
 the authorized run stores escaped HTML in an in-memory fixture.

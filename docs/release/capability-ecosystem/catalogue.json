@@ -2256,6 +2256,56 @@
           }
         },
         {
+          "name": "document.pdf.readAsciiText",
+          "version": "0.1.0",
+          "description": "Read text only from the exact bounded one-page ASCII PDF subset.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "pdfBase64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50000
+              }
+            },
+            "required": [
+              "pdfBase64"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "lines": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "lines"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe",
+          "qualification": {
+            "contract": "local automated",
+            "governance": "local automated",
+            "functional": "local automated",
+            "localIntegration": "not applicable",
+            "externalService": "not applicable"
+          },
+          "evidence": {
+            "packageTests": "capabilities-document/test",
+            "packedConsumer": "tools/qualify-capabilities.mjs"
+          }
+        },
+        {
           "name": "document.xlsx.generateStrings",
           "version": "0.1.0",
           "description": "Generate a one-sheet XLSX workbook of bounded string cells.",
@@ -2301,6 +2351,144 @@
             },
             "required": [
               "xlsxBase64"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe",
+          "qualification": {
+            "contract": "local automated",
+            "governance": "local automated",
+            "functional": "local automated",
+            "localIntegration": "not applicable",
+            "externalService": "not applicable"
+          },
+          "evidence": {
+            "packageTests": "capabilities-document/test",
+            "packedConsumer": "tools/qualify-capabilities.mjs"
+          }
+        },
+        {
+          "name": "document.xlsx.readInlineStrings",
+          "version": "0.1.0",
+          "description": "Read a bounded one-sheet XLSX subset with dense inline-string cells only.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "xlsxBase64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000000
+              }
+            },
+            "required": [
+              "xlsxBase64"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "sheetName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "headers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "rows": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            },
+            "required": [
+              "sheetName",
+              "headers",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "effects": "none",
+          "replaySafety": "safe",
+          "qualification": {
+            "contract": "local automated",
+            "governance": "local automated",
+            "functional": "local automated",
+            "localIntegration": "not applicable",
+            "externalService": "not applicable"
+          },
+          "evidence": {
+            "packageTests": "capabilities-document/test",
+            "packedConsumer": "tools/qualify-capabilities.mjs"
+          }
+        },
+        {
+          "name": "document.docx.readText",
+          "version": "0.1.0",
+          "description": "Read plain paragraphs, headings and tables from a strict bounded DOCX subset.",
+          "risk": "read",
+          "inputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "docxBase64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000000
+              }
+            },
+            "required": [
+              "docxBase64"
+            ],
+            "additionalProperties": false
+          },
+          "outputJsonSchema": {
+            "type": "object",
+            "properties": {
+              "blocks": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "paragraph",
+                        "heading",
+                        "table"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 100000
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "blocks"
             ],
             "additionalProperties": false
           },
@@ -6407,6 +6595,6 @@
       ]
     }
   ],
-  "totalCapabilities": 108,
+  "totalCapabilities": 111,
   "dynamicAdapters": 1
 }

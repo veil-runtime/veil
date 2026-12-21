@@ -1,8 +1,8 @@
 # @veil-runtime/capabilities-document
 
-Bounded document generation for Veil Core 1.1.x. Register
+Bounded document generation and strict inline-string XLSX reading for Veil Core 1.1.x. Register
 `createDocumentModule()` explicitly with `OperatorRuntime.use`. The host owns
-authorization. All five operations are deterministic and have no external
+authorization. All eight operations are deterministic and have no external
 effects or credentials.
 
 ```js
@@ -21,11 +21,36 @@ supplied text and produce a fixed document structure. Template replacement is
 literal plain text; its output is not HTML, SQL or shell escaped. PDF generation
 supports one page with at most 40 printable ASCII lines of 100 characters;
 it returns base64 PDF bytes. It has no font embedding or accessibility tagging.
+`document.pdf.readAsciiText` extracts those lines only from the exact bounded
+one-page ASCII format emitted by this package. It checks the text commands,
+regenerates the PDF and requires a byte-for-byte match. Arbitrary PDFs,
+encrypted files, scanned pages and active content are rejected; this reader
+does not claim general native-text extraction.
 `document.xlsx.generateStrings` produces a single `Sheet1` workbook with
 inline string cells, up to 20 columns, 1000 data rows and 200000 text characters.
 Strings are XML escaped and stored as strings, so formula-looking input is not
 executed as a formula. It returns base64 XLSX bytes.
 
-PDF text extraction, Word, XLSX reading and general HTML transformation are
-deferred pending bounded parser dependency and security review. Cancellation is checked around synchronous generation;
+`document.xlsx.readInlineStrings` reads only a small, dense, one-sheet XLSX
+subset with inline string cells. It returns the sheet name, header strings and
+up to 100 data rows of at most 20 cells each. The strict ZIP reader requires
+exactly the five expected XML parts, at most 750000 compressed/uncompressed
+bytes overall, at most 100000 text characters per ZIP entry and a 1000:1
+DEFLATE ratio ceiling. XML parsing caps nodes, depth, attributes and text.
+Formulas, shared strings, sparse sheets, dates, external relationships,
+additional parts, macros and embedded objects are rejected. Cells are returned
+as literal text; formula-looking inline strings are not evaluated. The reader
+is qualified against the package writer and hostile local fixtures; general
+office-suite workbook compatibility is unverified.
+
+`document.docx.readText` extracts bounded plain paragraphs, headings and
+rectangular tables from a three-part DOCX subset. It returns ordered blocks;
+table rows use tabs between cells and newlines between rows. ZIP inflation and
+XML structure are bounded. DTDs, external relationships, macros, embedded
+objects, field instructions, extra package parts and unsupported Word markup
+are rejected. The local fixture uses Python's ZIP writer and a synthetic Word
+document; compatibility with office-suite DOCX files is unverified.
+
+General PDF text extraction, general Word extraction, general XLSX reading and general HTML transformation are
+deferred pending separate bounded parser and security review. Cancellation is checked around synchronous generation and parsing;
 large outputs are limited by canonical schemas and explicit bounds.
