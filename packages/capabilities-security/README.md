@@ -1,6 +1,6 @@
 # @veil-runtime/capabilities-security
 
-Four bounded pure utilities for Veil Core 1.1.x. Install with Core and register
+Four bounded pure utilities for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Install with Core and register
 `createSecurityModule()` through `OperatorRuntime.use`. The host still controls
 authorization. All operations are `read` risk and have no external effects.
 

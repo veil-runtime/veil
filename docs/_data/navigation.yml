@@ -48,6 +48,10 @@ sections:
         url: /getting-started/v1.0.0.html
       - title: Veil Core v1.1.0
         url: /release/v1.1.0.html
+      - title: v1.2 Candidate and Capability Matrix
+        url: /getting-started/v1.2-candidate.html
+      - title: v1.2 Candidate Release Notes
+        url: /release/v1.2.0.html
       - title: Next Steps
         url: /getting-started/next-steps.html
   - title: Core Concepts

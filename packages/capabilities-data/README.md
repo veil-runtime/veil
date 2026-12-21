@@ -1,6 +1,6 @@
 # @veil-runtime/capabilities-data
 
-Deterministic data operations for Veil Core 1.1.x. Install alongside
+Deterministic data operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Install alongside
 `@veil-runtime/core`, create the module, and register it explicitly:
 
 ```js
