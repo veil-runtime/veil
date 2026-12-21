@@ -15,7 +15,8 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | Ecosystem governance proposal | `25ed412` |
 | Fixed comparison base | `0546abf8e5d6e54154dfc9dec796032f52e5ca1c` |
 | Current worktree | `feature/ecosystem-governance-adoption-proposal` after trusted ecosystem transition `ca254bd`; planning baseline `c7eb1f36710e9fa9148c3824a706968a7e0ae855` |
-| Qualification implementation candidate | `3659a9cbeee0ec1d45257a195d23d16b4ad170cb` — ownership convergence, durable PostgreSQL approval integration, opt-in TLS transport, independent qualification evidence and release classification |
+| Accepted engineering checkpoint | `0f06ac6a5829f18442ec940a8df11cbd80efb138` — governance convergence and corrected package-owned qualification ownership |
+| Qualification implementation parent | `3659a9cbeee0ec1d45257a195d23d16b4ad170cb` — ownership convergence, durable PostgreSQL approval integration, opt-in TLS transport and independent qualification evidence |
 | Existing ecosystem gate | ECO-1 through ECO-4 approved for exact hashes and memberships; ECO-3 remains test-only and does not prove disposability; trusted transition `ca254bd` adopted |
 | Adopted v1.2 implementation baseline | `c7eb1f36710e9fa9148c3824a706968a7e0ae855` — reconciled planning package; follow-up ledger commit `32a38179abe3b69cc639f1daf273213949fa87b8` preserves the baseline scope |
 | Merge/publication/version authorization | None |
@@ -28,13 +29,13 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | WP-02 | Implemented | WP-01 adapter | `f120b19` plus current HTTP/HTTPS adapter: bounded service operations, authenticated Python client and evidence retrieval | C# unavailable; certificate/trust/deployment ownership remains host responsibility |
 | WP-03 | Implemented | Identity inputs and policy model | `f120b19` plus 200-case independent differential corpus: deterministic ordering, deny-overrides and fail-closed unavailable/invalid policies | Qualified for the recorded policy profile |
 | WP-04 | Implemented | WP-02/WP-03 identity seam | `f120b19`: authenticated caller propagation, instance-local ownership and cross-caller denial tests | Shared multi-tenant isolation is outside scope; external service review remains |
-| WP-05 | Implemented / conditional | Persistence SPI and authorization | `d0b8e3d` plus current approval-store adapter: PostgreSQL 18 passed 32-way approval race, 100 concurrent transitions, duplicate rejection, crash/reopen and two-manager approval replay resistance | Managed-provider/version matrix, TLS and least-privilege review remain |
+| WP-05 | Implemented / PostgreSQL 18 profile qualified | Persistence SPI and authorization | `d0b8e3d` plus current approval-store adapter: PostgreSQL 18 passed 32-way approval race, 100 concurrent transitions, duplicate rejection, crash/reopen and two-manager approval replay resistance | Managed-provider, TLS and least-privilege profiles remain unclaimed |
 | WP-06 | Implemented | Event/evidence semantics | `4594407` plus iterator fix: Python/OpenSSL verification and all 24 RFC 8785 Appendix B number vectors plus section sample | Broader non-JavaScript canonicalizer corpus remains an opportunity |
-| WP-07 | Implemented / conditional feature | WP-06 bytes and trust model | `93dc204`: host-owned Ed25519 signer/verifier, key lifecycle time/revocation and tamper tests | Independent key-custody and algorithm qualification remains |
+| WP-07 | Implemented / host-owned profile qualified | WP-06 bytes and trust model | `93dc204`: host-owned Ed25519 signer/verifier, key rotation, historical verification, revocation and tamper tests | HSM and certified custody remain excluded |
 | WP-08 | Implemented / conditional | Approved isolation threat model | `aea5807`: real Linux credential, output-exhaustion and timeout vectors; network-none failed closed without namespace permission | cwd-only filesystem profile and adversarial escape review remain |
 | WP-09 | Implemented / conditional | Identity, policy and evidence binding | `f0fccb4` plus PostgreSQL approval-store adapter: two managers atomically consumed one approval; persisted consumed state and reopen replay rejection passed | Managed-provider and deployment limitations remain |
 | WP-10 | Implemented / qualification open | Service and package threat model | `9372f62`: safe error projection, per-caller rate/capacity limits and no-dispatch exhaustion tests; `aea5807` isolation boundary tests | External security, load and deployment-profile review |
-| WP-11 | Blocked release gate | All selected work-package evidence | Package/integration suite passed 17/17; Core `npm run check` passed 586/586 with packed verification; Python/OpenSSL/HTTPS/PostgreSQL/isolation qualification passed; C# and adopted live ecosystem services unavailable | Obtain final external profiles and maintainer release decision; no release claim |
+| WP-11 | Technically qualified for bounded profiles; release promotion unauthorized | All selected work-package evidence | Core `npm run check` 586/586; package/integration 17/17; MySQL 6/6; Oracle 5/5; dedicated-credential Core→HTTP→provider workflows; Python/OpenSSL/HTTPS/PostgreSQL/isolation vectors; packed installation, reproducibility and audit passed | C# and external security review remain unavailable/deferred; retain all supported-profile limitations and obtain separate release authorization |
 
 ## Decision and authorization log
 
@@ -61,6 +62,9 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | 2026-12-21 | Qualification ownership convergence | Moved the eight new package/integration qualification files out of Core's fixed `test/` context into package `test/` directories and `integration/`; retained the pre-existing Core state-ownership tests. | No context membership, approval manifest, scanner or fixed-base change was required; package/integration suite passed 17/17. |
 | 2026-12-21 | Durable approval integration | Added `createPostgresApprovalStore`, persisted consumed state and provider-atomic consumption; two independent managers against real PostgreSQL 18 produced one success, persisted consumption and rejected replay after reopen. | WP-09 is qualified for PostgreSQL 18; managed-provider, TLS and least-privilege profiles remain unclaimed. |
 | 2026-12-21 | Final convergence qualification | HTTPS listener passed a real TLS handshake and authenticated request; RFC 8785 Appendix B and section vectors passed; independent policy differential passed 200 generated cases; Core check passed 586/586 and package/integration suite 17/17. | C#, live MySQL/Oracle services and conditional deployment/security profiles remain release blockers or limitations. |
+| 2026-12-21 | Final live ecosystem qualification | Disposable loopback-only MySQL 8.4 and Oracle Free latest-lite environments passed the unchanged provider suites, 6/6 and 5/5. Dedicated runtime credentials then passed Core module registration → adapter → policy → HTTP → provider workflows, including MySQL row mutation, Oracle row mutation and an allowlisted Oracle procedure; cross-caller access was denied. | Production TLS, least-privilege, managed-provider and broader version compatibility remain unclaimed. Containers were removed after qualification; no governance approval changed. |
+| 2026-12-21 | Final artifact and deployment qualification | `node tools/qualify-capabilities.mjs` passed 20 packed consumers; `npm audit --omit=dev --audit-level=high` found 0 vulnerabilities; ten runtime/ecosystem packages imported from packed artifacts independently; two pack runs produced identical byte hashes. | npm reported `oracledb` install-script approval pending; no install-script approval was granted. Release installation policy must retain that limitation. |
+| 2026-12-21 | Final bounded release profile | PostgreSQL 18, host-owned Ed25519, Python service interoperability and the exact conditional Linux isolation profile are retained; C#, HSM/certified custody, managed providers, production TLS/least privilege, successful network confinement and shared multi-tenant infrastructure remain excluded or unclaimed. | Local adversarial qualification is not external security certification. Merge, publication, version change, trust advancement and release promotion remain unauthorized. |
 
 ## Verification record for this planning change
 
@@ -83,30 +87,33 @@ This is the persistent initiative ledger. It records authorization, dependencies
 | `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` | Exit 1; exactly three unresolved VEIL-GOV-001 references | Fixed base was preserved. Source/test/harness deltas are `0/0/0`; root lockfile and verification controls are unchanged. The findings are the deferred MySQL production, Oracle production and Oracle test-only sites. |
 | `node --test $(find packages -path '*/node_modules' -prune -o -path '*/test/*.test.js' -print | sort) $(find examples/capability-ecosystem -maxdepth 1 -name '*.test.js' -print | sort)` | Passed: 104; skipped: 7 unavailable live-database cases | Current local package and workflow qualification passed. Skips are MySQL, Oracle and SQL Server disposable-service cases, not successful compatibility evidence. |
 | `node tools/qualify-capabilities.mjs` | Passed: 20 packed consumers; production audit passed | Fresh repeat-pack and installed packed-consumer qualification passed. npm reported `oracledb` install-script approval pending; no install-script approval was granted by this run. |
-| `node --test packages/capabilities-oracle/test/oracle.test.js` | Passed: 3; skipped: 2 live Oracle cases | Focused fixture regression after the guard; no disposable service was available. |
+| `node --test packages/capabilities-oracle/test/oracle.test.js` | Passed: 3; skipped: 2 live Oracle cases in the pre-container local run | Focused fixture regression after the guard; the later live Oracle run passed both live cases as part of the 5/5 provider suite. |
 | `VEIL_ORACLE_PORT=not-a-port node --test packages/capabilities-oracle/test/oracle.test.js` | Failed closed as expected with `Invalid disposable Oracle port` | Adversarial safeguard evidence; no database connection was attempted. |
 | `npm run quality -- --base ca254bd4262a6c6836bc85714bb0edffc2e9a512` | Passed; no unapproved execution references; source/test/harness deltas `0/0/0` | Post-transition verification using the explicitly adopted trust context. |
 | `npm run check` | Passed: typecheck, 600/600 tests, build, packed Core verification, repeat-pack integrity and production audit | Authoritative Core/package gate is green; optional package qualification limitations remain separate. |
 | `npm run test:quality` | Failed: governance regression expected-set mismatch for one new `packages/runtime-evidence/index.js` dynamic site | New evidence canonicalization requires independent governance review; controls were not relaxed. |
 | `npm run quality -- --base c7eb1f36710e9fa9148c3824a706968a7e0ae855` | Exit 2; source delta `0`, test delta `+300`, one unresolved new runtime-evidence site | Approved implementation comparison preserves baseline and exposes the exact new governance limitation. |
 | `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` | Exit 2; source delta `0`, test delta `+300`, one new runtime-evidence site plus the exact three historical ecosystem findings | Fixed comparison base and historical verification evidence remain unchanged; no control weakening was attempted. |
-| Python HTTP client | Passed real Core-backed submit/status/authentication and cross-caller rejection | Independent non-JavaScript client evidence; C# unavailable because `dotnet` is not installed. |
+| Python HTTP client | Passed real Core-backed submit/status/authentication and cross-caller rejection | Independent non-JavaScript client evidence; C# unavailable because `dotnet` is not installed and remains deferred. |
 | Python/OpenSSL evidence verifier | Passed canonical payload/record hash, terminal, tamper and Ed25519 signature vectors | Independent verifier evidence; full RFC 8785 conformance remains open. |
 | PostgreSQL 18 stress/crash script | Passed 32-way approval race, 100 concurrent transitions, duplicate rejection and crash/reopen | Local PostgreSQL evidence; managed-provider compatibility and least privilege remain open. |
-| Linux isolation threat probes | Passed credential projection, output exhaustion and timeout termination; `network:none` failed closed | No network/filesystem escape or tenant-isolation claim. |
+| Linux isolation threat probes | Passed credential projection, output exhaustion and timeout termination; `network:none` failed closed | Exact Linux profile is conditionally included; no successful network confinement, general hostile-code, filesystem escape or tenant-isolation claim. |
+| Live MySQL provider suite | Passed 6/6 against disposable MySQL 8.4 | Dedicated credentials and loopback disposable infrastructure were used; non-TLS fixture key retrieval configuration means production TLS remains unclaimed. |
+| Live Oracle provider suite | Passed 5/5 against disposable Oracle Free latest-lite | Dedicated user, explicit grants and disposable quota were used; no least-privilege or managed-provider claim. |
+| Dedicated integrated provider workflow | Passed MySQL and Oracle Core-authorized HTTP workflows with dedicated runtime credentials; cross-caller denial passed | Positive live integration evidence within the approved provider profiles; containers were removed after the run. |
 
 ## Blocking conditions
 
-- The exact ecosystem adoption is complete within the reviewed scope at `ca254bd`. The fixed-base comparison remains historical and unresolved by design; it is not replaced or weakened.
-- Qualification must confirm the approved canonicalization/signing profile, human approval lifecycle, service identity/ownership model and Linux-first isolation threat model.
+- The exact ecosystem adoption is complete within the reviewed scope at `ca254bd`. The fixed-base comparison remains historical and preserved; it is not replaced or weakened.
+- Qualification confirmed the approved constrained canonicalization/signing profile, durable approval lifecycle, service identity/ownership model and the tested Linux-first isolation profile; the report records the unclaimed boundaries.
 - Shared multi-tenant runtime support is explicitly outside v1.2; future extensibility must not introduce mandatory tenant infrastructure into Core.
 - New package versions remain local `0.1.0` implementation metadata; no release package version change is authorized.
-- WP-05, WP-07 and WP-08 are implemented but cannot enter a release claim until their independent qualification gates pass.
+- WP-05 and WP-07 have bounded qualified profiles. WP-08 remains conditional and is limited to the exact tested Linux restrictions and prerequisites.
 
 ## Next authorized actions
 
-1. Complete WP-10 cross-cutting adversarial security and exhaustion review.
-2. Complete WP-11 integration, package/artifact, governance and release qualification.
-3. Preserve all conditional limitations and request a separate maintainer release decision; do not merge, publish, promote or change versions.
+1. Preserve the bounded capability matrix and documented qualification limitations.
+2. Obtain any required external security review independently; local evidence is not certification.
+3. Request separate maintainer authorization for exact-candidate merge, package version alignment, publication and release promotion; do not perform those actions in this ledger update.
 
 This ledger records implementation authorization only; it does not authorize merge, publication, release promotion or package-version changes. The ecosystem trusted transition is the separately authorized `ca254bd`.

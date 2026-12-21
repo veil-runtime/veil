@@ -12,3 +12,12 @@ default network profile is explicitly `host` (no network-confinement claim).
 it never silently falls back to in-process or host-network execution. This
 package does not claim tenant isolation, credential isolation, rollback or
 exactly-once effects. Independent threat-model qualification remains required.
+
+Deployment prerequisites for the qualified profile are Linux, a fixed absolute
+executable and argument vector, no shell mediation, an existing selected
+working directory, explicit resource limits, `/usr/bin/prlimit`, and a
+host-owned environment policy. `network: 'none'` additionally requires usable
+Linux namespace permission and is rejected when unavailable. Filesystem,
+network, credentials, user identity, resource and host deployment policy remain
+operator responsibilities; successful network confinement and general hostile
+code isolation are not claimed.
