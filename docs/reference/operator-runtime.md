@@ -185,7 +185,8 @@ The host constructs and disposes the isolated runtime. Disposal refuses to clear
 state while submissions or tracked work remain active; retry after the work
 settles. In-memory Jobs disappear on disposal.
 
-## Optional durable execution state (WP-06/WP-07 development)
+<a id="optional-durable-execution-state-wp-06wp-07-development"></a>
+## Optional durable execution state (v1.1.0)
 
 `OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path } })`
 owns a durable SQLite Job store at the trusted host path. The runtime closes it
@@ -232,8 +233,8 @@ Related: [execution lifecycle](../architecture/execution-lifecycle.html), [autho
 
 ## Deterministic capability introspection (v0.2.0)
 
-`listCapabilities(): CapabilityDescriptor[]` returns the process-global registered
-inventory in registration order. `describeCapability(name: string, version?: string):
+`listCapabilities(): CapabilityDescriptor[]` returns the owning runtime
+inventory (shared by default, instance-owned in isolated mode) in registration order. `describeCapability(name: string, version?: string):
 CapabilityDescriptor | undefined` performs exact, case-sensitive name lookup.
 Omitting version describes the sole registered implementation. A supplied version
 must match exactly, including an empty string; unknown names or mismatches return
@@ -242,7 +243,7 @@ must match exactly, including an empty string; unknown names or mismatches retur
 Both methods return fresh, mutable detached snapshots: the array, descriptors,
 input schema records and individual field records can be changed without affecting
 registered validation or later calls. Results are not frozen. Later registration
-appears in later calls across runtime instances; prior snapshots remain unchanged.
+appears in later calls using the same registry; isolated runtimes do not share registrations. Prior snapshots remain unchanged.
 There is no registry replacement, unregister or subscription API.
 
 Descriptors expose only `name`, `version`, `description`, `risk`, and `inputSchema`.
@@ -348,7 +349,8 @@ admission diagnostics. Persistence failures can still reject after invocation.
 `run` planning errors precede this boundary and must not be classified as current
 submission evidence merely by applying the predicate.
 
-### Explicit graph execution (development WP-08)
+<a id="explicit-graph-execution-development-wp-08"></a>
+### Explicit graph execution (v1.1.0)
 
 `OperatorRuntimeOptions.maxConcurrentSteps` bounds simultaneously active steps
 within one explicitly dependent plan; the default is 1. Legacy plans without

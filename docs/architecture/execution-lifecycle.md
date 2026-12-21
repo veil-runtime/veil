@@ -40,11 +40,14 @@ The manager creates a Job with the trimmed captured goal or External execution p
 
 Caller structural mutation after capture cannot alter admission or materialization, including while job creation is pending. Nested input contents remain shared until existing resolution behavior copies/resolves them; admission does not guarantee stable exact input values. Results retain existing identity/mutability semantics. Stored-job execution and replay are outside this submission decision.
 
-## Each step, in exact order
+<a id="each-step-in-exact-order"></a>
+## Each ready step
 
-For every step in its array position, the runtime finds the capability in the
-global registry. A missing capability fails the Job. It collects earlier Job
-steps only and resolves all result-reference objects recursively. V1 then
+For sequential plans, each step enters in array order. Explicit graphs schedule
+ready steps under maxConcurrentSteps and require successful declared dependencies.
+The runtime finds the capability in its owning registry. A missing capability
+fails the Job. It resolves completed prerequisite results recursively; graph
+references can name forward dependencies. V1 then
 validates the resolved input directly. V2 first performs governed capture of the
 complete resolved value and validates that private captured representation. A
 capture/domain or resolved-input validation error fails the step before
@@ -64,7 +67,7 @@ uses the existing failed-step/failed-Job path without marking the step running o
 emitting `capability.started`. Veil then marks the step running, emits
 `capability.started`, constructs execution context, and calls
 `capability.execute`. V1 keeps its historical order and shared resolved input.
-Success records result, completion time and `capability.completed`. Any execution
+Declared output schemas are validated after invocation. Success records result, completion time and `capability.completed`. Any execution
 error records `capability.failed` and ends the Job; later steps are not run.
 
 The V2 receiving-value sequence is:
@@ -81,7 +84,7 @@ equivalent to the authorized value. See [trust boundaries](trust-boundaries.html
 
 ## Completion
 
-During v0.6.0 development, host `signal` and `timeoutMs` options add cooperative
+Host `signal` and `timeoutMs` options provide cooperative
 supervision around authorization and capability waits. Admission is unchanged.
 Scheduling and result-commit checkpoints reject observed cancellation/expiry;
 late responses are observed without advancing lifecycle state. The runtime's
@@ -94,10 +97,10 @@ On success the job outcome is success. Its result is the sole result for a one-s
 
 ## Boundaries and guarantees
 
-Only `OperatorRuntime` is public. Planning, job manager, registry, governed-value
+The runtime is the public execution boundary; SDK types and helpers are listed in the [public exports](../reference/public-exports.html). Planning, job manager, registry, governed-value
 machinery and event bus are internal. Tests verify version admission,
 earlier-result resolution, invalid-resolved-input skipping authorization/execution,
 default denial preventing starts, V2 copy-before-start ordering, and authorizer
-exceptions failing closed. The lifecycle is sequential; it is not a DAG scheduler.
+exceptions failing closed. Sequential plans preserve array order. Explicit dependency graphs can overlap independent steps; failure stops new dispatch and skips unentered steps. See [graph execution](core-execution-graphs-mcp-interop.html).
 
 Related: [trust boundaries](trust-boundaries.html), [plans](../reference/execution-plan-v1.html), [jobs](../concepts/jobs-and-outcomes.html).

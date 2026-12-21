@@ -26,7 +26,7 @@ goal -> PlannerRouter -> PlannerStrategy -> ExecutionPlan
 
 ## Layers and responsibilities
 
-A planner reasons from a goal to a plan. A PlannerRouter chooses a named strategy; a PlannerStrategy orchestrates planner providers. Neither directly executes a capability. ExecutionPlan is the handoff. OperatorRuntime validates plan submission and delegates job execution. The job manager owns the sequential step loop, job state, and events. A capability defines one operation, risk, declared input fields, and execution function. A provider, where a capability uses one, interacts with a local or external system.
+A planner reasons from a goal to a plan. A PlannerRouter chooses a named strategy; a PlannerStrategy orchestrates planner providers. Neither directly executes a capability. ExecutionPlan is the handoff. OperatorRuntime validates plan submission and delegates job execution. The job manager owns sequential and dependency-aware graph execution, job state, and events. A capability defines one operation, risk, declared input fields, and execution function. A provider, where a capability uses one, interacts with a local or external system.
 
 ## Why the separation exists
 
@@ -38,7 +38,7 @@ Consumers import OperatorRuntime, types, createCapability SDK exports, and McpAd
 
 ## Determinism and governance
 
-V1 plans execute in array order; V2 supports dependency-aware execution graphs with host-bounded concurrency. Capability lookup uses registered names and
+Plans without dependencies execute in array order; explicit graphs schedule ready steps under the host concurrency bound. Capability lookup uses registered names and
 exact versions when supplied. These rules do not make capability results,
 external systems, or reasoning deterministic. Validation checks Veil's declared
 field contract; authorization applies the host's policy before invocation.
@@ -52,4 +52,4 @@ authorization remains separate.
 
 ## Current limits
 
-The Core capability registry is process-global; capacity is runtime-instance scoped. Core has no public provider SDK or planner-registration API. Durable SQLite checkpoints and host-scoped idempotency reservations do not establish exactly-once external effects. Optional v1.2 packages add policy, approval, evidence, signing, service and PostgreSQL adapters within their [qualified profiles](../getting-started/v1.2-candidate.html). See [execution lifecycle](execution-lifecycle.html) and [extension model](extension-model.html).
+Default state is shared. Isolated runtimes own their registry, Jobs and event state; optional SQLite persistence supports recovery classification without replay. Capacity is runtime-instance scoped. Graphs support bounded independent steps, not distributed scheduling or automatic retries. The public package has no provider SDK or planner-registration API. Durable checkpoints and host-scoped idempotency reservations do not establish exactly-once external effects. Optional v1.2 packages add policy, approval, evidence, signing, service and PostgreSQL adapters within their [qualified profiles](../getting-started/v1.2-candidate.html). See [execution lifecycle](execution-lifecycle.html) and [extension model](extension-model.html).

@@ -7,7 +7,8 @@ title: Inbound MCP
 
 `npm run mcp:stdio` starts the repository stdio server with built-in capabilities. The adapter does not pass MCP caller identity into `executePlan` in v0.2.0, so an authorizer cannot identify an MCP caller through `ExecutionCaller` without an application-owned wrapper.
 
-### Explicit descriptor resources (development WP-09)
+<a id="explicit-descriptor-resources-development-wp-09"></a>
+### Explicit descriptor resources (v1.1.0)
 
 The modern MCP adapter can register static, read-only capability descriptor
 resources for an explicit `resourceCapabilities` allowlist. It accepts at most
