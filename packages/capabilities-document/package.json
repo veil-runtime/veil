@@ -18,7 +18,11 @@
     "office-xml.js",
     "xlsx-inline-reader.js",
     "xlsx-reader.js",
+    "pdf-reader.js",
+    "pdf-reader-worker.js",
     "docx-text-reader.js",
+    "docx-reader.js",
+    "docx-reader-worker.js",
     "index.d.ts",
     "catalogue.json",
     "README.md",
@@ -38,6 +42,8 @@
   "license": "Apache-2.0",
   "dependencies": {
     "fflate": "0.8.4",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
     "read-excel-file": "9.3.30",
     "saxes": "6.0.0",
     "yauzl": "3.4.0"

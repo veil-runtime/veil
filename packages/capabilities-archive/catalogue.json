@@ -177,6 +177,75 @@
       },
       "effects": "none",
       "replaySafety": "safe"
+    },
+    {
+      "name": "archive.zip.extractFiles",
+      "version": "0.1.0",
+      "description": "Extract bounded ZIP files into a configured Linux root without overwriting.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2800000
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "zipBase64",
+          "destination"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "partial"
+            ]
+          },
+          "createdFiles": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "createdDirectories": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status",
+          "createdFiles",
+          "createdDirectories",
+          "error"
+        ]
+      },
+      "effects": "creates files and directories",
+      "replaySafety": "unsafe"
     }
   ]
 }

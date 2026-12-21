@@ -3,6 +3,8 @@ const { zipSync, strToU8 } = require('fflate');
 const { readWorkbook } = require('./xlsx-inline-reader.js');
 const { readGeneralWorkbook } = require('./xlsx-reader.js');
 const { readDocument } = require('./docx-text-reader.js');
+const { readPdfText } = require('./pdf-reader.js');
+const { readDocxText } = require('./docx-reader.js');
 
 const VERSION = '0.1.0';
 const short = () => ({ type: 'string', maxLength: 2000 });
@@ -13,7 +15,7 @@ const capability = (name, description, inputJsonSchema, outputJsonSchema, execut
   name, version: VERSION, description, risk: 'read', inputJsonSchema, outputJsonSchema,
   async execute(input, context) {
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
-    const result = await execute(input);
+    const result = await execute(input, context);
     if (context?.signal?.aborted) throw new Error('Operation cancelled');
     return result;
   },
@@ -157,6 +159,10 @@ function createDocumentModule() {
       schema({ pdfBase64: { type: 'string', minLength: 1, maxLength: 50000 } }, ['pdfBase64']),
       schema({ lines: { type: 'array', maxItems: 40, items: { type: 'string', maxLength: 100 } } }, ['lines']),
       ({ pdfBase64 }) => readPdf(pdfBase64)),
+    capability('document.pdf.readText', 'Extract bounded native text from PDF pages in an isolated parser worker.',
+      schema({ pdfBase64: { type: 'string', minLength: 1, maxLength: 2800000 } }, ['pdfBase64']),
+      schema({ pages: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'string', maxLength: 20000 } } }, ['pages']),
+      ({ pdfBase64 }, context) => readPdfText(pdfBase64, context?.signal)),
     capability('document.xlsx.generateStrings', 'Generate a one-sheet XLSX workbook of bounded string cells.',
       schema({ headers: { type: 'array', minItems: 1, maxItems: 20, items: short() },
         rows: { type: 'array', maxItems: 1000, items: stringList(20) } }, ['headers', 'rows']),
@@ -186,6 +192,10 @@ function createDocumentModule() {
         text: { type: 'string', maxLength: 100000 },
       }, ['kind', 'text']) } }, ['blocks']),
       ({ docxBase64 }) => readDocument(docxBase64)),
+    capability('document.docx.extractText', 'Extract bounded plain text from an ordinary DOCX in an isolated parser worker.',
+      schema({ docxBase64: { type: 'string', minLength: 1, maxLength: 2800000 } }, ['docxBase64']),
+      schema({ text: { type: 'string', maxLength: 100000 } }, ['text']),
+      ({ docxBase64 }, context) => readDocxText(docxBase64, context?.signal)),
   ];
   return { manifest: { name: '@veil-runtime/capabilities-document', version: VERSION,
     description: 'Bounded document generation', capabilities: capabilities.map(item => item.name),

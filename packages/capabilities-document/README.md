@@ -50,7 +50,21 @@ has a kind and string value; formulas are never evaluated. ZIP input is capped
 at 2 MB and preflight limits entries and declared expansion before parsing.
 Unsupported or malformed workbooks fail. The independent Python ZIP fixture
 covers shared strings, numbers, a cached formula and two sheets; broader office
-compatibility and adversarial date fixtures remain unverified.
+compatibility remains unverified. Styled date cells are returned as UTC ISO
+timestamps; unstyled serials remain numbers. Local adversarial fixtures cover
+duplicate paths, external relationships, active parts, DTDs and expansion bounds.
+
+`document.pdf.readText` extracts native page text with PDF.js in a worker with
+a three-second deadline and 64 MiB old-generation heap limit. Input is capped
+at 2 MB, output at 20 pages and 100000 characters. It does not OCR scanned
+pages, render annotations or execute document actions. PDF text order follows
+the parser's page text items and may differ from visual reading order.
+
+`document.docx.extractText` uses Mammoth in an isolated worker after ZIP
+preflight. It accepts at most 2 MB compressed input, 200 entries and 8 MB
+declared expansion, and returns at most 100000 plain-text characters. External
+relationships, macros, embedded objects, DTDs and links are rejected. It does
+not preserve layout or rich formatting.
 
 `document.docx.readText` extracts bounded plain paragraphs, headings and
 rectangular tables from a three-part DOCX subset. It returns ordered blocks;
@@ -60,6 +74,5 @@ objects, field instructions, extra package parts and unsupported Word markup
 are rejected. The local fixture uses Python's ZIP writer and a synthetic Word
 document; compatibility with office-suite DOCX files is unverified.
 
-General PDF text extraction, general Word extraction, general XLSX reading and general HTML transformation are
-deferred pending separate bounded parser and security review. Cancellation is checked around synchronous generation and parsing;
+General HTML transformation is deferred pending separate bounded parser and security review. Cancellation is checked around synchronous generation and parsing;
 large outputs are limited by canonical schemas and explicit bounds.

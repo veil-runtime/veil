@@ -1,6 +1,7 @@
 'use strict';
 const { zipSync, strToU8 } = require('fflate');
 const { inflateRawSync } = require('node:zlib');
+const { configuredRoot, extractToFilesystem } = require('./zip-extract-filesystem.js');
 const VERSION = '0.1.0';
 const MAX_BYTES = 750000;
 const MAX_COMPRESSION_RATIO = 1000;
@@ -127,7 +128,8 @@ function extractText(encoded) {
   if (end !== directoryOffset) throw new Error('ZIP local entry region invalid');
   return entries;
 }
-function createArchiveModule() {
+function createArchiveModule(config) {
+  const root = config?.root === undefined ? undefined : configuredRoot(config.root);
   const capabilities = [
     { name: 'archive.zip.createText', version: VERSION, description: 'Create a bounded ZIP from plain text entries.', risk: 'read',
       inputJsonSchema: schema({ entries: entriesSchema }, ['entries']),
@@ -163,8 +165,20 @@ function createArchiveModule() {
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
         return { entries };
       } },
+    { name: 'archive.zip.extractFiles', version: VERSION, description: 'Extract bounded ZIP files into a configured Linux root without overwriting.', risk: 'write',
+      inputJsonSchema: schema({ zipBase64: { type: 'string', minLength: 1, maxLength: 2800000 },
+        destination: { type: 'string', minLength: 1, maxLength: 1024 } }, ['zipBase64', 'destination']),
+      outputJsonSchema: schema({ status: { type: 'string', enum: ['completed', 'partial'] },
+        createdFiles: { type: 'array', maxItems: 100, items: { ...pathSchema } },
+        createdDirectories: { type: 'array', maxItems: 100, items: { ...pathSchema } },
+        error: { type: 'string', maxLength: 2000 } }, ['status', 'createdFiles', 'createdDirectories', 'error']),
+      async execute({ zipBase64, destination }, context) {
+        if (context?.signal?.aborted) throw new Error('Operation cancelled');
+        return extractToFilesystem(zipBase64, root, destination, context?.signal);
+      } },
   ];
   return { manifest: { name: '@veil-runtime/capabilities-archive', version: VERSION,
-    capabilities: capabilities.map(item => item.name), operator: { minVersion: '1.1.0' } }, capabilities };
+    capabilities: capabilities.map(item => item.name), providerRequirements: ['Linux procfs and trusted host-configured root for archive.zip.extractFiles'],
+    operator: { minVersion: '1.1.0' } }, capabilities };
 }
 module.exports = { createArchiveModule };

@@ -31,12 +31,14 @@
       "staticOperations": [
         "archive.zip.createText",
         "archive.zip.extractText",
-        "archive.zip.inspectText"
+        "archive.zip.inspectText",
+        "archive.zip.extractFiles"
       ],
       "dynamicAdapter": false,
       "corePeer": ">=1.1.0 <2",
       "dependencies": {
-        "fflate": "0.8.4"
+        "fflate": "0.8.4",
+        "yauzl": "3.4.0"
       },
       "exports": {
         ".": {
@@ -48,8 +50,8 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-archive-0.1.0.tgz",
-      "integrity": "sha512-TJOfQ4W6iLrWAGLOdT7ZU2kdh5gVQHBBRQ6qFPvzvz1yLGjxQvnPEWCmvUqwzXwU7c66droQX8bAJqwwavhtFw==",
-      "bytes": 8230,
+      "integrity": "sha512-Om45j5wMD4TGwyGia/XAGIdU8Fhz0BurIbFDvOkAz/hQvQBYEozqLBO8y48YtPCMqq89LylSdYhaHyAl3BaUyA==",
+      "bytes": 11257,
       "files": [
         "LICENSE",
         "NOTICE",
@@ -57,7 +59,8 @@
         "catalogue.json",
         "index.d.ts",
         "index.js",
-        "package.json"
+        "package.json",
+        "zip-extract-filesystem.js"
       ]
     },
     {
@@ -190,15 +193,19 @@
         "document.template.render",
         "document.pdf.asciiText",
         "document.pdf.readAsciiText",
+        "document.pdf.readText",
         "document.xlsx.generateStrings",
         "document.xlsx.readInlineStrings",
         "document.xlsx.readWorkbook",
-        "document.docx.readText"
+        "document.docx.readText",
+        "document.docx.extractText"
       ],
       "dynamicAdapter": false,
       "corePeer": ">=1.1.0 <2",
       "dependencies": {
         "fflate": "0.8.4",
+        "mammoth": "1.13.1",
+        "pdfjs-dist": "6.5.438",
         "read-excel-file": "9.3.30",
         "saxes": "6.0.0",
         "yauzl": "3.4.0"
@@ -213,18 +220,22 @@
       },
       "license": "Apache-2.0",
       "tarball": "veil-runtime-capabilities-document-0.1.0.tgz",
-      "integrity": "sha512-L1Igm1R7j6u8rCskGsPo+rzZMCSqzhrzTt9lqH2f3R6YYAzO1m4llU3HZmhm/Dji11S53uGA1U0ipidQ+Ph6Jw==",
-      "bytes": 16560,
+      "integrity": "sha512-PC2kbT0tHfpMuI3TQLjdGoFmvQiCeaVKogT6tcEHqXHMEbdGzJertu+x2xqYZZwWsAUlCUeauTqkAHEbpBc4aw==",
+      "bytes": 19941,
       "files": [
         "LICENSE",
         "NOTICE",
         "README.md",
         "catalogue.json",
+        "docx-reader-worker.js",
+        "docx-reader.js",
         "docx-text-reader.js",
         "index.d.ts",
         "index.js",
         "office-xml.js",
         "package.json",
+        "pdf-reader-worker.js",
+        "pdf-reader.js",
         "strict-zip-text.js",
         "xlsx-inline-reader.js",
         "xlsx-reader.js"

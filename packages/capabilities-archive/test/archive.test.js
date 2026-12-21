@@ -1,13 +1,16 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const os = require('node:os');
 const { zipSync, strToU8, unzipSync, strFromU8 } = require('fflate');
 const { OperatorRuntime } = require('../../../dist/index.js');
 const { createArchiveModule } = require('../index.js');
 const plan = entries => ({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.createText', input: { entries } }] });
 test('bounded ZIP creation has accurate contract and readable text entries', async () => {
   const moduleDefinition = createArchiveModule();
-  assert.deepEqual(moduleDefinition.manifest.capabilities, ['archive.zip.createText', 'archive.zip.extractText', 'archive.zip.inspectText']);
+  assert.deepEqual(moduleDefinition.manifest.capabilities, ['archive.zip.createText', 'archive.zip.extractText', 'archive.zip.inspectText', 'archive.zip.extractFiles']);
   assert.deepEqual(require('../catalogue.json').capabilities.map(item => item.name), moduleDefinition.manifest.capabilities);
   const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
   host.use(moduleDefinition);
@@ -24,6 +27,55 @@ test('bounded ZIP creation has accurate contract and readable text entries', asy
     [{ path: 'a\\b', text: 'x' }], [{ path: 'same', text: 'a' }, { path: 'same', text: 'b' }],
   ]) assert.equal((await host.executePlan(plan(entries))).status, 'failed');
   await host.dispose();
+});
+
+test('filesystem extraction writes bounded binary files, reports partial effects and rejects hostile paths', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'veil-archive-extract-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'root');
+  const outside = path.join(base, 'outside');
+  await fs.mkdir(root); await fs.mkdir(outside);
+  await fs.mkdir(path.join(root, 'destination'));
+  const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  host.use(createArchiveModule({ root }));
+  const run = files => host.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.extractFiles',
+    input: { destination: 'destination', zipBase64: Buffer.from(files).toString('base64') } }] });
+  const binary = Buffer.from([0, 255, 1, 128]);
+  const created = await run(zipSync({ 'nested/data.bin': binary }));
+  assert.equal(created.status, 'completed');
+  assert.deepEqual(created.result.createdFiles, ['nested/data.bin']);
+  assert.deepEqual(await fs.readFile(path.join(root, 'destination/nested/data.bin')), binary);
+  const partial = await run(zipSync({ 'first.txt': strToU8('first'), 'nested/data.bin': strToU8('overwrite') }));
+  assert.equal(partial.status, 'completed');
+  assert.equal(partial.result.status, 'partial');
+  assert.deepEqual(partial.result.createdFiles, ['first.txt']);
+  assert.equal((await fs.readFile(path.join(root, 'destination/nested/data.bin'))).equals(binary), true);
+  await fs.symlink(outside, path.join(root, 'destination/link'));
+  for (const files of [
+    zipSync({ '../escape': strToU8('x') }),
+    zipSync({ '/absolute': strToU8('x') }),
+    zipSync({ 'link/escape': strToU8('x') }),
+    zipSync({ 'bomb': strToU8('x'.repeat(1000001)) }),
+  ]) assert.equal((await run(files)).status, 'failed');
+  const crc = Buffer.from(zipSync({ 'crc.bin': binary }));
+  crc[30 + 'crc.bin'.length] ^= 1;
+  assert.equal((await run(crc)).status, 'failed');
+  const symbolic = Buffer.from(zipSync({ 'symbolic': strToU8('target') }));
+  const central = symbolic.indexOf(Buffer.from([0x50, 0x4B, 0x01, 0x02]));
+  symbolic.writeUInt16LE((3 << 8) | 20, central + 4);
+  symbolic.writeUInt32LE((0o120777 << 16) >>> 0, central + 38);
+  assert.equal((await run(symbolic)).status, 'failed');
+  const link = await run(zipSync({ 'link/escape': strToU8('x') }));
+  assert.equal(link.status, 'failed');
+  await assert.rejects(() => fs.stat(path.join(outside, 'escape')));
+  await host.dispose();
+  const denied = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'deny' }; } } });
+  denied.use(createArchiveModule({ root }));
+  const deniedResult = await denied.executePlan({ version: '1.0', steps: [{ id: 'one', capability: 'archive.zip.extractFiles',
+    input: { destination: 'destination', zipBase64: Buffer.from(zipSync({ 'denied.txt': strToU8('x') })).toString('base64') } }] });
+  assert.equal(deniedResult.status, 'failed');
+  await assert.rejects(() => fs.stat(path.join(root, 'destination/denied.txt')));
+  await denied.dispose();
 });
 test('ZIP extraction rejects bombs, dishonest sizes, traversal, links and malformed structures', async () => {
   const host = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });

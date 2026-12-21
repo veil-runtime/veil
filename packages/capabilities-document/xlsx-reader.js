@@ -9,32 +9,45 @@ function inspectZip(bytes) {
       let count = 0;
       let total = 0;
       let finished = false;
+      const names = new Set();
       const fail = reason => { if (!finished) { finished = true; zip.close(); reject(new Error(reason)); } };
       zip.on('error', error => fail(error.message));
       zip.on('entry', entry => {
         count++;
         total += entry.uncompressedSize;
+        const name = entry.fileName.toLowerCase();
         if (count > 200 || total > 8000000 || entry.uncompressedSize > 2000000 ||
             entry.fileName.length > 512 || entry.fileName.startsWith('/') || entry.fileName.includes('\\') ||
             entry.fileName.split('/').some(part => part === '..' || part === '.') ||
+            names.has(name) || /(?:^|\/)(?:vbaProject\.bin|externalLinks|embeddings|activeX)(?:\/|$)/i.test(entry.fileName) ||
+            ((entry.externalFileAttributes >>> 16) & 0xF000) === 0xA000 ||
             (entry.generalPurposeBitFlag & 1) ||
             (entry.compressionMethod !== 0 && entry.compressionMethod !== 8) ||
             (entry.compressedSize && entry.uncompressedSize > entry.compressedSize * 1000)) {
           return fail('Unsupported or oversized XLSX ZIP entry');
         }
+        names.add(name);
         zip.openReadStream(entry, (streamError, stream) => {
           if (streamError) return fail(streamError.message);
           let observed = 0;
+          const xml = /(?:\.xml|\.rels)$/i.test(name) || name === '[content_types].xml';
+          const chunks = xml ? [] : null;
           stream.on('data', chunk => {
             observed += chunk.length;
             if (observed > 2000000 || observed > entry.uncompressedSize) {
               stream.destroy();
               fail('XLSX expanded entry limit exceeded');
             }
+            if (xml && !finished) chunks.push(chunk);
           });
           stream.on('error', streamError => fail(streamError.message));
           stream.on('end', () => {
             if (observed !== entry.uncompressedSize) return fail('XLSX expanded entry size mismatch');
+            if (xml) {
+              const content = Buffer.concat(chunks).toString('utf8');
+              if (content.includes('\uFFFD') || /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(content) ||
+                  /TargetMode\s*=\s*["']External["']/i.test(content)) return fail('Unsupported XLSX XML');
+            }
             if (!finished) zip.readEntry();
           });
         });
@@ -60,7 +73,10 @@ async function readGeneralWorkbook(encoded) {
       return row.map(value => {
         const kind = value instanceof Date ? 'date' : value === null ? 'blank' :
           typeof value === 'number' ? 'number' : typeof value === 'boolean' ? 'boolean' : 'text';
-        if (value instanceof Date) value = value.toISOString();
+        if (value instanceof Date) {
+          if (!Number.isFinite(value.getTime())) throw new Error('Invalid XLSX date');
+          value = value.toISOString();
+        }
         if (value !== null && typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') throw new Error('Unsupported XLSX cell');
         if (typeof value === 'number' && !Number.isFinite(value)) throw new Error('Invalid XLSX number');
         if (typeof value === 'string') { characters += value.length; if (value.length > 2000 || characters > 200000) throw new Error('XLSX text limit exceeded'); }

@@ -1,4 +1,4 @@
 {
   "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "in-memory ZIP creation and extraction", "externalService": "not applicable" },
-  "capabilities": { "archive.zip.createText": { "effects": "none", "replaySafety": "safe" }, "archive.zip.extractText": { "effects": "none", "replaySafety": "safe" }, "archive.zip.inspectText": { "effects": "none", "replaySafety": "safe" } }
+  "capabilities": { "archive.zip.createText": { "effects": "none", "replaySafety": "safe" }, "archive.zip.extractText": { "effects": "none", "replaySafety": "safe" }, "archive.zip.inspectText": { "effects": "none", "replaySafety": "safe" }, "archive.zip.extractFiles": { "effects": "creates files and directories", "replaySafety": "unsafe" } }
 }

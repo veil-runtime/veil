@@ -19,6 +19,44 @@ test('independently packed XLSX reads shared strings, numeric cached formula val
   await runtime.dispose();
 });
 
+test('ordinary XLSX reader converts styled dates and rejects hostile workbooks', async () => {
+  const runtime = host();
+  const original = fs.readFileSync(path.join(__dirname, 'fixtures/python-general.xlsx'));
+  const files = Object.fromEntries(Object.entries(unzipSync(original)));
+  const strings = Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, strFromU8(bytes)]));
+  const encoded = parts => Buffer.from(zipSync(Object.fromEntries(Object.entries(parts)
+    .map(([name, value]) => [name, typeof value === 'string' ? strToU8(value) : value])), { level: 1 })).toString('base64');
+  const read = value => run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64: value });
+  const dated = { ...strings,
+    'xl/styles.xml': '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14" applyNumberFormat="1"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': strings['xl/worksheets/sheet1.xml'].replace('r="A2" t="n"><v>7', 'r="A2" s="1" t="n"><v>45292'),
+  };
+  dated['[Content_Types].xml'] = dated['[Content_Types].xml'].replace('</Types>', '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+  dated['xl/_rels/workbook.xml.rels'] = dated['xl/_rels/workbook.xml.rels'].replace('</Relationships>', '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  const result = await read(encoded(dated));
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(result.result.sheets[0].rows[1][0], { kind: 'date', value: '2024-01-01T00:00:00.000Z' });
+  const epoch1904 = { ...dated,
+    'xl/workbook.xml': dated['xl/workbook.xml'].replace('<sheets>', '<workbookPr date1904="1"/><sheets>'),
+    'xl/worksheets/sheet1.xml': dated['xl/worksheets/sheet1.xml'].replace('<v>45292</v>', '<v>43830</v>'),
+  };
+  assert.deepEqual((await read(encoded(epoch1904))).result.sheets[0].rows[1][0],
+    { kind: 'date', value: '2024-01-01T00:00:00.000Z' });
+  for (const parts of [
+    { ...dated, 'xl/styles.xml': dated['xl/styles.xml'].replace('numFmtId="14"', 'numFmtId="0"') },
+  ]) assert.equal((await read(encoded(parts))).result.sheets[0].rows[1][0].kind, 'number');
+  for (const parts of [
+    { ...dated, 'xl/worksheets/sheet1.xml': dated['xl/worksheets/sheet1.xml'].replace('<sheetData>', '<!DOCTYPE sheetData><sheetData>') },
+    { ...dated, 'xl/externalLinks/link1.xml': '<link/>' },
+    { ...dated, 'xl/vbaProject.bin': 'macro' },
+    { ...dated, '_rels/.rels': dated['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="External" Target="https://example.com"/></Relationships>') },
+    { ...dated, 'XL/WORKBOOK.XML': dated['xl/workbook.xml'] },
+    { ...dated, 'xl/styles.xml': ' '.repeat(2000001) },
+  ]) assert.equal((await read(encoded(parts))).status, 'failed');
+  assert.equal((await read(encoded(dated).slice(0, -4))).status, 'failed');
+  await runtime.dispose();
+});
+
 function host(authorizer = { async authorize() { return { decision: 'allow' }; } }) {
   const runtime = new OperatorRuntime({ state: 'isolated', authorizer });
   runtime.use(createDocumentModule());
@@ -131,6 +169,21 @@ test('bounded ASCII PDF reader extracts only the fixed one-page text subset', as
   await runtime.dispose();
 });
 
+test('isolated PDF reader extracts native page text and rejects malformed or encrypted input', async () => {
+  const runtime = host();
+  const encoded = (await run(runtime, 'document.pdf.asciiText', { lines: ['First', 'Second'] })).result.pdfBase64;
+  const read = pdfBase64 => run(runtime, 'document.pdf.readText', { pdfBase64 });
+  const result = await read(encoded);
+  assert.equal(result.status, 'completed');
+  assert.equal(result.result.pages.length, 1);
+  assert.match(result.result.pages[0], /First/);
+  assert.match(result.result.pages[0], /Second/);
+  for (const value of ['not base64', Buffer.from('NOT-A-PDF').toString('base64'), Buffer.from('%PDF-1.4\n/Encrypt\n%%EOF').toString('base64')]) {
+    assert.equal((await read(value)).status, 'failed');
+  }
+  await runtime.dispose();
+});
+
 test('strict DOCX reader extracts plain blocks and rejects relationships and active parts', async () => {
   const runtime = host();
   const original = fs.readFileSync(path.join(__dirname, 'fixtures/python-plain.docx')).toString('base64');
@@ -156,5 +209,24 @@ test('strict DOCX reader extracts plain blocks and rejects relationships and act
   ];
   for (const parts of cases) assert.equal((await read(encoded(parts))).status, 'failed');
   assert.equal((await read(original.slice(0, -4))).status, 'failed');
+  await runtime.dispose();
+});
+
+test('isolated DOCX reader extracts ordinary text and rejects active or external parts', async () => {
+  const runtime = host();
+  const original = fs.readFileSync(path.join(__dirname, 'fixtures/python-plain.docx'));
+  const read = value => run(runtime, 'document.docx.extractText', { docxBase64: value });
+  const result = await read(original.toString('base64'));
+  assert.equal(result.status, 'completed');
+  assert.match(result.result.text, /Report/);
+  assert.match(result.result.text, /Ada & Bob/);
+  const parts = Object.fromEntries(Object.entries(unzipSync(original)).map(([name, bytes]) => [name, strFromU8(bytes)]));
+  const encoded = files => Buffer.from(zipSync(Object.fromEntries(Object.entries(files)
+    .map(([name, value]) => [name, strToU8(value)])), { level: 1 })).toString('base64');
+  for (const files of [
+    { ...parts, 'word/vbaProject.bin': 'macro' },
+    { ...parts, 'word/document.xml': parts['word/document.xml'].replace('<w:body>', '<!DOCTYPE w:body><w:body>') },
+    { ...parts, '_rels/.rels': parts['_rels/.rels'].replace('</Relationships>', '<Relationship TargetMode="External" Target="https://example.com"/></Relationships>') },
+  ]) assert.equal((await read(encoded(files))).status, 'failed');
   await runtime.dispose();
 });
