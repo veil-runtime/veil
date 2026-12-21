@@ -1,6 +1,6 @@
 # Governance-only adoption proposal for three database execution sites
 
-Status: **proposal for independent maintainer review, not an approval or adoption**. This document is the only file difference on `feature/ecosystem-governance-adoption-proposal` relative to engineering checkpoint `f46e349a2a970aa6df6fdc9fab3a1d4241ec62d7`. It authorizes no execution site, does not change a scanner, approval manifest, inventory test or baseline, and does not request a package publication. The immutable comparison base remains `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`.
+Status: **proposal for independent maintainer review, not an approval or adoption**. This document is the only file difference on `feature/ecosystem-governance-adoption-proposal` relative to the matching engineering checkpoint after `f46e349a2a970aa6df6fdc9fab3a1d4241ec62d7`. It authorizes no execution site, does not change a scanner, approval manifest, inventory test or baseline, and does not request a package publication. The immutable comparison base remains `0546abf8e5d6e54154dfc9dec796032f52e5ca1c`.
 
 ## Site-by-site review evidence
 
@@ -14,14 +14,26 @@ The three findings are exactly those in [the existing review packets](ecosystem-
 
 The three contexts must be reviewed and decided **individually**. A production provider approval cannot cover the fixture. The code review supports those boundaries for this candidate only; it is not a general database security proof or a managed-service compatibility claim. The package suites, independent consumers, disposable-service results and current skip limitations are recorded in [the execution ledger](ecosystem-completion-execution.md).
 
+## Recorded maintainer disposition, 2026-12-21
+
+Mustapha Keraan — Veil Core Maintainer and Creator — answered the three exact-site approval requests separately. Each answer was **“Defer pending further review”**:
+
+| Exact site and unchanged file SHA-256 | Decision | Consequence |
+| --- | --- | --- |
+| MySQL production `packages/capabilities-mysql/index.js:38:12`; `4270b1ce147ae35df9de915400da1fd8d786d39c101c6b35fbc9c8bacdad967f` | Deferred | No production approval record. |
+| Oracle production `packages/capabilities-oracle/index.js:45:61`; `6118365cabf078360b33a5b8beb2c4e0bd78e4f0b7e8e61446b412af5c431816` | Deferred | No production approval record. |
+| Oracle test-only `packages/capabilities-oracle/test/oracle.test.js:72:33`; `7491a03f652276c0647f25ae7e6277f9ee9e48de789eeb7e14a5287e8c777957` | Deferred | No test-only approval record. |
+
+The maintainer separately answered **“Authorize preparation for review; no baseline advance”** for a narrowly scoped governance-control candidate. That authorizes a design proposal only at this stage. It does not convert any deferral into approval, authorize edits to the scanner or manifest, or identify a new trusted commit.
+
 ## Trust-order obstruction under the fixed base
 
 `tools/quality-governance.mjs` reads trusted approvals from the comparison commit through `before(approvalsPath)`, and a trusted approval is valid only for a site that exists in that commit. The fixed base predates all three findings and has no package approval scope. Candidate-only entries in `tools/quality-governance-approvals.json`, edits to the frozen legacy baseline, or edits to the expected-site inventory cannot make the fixed-base gate pass. None has been made. `npm run test:quality` passes 244/245 and fails the exact-site inventory on these three additions. `npm run quality -- --base 0546abf8e5d6e54154dfc9dec796032f52e5ca1c` exits 1 for these three unresolved VEIL-GOV-001 references, with Core source/test/harness LOC deltas 0/0/0, unchanged root lockfile and no verification-control change. Preserve this original result as historical evidence.
 
 ## Proposed separate adoption sequence
 
-1. The maintainer independently reviews the three site rows, full surrounding source/tests, hashes, existing [review packets](ecosystem-governance-review-packets.md), and local/live qualification limits. Record an explicit **approve or reject** decision for each exact site, with reviewer, date, reason and hash. This proposal records no such decision.
-2. If all three are approved, authorize a **separate governance-control change** before implementation. It would need narrowly named package scope templates, three exact hash-bound approval records and the corresponding exact-site inventory assertions. Review each scanner/manifest/inventory delta independently. No blanket package allowance, legacy-baseline addition, parser relaxation or change to the current fixed-base report is proposed. The present user instruction prohibits editing the scanner or other controls in this branch.
+1. The maintainer independently reviews the three site rows, full surrounding source/tests, hashes, existing [review packets](ecosystem-governance-review-packets.md), and local/live qualification limits. Obtain a new explicit **approve or reject** decision for each exact site, with reviewer, date, reason and hash. The current three decisions are deferrals and grant no authority.
+2. The authorized design-only candidate may describe the exact proposed scope templates, three hash-bound approval records and corresponding exact-site inventory assertions. Implementing any scanner, manifest or inventory change requires a later site-specific decision and separate authorization. Review every proposed delta independently. No blanket package allowance, legacy-baseline addition, parser relaxation or change to the current fixed-base report is proposed.
 3. Resolve the bootstrap ordering explicitly. The current checker cannot trust the new records against `0546abf8` because those sites did not exist there. A new trusted adoption commit or another independently verifiable maintainer-controlled trust source is technically necessary. The maintainer must select, document and **explicitly approve** its exact commit/hash, three-site scope and one-time transition before advancing any trusted base. Merely changing `--base` to make quality pass is prohibited. If no transition satisfying the existing controls can be approved, adoption remains blocked.
 4. After an authorized transition, rerun the unchanged historical fixed-base comparison and record its three unresolved findings, then run the normal governance suite and quality comparison against the newly approved trusted context. Require exact-site inventory 245/245, no other unresolved findings, `npm run check`, all package/workflow suites, packed-consumer and artifact integrity checks, production audits, and review of quality deltas. Only then consider a separately authorized integration decision. No merge or publication is included here.
 
