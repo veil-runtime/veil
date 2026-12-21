@@ -160,3 +160,45 @@ test('invalid input and denial do not start ZIP creation', async () => {
   assert.equal(deniedExtract.events.some(event => event.type === 'capability.started'), false);
   await host.dispose();
 });
+
+test('cancelled extraction settles late work and retains an earlier file', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'veil-archive-cancel-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const runtime = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  runtime.use(createArchiveModule({ root }));
+  let entered;
+  let release;
+  let settled;
+  const started = new Promise(resolve => { entered = resolve; });
+  const pending = new Promise(resolve => { release = resolve; });
+  const finished = new Promise(resolve => { settled = resolve; });
+  runtime.subscribeLifecycle('*', event => { if (event.type === 'work.settled') settled(); });
+  const originalOpen = fs.open;
+  fs.open = async (...args) => {
+    const handle = await originalOpen(...args);
+    if (String(args[0]).endsWith('/second.txt')) {
+      const writeFile = handle.writeFile.bind(handle);
+      handle.writeFile = async bytes => { entered(); await pending; return writeFile(bytes); };
+    }
+    return handle;
+  };
+  const zipBase64 = Buffer.from(zipSync({ 'first.txt': strToU8('first'), 'second.txt': strToU8('second') })).toString('base64');
+  const controller = new AbortController();
+  try {
+    const jobPromise = runtime.executePlan({ version: '1.0', steps: [{ id: 'one',
+      capability: 'archive.zip.extractFiles', input: { zipBase64, destination: '.' } }] }, { signal: controller.signal });
+    await started;
+    controller.abort();
+    const job = await jobPromise;
+    assert.equal(job.status, 'failed');
+    assert.equal(job.outcome, 'inconclusive');
+    release();
+    await finished;
+    assert.equal(await fs.readFile(path.join(root, 'first.txt'), 'utf8'), 'first');
+    await assert.rejects(() => fs.stat(path.join(root, 'second.txt')));
+  } finally {
+    release?.();
+    fs.open = originalOpen;
+    await runtime.dispose();
+  }
+});
