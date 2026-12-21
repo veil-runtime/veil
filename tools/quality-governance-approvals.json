@@ -740,6 +740,57 @@
           "sha256": "5e97b923968e0361449841ce72d60d8a89be943f6f61058c5d15c933e3c6c327"
         }
       ]
+    },
+    {
+      "name": "ecosystem-mysql-v1-2026-12-21",
+      "scope": "ecosystem-mysql-v1",
+      "files": [
+        { "path": "packages/capabilities-mysql/LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" },
+        { "path": "packages/capabilities-mysql/NOTICE", "sha256": "a6e99ce4e6d70fee34b23d8601c65d7b13d1f3b4e540db34e9236318f9502dc4" },
+        { "path": "packages/capabilities-mysql/README.md", "sha256": "bcff763bdbe26329def67ab6c465be43ca4714618728440397875c7e61ba87dd" },
+        { "path": "packages/capabilities-mysql/catalogue.json", "sha256": "87504615a02dd11f5810fa093118e078db68a6251633f256b33a9e6e56f1ae7e" },
+        { "path": "packages/capabilities-mysql/generate-catalogue.js", "sha256": "b2adfe9b205a769102f5ac293a8c2d77ab9761aa74be5c2d7926af326d1d169d" },
+        { "path": "packages/capabilities-mysql/index.d.ts", "sha256": "284717da868556e1d838ab55d1c75c18fe727b4c6ad2049bd4717c265326a4bd" },
+        { "path": "packages/capabilities-mysql/index.js", "sha256": "4270b1ce147ae35df9de915400da1fd8d786d39c101c6b35fbc9c8bacdad967f" },
+        { "path": "packages/capabilities-mysql/metadata.json", "sha256": "a64a1b72d359668a604a118b40a5ac794120ee726c7a886973e86799a230f4fa" },
+        { "path": "packages/capabilities-mysql/package-lock.json", "sha256": "c24c311cb1290b97af2235a086269d808aa0d918e1513f71aeda703003ffdcf4" },
+        { "path": "packages/capabilities-mysql/package.json", "sha256": "dfc100282b410ffac27f3ba92c9e00032caaf9336b9a4fb1c8baff506a12d070" },
+        { "path": "packages/capabilities-mysql/test/mysql.test.js", "sha256": "d294ef5c73122677d9604d520d4786ef5be13140eb7cf9ae27eff2eabc945e45" }
+      ]
+    },
+    {
+      "name": "ecosystem-oracle-provider-v1-2026-12-21",
+      "scope": "ecosystem-oracle-provider-v1",
+      "files": [
+        { "path": "packages/capabilities-oracle/LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" },
+        { "path": "packages/capabilities-oracle/NOTICE", "sha256": "a6e99ce4e6d70fee34b23d8601c65d7b13d1f3b4e540db34e9236318f9502dc4" },
+        { "path": "packages/capabilities-oracle/README.md", "sha256": "b49692dbe3c50ca5b2184e41e039da531926a0527b22999d8a1919bd3baf7cb6" },
+        { "path": "packages/capabilities-oracle/catalogue.json", "sha256": "64fbe42f580da931c26be599bc6b04365875e8ae2062e55838b8dc6f5d68c699" },
+        { "path": "packages/capabilities-oracle/generate-catalogue.js", "sha256": "1f1442c3907e4ad9d9e2f528d7fe014e9dc28f9dae7cc6ee094cfc83de1cb948" },
+        { "path": "packages/capabilities-oracle/index.d.ts", "sha256": "76b17ad16d4efce1d160ba9ae401e3603bbdaca4b755ca189ece88b5328b7ed3" },
+        { "path": "packages/capabilities-oracle/index.js", "sha256": "6118365cabf078360b33a5b8beb2c4e0bd78e4f0b7e8e61446b412af5c431816" },
+        { "path": "packages/capabilities-oracle/metadata.json", "sha256": "ce8c69950e28a234fbf09e55d1aaddf04fabb5c303aa3a70d1421dad19019517" },
+        { "path": "packages/capabilities-oracle/package-lock.json", "sha256": "089b66d523215eda427fca19bcdcfd1eb747941fe77bd5db6e55ea2b5581cc22" },
+        { "path": "packages/capabilities-oracle/package.json", "sha256": "92dc0d6d1641fbadb6a595842566aedbe9eaf6dd342628eb58de8585cec4c2ea" },
+        { "path": "packages/capabilities-oracle/test/oracle.test.js", "sha256": "edf63f999e4d0e13c36293add24b3e7b9df873ca0dbbe3ea465cf770919e2317" }
+      ]
+    },
+    {
+      "name": "ecosystem-oracle-fixture-v1-2026-12-21",
+      "scope": "ecosystem-oracle-fixture-v1",
+      "files": [
+        { "path": "packages/capabilities-oracle/LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" },
+        { "path": "packages/capabilities-oracle/NOTICE", "sha256": "a6e99ce4e6d70fee34b23d8601c65d7b13d1f3b4e540db34e9236318f9502dc4" },
+        { "path": "packages/capabilities-oracle/README.md", "sha256": "b49692dbe3c50ca5b2184e41e039da531926a0527b22999d8a1919bd3baf7cb6" },
+        { "path": "packages/capabilities-oracle/catalogue.json", "sha256": "64fbe42f580da931c26be599bc6b04365875e8ae2062e55838b8dc6f5d68c699" },
+        { "path": "packages/capabilities-oracle/generate-catalogue.js", "sha256": "1f1442c3907e4ad9d9e2f528d7fe014e9dc28f9dae7cc6ee094cfc83de1cb948" },
+        { "path": "packages/capabilities-oracle/index.d.ts", "sha256": "76b17ad16d4efce1d160ba9ae401e3603bbdaca4b755ca189ece88b5328b7ed3" },
+        { "path": "packages/capabilities-oracle/index.js", "sha256": "6118365cabf078360b33a5b8beb2c4e0bd78e4f0b7e8e61446b412af5c431816" },
+        { "path": "packages/capabilities-oracle/metadata.json", "sha256": "ce8c69950e28a234fbf09e55d1aaddf04fabb5c303aa3a70d1421dad19019517" },
+        { "path": "packages/capabilities-oracle/package-lock.json", "sha256": "089b66d523215eda427fca19bcdcfd1eb747941fe77bd5db6e55ea2b5581cc22" },
+        { "path": "packages/capabilities-oracle/package.json", "sha256": "92dc0d6d1641fbadb6a595842566aedbe9eaf6dd342628eb58de8585cec4c2ea" },
+        { "path": "packages/capabilities-oracle/test/oracle.test.js", "sha256": "edf63f999e4d0e13c36293add24b3e7b9df873ca0dbbe3ea465cf770919e2317" }
+      ]
     }
   ],
   "approvals": [
@@ -1106,6 +1157,48 @@
       "decision": "approve",
       "rationale": "WP-02/WP-03 maintainer-approved S1: SDK middleware callback composed inside a registered capability; runtime remains the authorization and execution boundary. WP-04/WP-05 renewal: reviewed site identity and authority are unchanged in the updated Core context; no execution authority expansion. WP-06/WP-07 individual context renewal (maintainer approved 2026-12-13): reviewed site identity, classification and authority are unchanged in the expanded Core context; no execution authority expansion. WP-08/WP-09 governance renewal authorized 2026-12-13: individually reviewed classification and existing authority boundary; no authority expansion. Stale/invalidated predecessor retired. WP-10/WP-11 governance renewal authorized 2026-12-13: reviewed reconciled candidate; existing classification and authority boundary retained; no authority expansion. v1.1.0 release renewal 14/14 (maintainer approved 2026-12-14 against a58448a592fc62267341a705afedb1bc928ba027 and 28e779ecf80a259c05a8c7e946d739db2f632e82): README-only context correction; exact source file, site anchor, classification and authority boundary unchanged. Superseded context record retired. Final publication wording review 14/14: README-only context text revised before commit; approved source, anchor, classification and authority unchanged. Dependency-context renewal G14/14 (maintainer explicitly approved 2026-12-20 after review of PR #140 candidate 28a0a25): same 153-file Core context and exact source/anchor/classification; only root package-lock.json SHA-256 changes from 2263f58a3b42084e757c13eab9ece75fb1d60add4b5926c59711eb810cffee5d to 57396c52aa82ac45438469042531aafd67c43f1a4420a48488cdf25edcf62aad for tsx 4.23.16 and semver 7.8.6. Existing execution and security boundaries, verification controls and Linux x64 / Node 24.18.1 full qualification scope are unchanged.",
       "approvedAt": "2026-12-20"
+    },
+    {
+      "path": "packages/capabilities-mysql/index.js",
+      "anchor": "e34bb75d4a39faf90c341b5e23cfa17ed60c2e68727b8f3bf0761cc872d6faef",
+      "kind": "execute",
+      "fileSha256": "4270b1ce147ae35df9de915400da1fd8d786d39c101c6b35fbc9c8bacdad967f",
+      "context": "ecosystem-mysql-v1-2026-12-21",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "ECO-1: approve only the reviewed governed prepared-statement boundary and exact file hash. Host role, trigger, provider compatibility and uncertain post-cancellation effects remain accepted limitations; no authority expansion.",
+      "approvedAt": "2026-12-21"
+    },
+    {
+      "path": "packages/capabilities-oracle/index.js",
+      "anchor": "35364dcfdfa3c5dbce7c0281326fd379d702b56fb32c0d12143b0ae1df1d7bf6",
+      "kind": "execute",
+      "fileSha256": "6118365cabf078360b33a5b8beb2c4e0bd78e4f0b7e8e61446b412af5c431816",
+      "context": "ecosystem-oracle-provider-v1-2026-12-21",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "ECO-2: approve only the reviewed Thin-mode execution boundary and exact file hash. Statement construction, procedure allowlisting, bind handling and authorization paths are restricted to the reviewed implementation; host role, procedure body, trigger, provider compatibility and uncertain commit-state limitations remain accepted; no authority expansion.",
+      "approvedAt": "2026-12-21"
+    },
+    {
+      "path": "packages/capabilities-oracle/test/oracle.test.js",
+      "anchor": "beb04788a6c97b467c31fdb9e743ab6026dbc6ca956ee4d64685727e0ae0c6b0",
+      "kind": "execute",
+      "fileSha256": "edf63f999e4d0e13c36293add24b3e7b9df873ca0dbbe3ea465cf770919e2317",
+      "context": "ecosystem-oracle-fixture-v1-2026-12-21",
+      "reviewer": {
+        "name": "Mustapha Keraan",
+        "identity": "https://github.com/mustaphakeraan-OR"
+      },
+      "decision": "approve",
+      "rationale": "ECO-3: approve this guarded execution site strictly for the test fixture and exact hash. Accept loopback-only targeting and the explicit disposable-environment marker; these safeguards do not independently prove database disposability, which remains the host's responsibility through dedicated credentials and disposable infrastructure. Independently revocable; grants no production authority.",
+      "approvedAt": "2026-12-21"
     }
   ]
 }

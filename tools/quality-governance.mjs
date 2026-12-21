@@ -338,6 +338,30 @@ const scopes = {
     required: ['tools/showcase/package.json', 'tools/showcase/package-lock.json',
       'tools/showcase/build.mjs'],
   },
+  'ecosystem-mysql-v1': {
+    prefixes: ['packages/capabilities-mysql/test/'],
+    required: ['packages/capabilities-mysql/LICENSE', 'packages/capabilities-mysql/NOTICE',
+      'packages/capabilities-mysql/README.md', 'packages/capabilities-mysql/catalogue.json',
+      'packages/capabilities-mysql/generate-catalogue.js', 'packages/capabilities-mysql/index.d.ts',
+      'packages/capabilities-mysql/index.js', 'packages/capabilities-mysql/metadata.json',
+      'packages/capabilities-mysql/package-lock.json', 'packages/capabilities-mysql/package.json'],
+  },
+  'ecosystem-oracle-provider-v1': {
+    prefixes: ['packages/capabilities-oracle/test/'],
+    required: ['packages/capabilities-oracle/LICENSE', 'packages/capabilities-oracle/NOTICE',
+      'packages/capabilities-oracle/README.md', 'packages/capabilities-oracle/catalogue.json',
+      'packages/capabilities-oracle/generate-catalogue.js', 'packages/capabilities-oracle/index.d.ts',
+      'packages/capabilities-oracle/index.js', 'packages/capabilities-oracle/metadata.json',
+      'packages/capabilities-oracle/package-lock.json', 'packages/capabilities-oracle/package.json'],
+  },
+  'ecosystem-oracle-fixture-v1': {
+    prefixes: ['packages/capabilities-oracle/test/'],
+    required: ['packages/capabilities-oracle/LICENSE', 'packages/capabilities-oracle/NOTICE',
+      'packages/capabilities-oracle/README.md', 'packages/capabilities-oracle/catalogue.json',
+      'packages/capabilities-oracle/generate-catalogue.js', 'packages/capabilities-oracle/index.d.ts',
+      'packages/capabilities-oracle/index.js', 'packages/capabilities-oracle/metadata.json',
+      'packages/capabilities-oracle/package-lock.json', 'packages/capabilities-oracle/package.json'],
+  },
 };
 const keys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).length === expected.length

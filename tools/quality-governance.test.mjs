@@ -655,11 +655,35 @@ test('complete relevant repository parses and current individual sites classify 
     "anchor": "393ddbcbacde3670215ee326199b7a6a258c3e0dd11412aa80af39fca6931b88"
   }
 ];
+  const expectedEcosystem = [
+    {
+      path: 'packages/capabilities-mysql/index.js',
+      kind: 'execute',
+      anchor: 'e34bb75d4a39faf90c341b5e23cfa17ed60c2e68727b8f3bf0761cc872d6faef',
+      context: 'ecosystem-mysql-v1',
+    },
+    {
+      path: 'packages/capabilities-oracle/index.js',
+      kind: 'execute',
+      anchor: '35364dcfdfa3c5dbce7c0281326fd379d702b56fb32c0d12143b0ae1df1d7bf6',
+      context: 'ecosystem-oracle-provider-v1',
+    },
+    {
+      path: 'packages/capabilities-oracle/test/oracle.test.js',
+      kind: 'execute',
+      anchor: 'beb04788a6c97b467c31fdb9e743ab6026dbc6ca956ee4d64685727e0ae0c6b0',
+      context: 'ecosystem-oracle-fixture-v1',
+    },
+  ];
   const core = approved.filter((site) => site.context === 'core-v1-hardening');
   assert.deepEqual(core.map(key).sort(), expectedCore.map(key).sort());
+  const contextScope = new Map([...manifest.contexts].map(([name, context]) => [name, context.scope]));
+  assert.deepEqual(approved.filter((site) => contextScope.get(site.context)?.startsWith('ecosystem-'))
+    .map(({ path, anchor, kind, context }) => `${path}:${anchor}:${kind}:${contextScope.get(context)}`).sort(),
+  expectedEcosystem.map(({ path, anchor, kind, context }) => `${path}:${anchor}:${kind}:${context}`).sort());
   assert.deepEqual(report.findings.map(key).sort(), [...sites, ...approved].map(key).sort());
   assert.equal(sites.length, 21);
-  assert.equal(approved.length, 26);
+  assert.equal(approved.length, 29);
   assert.equal(approved.filter((site) => site.context === 'ui-showcase-2026-11-13').length, 12);
   assert.ok(![...sites, ...approved].some((site) => site.path.startsWith('src/api/routes/')));
   assert.equal(sites.filter((site) => site.classification === 'LEGACY_BYPASS').length, 0);
@@ -676,7 +700,7 @@ test('complete relevant repository parses and current individual sites classify 
     beforeRaw: file => readFileSync(join(root, file)),
     afterRaw: file => readFileSync(join(root, file)), candidateRoot: root });
   assert.equal(current.status, 0, current.output);
-  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 26);
+  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 29);
   console.log(`Parser compatibility: ${report.files} files; 21 legacy, fourteen Core and twelve UI sites; Node ${process.versions.node}.`);
 });
 

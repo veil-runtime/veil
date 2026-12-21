@@ -4,7 +4,12 @@ const { test } = require('node:test');
 const oracledb = require('oracledb');
 const { OperatorRuntime } = require('../../../dist/index.js');
 const { createOracleProvider, createOracleModule } = require('../index.js');
-const port = Number(process.env.VEIL_ORACLE_PORT || 0);
+const configuredPort = process.env.VEIL_ORACLE_PORT;
+const port = Number(configuredPort || 0);
+if (configuredPort && (!Number.isInteger(port) || port < 1 || port > 65535)) throw new Error('Invalid disposable Oracle port');
+if (port && process.env.VEIL_ORACLE_DISPOSABLE !== '1') {
+  throw new Error('Set VEIL_ORACLE_DISPOSABLE=1 for the disposable Oracle fixture');
+}
 const connection = { connectString: `127.0.0.1:${port || 1521}/FREEPDB1`, user: 'system', password: 'Veil-test-Only-2026!',
   allowedTables: ['ORDERS'], allowedProcedures: { VEIL_BUMP: [
     { name: 'P_ID', direction: 'in', type: 'string', maxSize: 64 },
