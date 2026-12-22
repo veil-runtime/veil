@@ -1,0 +1,15 @@
+{
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "in-memory provider",
+    "externalService": "unverified"
+  },
+  "capabilities": {
+    "object.text.get": { "effects": "none", "replaySafety": "safe" },
+    "object.text.put": { "effects": "possible", "replaySafety": "unsafe" },
+    "object.delete": { "effects": "possible", "replaySafety": "unsafe" },
+    "object.keys.list": { "effects": "none", "replaySafety": "safe" }
+  }
+}

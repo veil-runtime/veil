@@ -1,0 +1,260 @@
+{
+  "package": "@veil-runtime/capabilities-intelligence",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "deterministic provider fixtures",
+    "localIntegration": "not applicable",
+    "externalService": "unverified"
+  },
+  "capabilities": [
+    {
+      "name": "intelligence.classify",
+      "version": "0.1.0",
+      "description": "Classify text among host supplied labels.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "labels": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "required": [
+          "text",
+          "labels"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "label",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "provider-dependent model invocation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "intelligence.extract",
+      "version": "0.1.0",
+      "description": "Extract named string fields from text.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "required": [
+          "text",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "provider-dependent model invocation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "intelligence.summarize",
+      "version": "0.1.0",
+      "description": "Summarize bounded text.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096
+          }
+        },
+        "required": [
+          "text",
+          "maxLength"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "provider-dependent model invocation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "intelligence.embed",
+      "version": "0.1.0",
+      "description": "Generate a bounded numeric embedding.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "vector": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4096,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "vector"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "provider-dependent model invocation",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "intelligence.retrieve",
+      "version": "0.1.0",
+      "description": "Retrieve bounded semantic matches.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                }
+              },
+              "required": [
+                "id",
+                "score",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "provider-dependent retrieval",
+      "replaySafety": "unsafe"
+    }
+  ]
+}

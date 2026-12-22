@@ -19,11 +19,11 @@ Planners reason. Strategies orchestrate. Routers select strategies. Capabilities
 
 Requires Node.js 24+.
 
-    npm install @veil-runtime/core@1.0.0
+    npm install @veil-runtime/core@1.1.0
 
-This installs the published v1.0.0 package; see [installation](docs/getting-started/installation.md).
+This installs the current published package; see [installation](docs/getting-started/installation.md). The combined v1.2 candidate is available from this repository's `develop` branch, not yet from npm.
 
-The package version `1.0.0` is independent of capability versions such as `1.0.0`
+The package version is independent of capability versions such as `1.0.0`
 and ExecutionPlan formats `1.0` and `2.0`.
 
 ## Smallest working example
@@ -51,6 +51,8 @@ The default authorizer permits reads and denies write/destructive capabilities. 
 ## Status and roadmap
 
 Core v1.1.0 release documentation is [here](docs/release/v1.1.0.md); check [npm](https://www.npmjs.com/package/@veil-runtime/core/v/1.1.0) for publication and verify registry bytes before installation. The prior v1.0.0 [release notes](docs/getting-started/v1.0.0.md) remain available. ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
+
+The combined [v1.2 candidate guide](docs/getting-started/v1.2-candidate.md) covers the expanded capability packages, runtime foundations, qualified profiles and limitations. It describes source on `develop`; it is not a published release claim.
 
 The fully qualified execution platform for Core v1.1.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 

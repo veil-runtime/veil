@@ -1,0 +1,251 @@
+{
+  "package": "@veil-runtime/capabilities-archive",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "in-memory ZIP creation and extraction",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "archive.zip.createText",
+      "version": "0.1.0",
+      "description": "Create a bounded ZIP from plain text entries.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "text"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "zipBase64"
+        ]
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "archive.zip.extractText",
+      "version": "0.1.0",
+      "description": "Extract bounded UTF-8 text entries from a strict ZIP subset.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "zipBase64"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "text"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "archive.zip.inspectText",
+      "version": "0.1.0",
+      "description": "List validated UTF-8 text entries and their decoded sizes from a strict ZIP subset.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000000
+          }
+        },
+        "required": [
+          "zipBase64"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "byteLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 750000
+                },
+                "characterLength": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "path",
+                "byteLength",
+                "characterLength"
+              ]
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "archive.zip.extractFiles",
+      "version": "0.1.0",
+      "description": "Extract bounded ZIP files into a configured Linux root without overwriting.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zipBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2800000
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "zipBase64",
+          "destination"
+        ]
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "partial"
+            ]
+          },
+          "createdFiles": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "createdDirectories": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            }
+          },
+          "error": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "status",
+          "createdFiles",
+          "createdDirectories",
+          "error"
+        ]
+      },
+      "effects": "creates files and directories",
+      "replaySafety": "unsafe"
+    }
+  ]
+}

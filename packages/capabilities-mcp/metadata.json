@@ -1,0 +1,5 @@
+{
+  "qualification": { "contract": "factory-level local automated", "governance": "factory-level local automated", "functional": "controlled client only", "localIntegration": "unverified", "externalService": "unverified" },
+  "dynamicAdapter": true,
+  "capabilities": []
+}

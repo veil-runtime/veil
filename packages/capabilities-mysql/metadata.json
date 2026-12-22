@@ -1,0 +1,13 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "disposable MySQL 8.4 container", "externalService": "unverified" },
+  "capabilities": {
+    "mysql.connection.validate": { "effects": "connection attempt", "replaySafety": "safe" },
+    "mysql.tables.list": { "effects": "none", "replaySafety": "safe" },
+    "mysql.columns.list": { "effects": "none", "replaySafety": "safe" },
+    "mysql.rows.select": { "effects": "none", "replaySafety": "safe" },
+    "mysql.rows.insert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "mysql.rows.batchInsert": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "mysql.rows.updateByKey": { "effects": "database mutation", "replaySafety": "unsafe" },
+    "mysql.rows.deleteByKey": { "effects": "database deletion", "replaySafety": "unsafe" }
+  }
+}

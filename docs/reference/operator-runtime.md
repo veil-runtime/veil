@@ -217,7 +217,9 @@ The durable store checkpoints the executing state before step entry, records
 an invocation receipt before `capability.execute`, and records settlement after
 successful output validation. `reconcileInterrupted()` classifies persisted
 Jobs as completed, failed, interrupted or uncertain and marks unfinished Jobs
-failed/inconclusive. Each report includes all observed invocation/settlement
+failed/inconclusive. Already-terminal Jobs keep their selected error, outcome,
+step fields and event list; a missing settlement receipt may still produce a
+separate `uncertain` recovery report. Each report includes all observed invocation/settlement
 receipts so an interrupted Job still exposes earlier steps that may have had
 external effects. An invocation without a settled receipt is **uncertain**
 even when declared replay safe. Reconciliation never invokes a capability or

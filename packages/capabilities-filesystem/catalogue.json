@@ -1,0 +1,267 @@
+{
+  "package": "@veil-runtime/capabilities-filesystem",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "Linux temporary filesystem",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "file.readText",
+      "version": "0.1.0",
+      "description": "Read a confined UTF-8 file up to 200000 bytes.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 200000
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "file.metadata",
+      "version": "0.1.0",
+      "description": "Read confined file size and modification time.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          },
+          "modifiedMs": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "size",
+          "modifiedMs"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "file.hashSha256",
+      "version": "0.1.0",
+      "description": "Hash a confined file with SHA-256.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "file.createText",
+      "version": "0.1.0",
+      "description": "Create a new confined UTF-8 file without replacing an existing path.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 200000
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "bytesWritten": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "bytesWritten"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "creates file",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "file.copy",
+      "version": "0.1.0",
+      "description": "Copy a confined regular file to a new confined path.",
+      "risk": "write",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "source",
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "bytesCopied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
+          }
+        },
+        "required": [
+          "bytesCopied"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "creates file",
+      "replaySafety": "unsafe"
+    },
+    {
+      "name": "directory.list",
+      "version": "0.1.0",
+      "description": "List at most 1000 entries in a confined directory. Use path \".\" for the configured root.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "file",
+                    "directory",
+                    "link",
+                    "other"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    }
+  ]
+}

@@ -1,0 +1,790 @@
+{
+  "package": "@veil-runtime/capabilities-data",
+  "version": "0.1.0",
+  "corePeer": ">=1.1.0 <2",
+  "qualification": {
+    "contract": "local automated",
+    "governance": "local automated",
+    "functional": "local automated",
+    "localIntegration": "not applicable",
+    "externalService": "not applicable"
+  },
+  "capabilities": [
+    {
+      "name": "data.records.filterEquals",
+      "version": "0.1.0",
+      "description": "Keep records whose own field equals a string value.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "records",
+          "field",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.select",
+      "version": "0.1.0",
+      "description": "Project named own fields from records.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "required": [
+          "records",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.sort",
+      "version": "0.1.0",
+      "description": "Stably sort records by one string or finite numeric field.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        },
+        "required": [
+          "records",
+          "field",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.deduplicate",
+      "version": "0.1.0",
+      "description": "Keep the first record for each scalar field value.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "records",
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.groupCount",
+      "version": "0.1.0",
+      "description": "Count records by a string field in first-seen order.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "records",
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "maxLength": 1048576
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "value",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.json.canonicalize",
+      "version": "0.1.0",
+      "description": "Parse JSON and emit deterministically ordered object keys.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "json"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "json"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.csv.parse",
+      "version": "0.1.0",
+      "description": "Parse header-based RFC 4180 style CSV into string records.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.csv.generate",
+      "version": "0.1.0",
+      "description": "Generate CSV with explicit ordered columns from string records.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "required": [
+          "records",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.sum",
+      "version": "0.1.0",
+      "description": "Sum a finite numeric field across records.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "records",
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "sum": {
+            "type": "number"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sum",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.renameField",
+      "version": "0.1.0",
+      "description": "Rename one own field without overwriting a target field.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "records",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.filterNumberRange",
+      "version": "0.1.0",
+      "description": "Keep records whose finite numeric field lies in an inclusive range.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "records",
+          "field",
+          "minimum",
+          "maximum"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.groupSum",
+      "version": "0.1.0",
+      "description": "Sum a numeric field for each string group in first-seen order.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "groupField": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "numberField": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "records",
+          "groupField",
+          "numberField"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "maxLength": 1048576
+                },
+                "sum": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "value",
+                "sum",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.text.replace",
+      "version": "0.1.0",
+      "description": "Replace all literal occurrences of a string.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1048576
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576
+          },
+          "replacement": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "text",
+          "search",
+          "replacement"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.json.selectPointer",
+      "version": "0.1.0",
+      "description": "Select a JSON value using an RFC 6901 pointer and return JSON text.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          },
+          "pointer": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "json",
+          "pointer"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string",
+            "maxLength": 1048576
+          }
+        },
+        "required": [
+          "json"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    },
+    {
+      "name": "data.records.innerJoin",
+      "version": "0.1.0",
+      "description": "Join records on equal scalar keys with prefixed right fields.",
+      "risk": "read",
+      "inputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "right": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "leftKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "rightKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "rightPrefix": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "leftKey",
+          "rightKey",
+          "rightPrefix"
+        ],
+        "additionalProperties": false
+      },
+      "outputJsonSchema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "effects": "none",
+      "replaySafety": "safe"
+    }
+  ]
+}

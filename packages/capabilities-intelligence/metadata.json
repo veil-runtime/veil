@@ -1,0 +1,10 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "deterministic provider fixtures", "localIntegration": "not applicable", "externalService": "unverified" },
+  "capabilities": {
+    "intelligence.classify": { "effects": "provider-dependent model invocation", "replaySafety": "unsafe" },
+    "intelligence.extract": { "effects": "provider-dependent model invocation", "replaySafety": "unsafe" },
+    "intelligence.summarize": { "effects": "provider-dependent model invocation", "replaySafety": "unsafe" },
+    "intelligence.embed": { "effects": "provider-dependent model invocation", "replaySafety": "unsafe" },
+    "intelligence.retrieve": { "effects": "provider-dependent retrieval", "replaySafety": "unsafe" }
+  }
+}

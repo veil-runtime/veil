@@ -127,9 +127,14 @@ test('failed settled checkpoint retains uncertainty and does not replay effects'
     assert.equal(job.outcome, 'inconclusive');
     assert.deepEqual(job.steps.map(step => step.status), ['failed', 'skipped']);
     assert.equal(entries, 1);
+    const before = { error: job.error, outcome: job.outcome, events: job.events.map(event => event.type) };
     const report = (await runtime.reconcileInterrupted()).find(record => record.jobId === job.id);
     assert.equal(report?.kind, 'uncertain');
     assert.equal(report?.observedEffects[0]?.phase, 'invoking');
+    const recovered = await runtime.getJob(job.id);
+    assert.equal(recovered?.error, before.error);
+    assert.equal(recovered?.outcome, before.outcome);
+    assert.deepEqual(recovered?.events.map(event => event.type), before.events);
   } finally { runtime.dispose(); rmSync(directory, { recursive: true, force: true }); }
 });
 

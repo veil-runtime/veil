@@ -1,0 +1,16 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "not applicable", "externalService": "not applicable" },
+  "capabilities": {
+    "document.markdown.table": { "effects": "none", "replaySafety": "safe" },
+    "document.html.report": { "effects": "none", "replaySafety": "safe" },
+    "document.template.render": { "effects": "none", "replaySafety": "safe" },
+    "document.pdf.asciiText": { "effects": "none", "replaySafety": "safe" },
+    "document.pdf.readAsciiText": { "effects": "none", "replaySafety": "safe" },
+    "document.pdf.readText": { "effects": "none", "replaySafety": "safe" },
+    "document.xlsx.generateStrings": { "effects": "none", "replaySafety": "safe" },
+    "document.xlsx.readInlineStrings": { "effects": "none", "replaySafety": "safe" },
+    "document.xlsx.readWorkbook": { "effects": "none", "replaySafety": "safe" },
+    "document.docx.readText": { "effects": "none", "replaySafety": "safe" },
+    "document.docx.extractText": { "effects": "none", "replaySafety": "safe" }
+  }
+}

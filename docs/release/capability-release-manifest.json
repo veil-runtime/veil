@@ -1,0 +1,747 @@
+{
+  "qualityBase": "0546abf8e5d6e54154dfc9dec796032f52e5ca1c",
+  "corePrerequisite": ">=1.1.0 <2",
+  "status": "candidate artifacts only; no publication authorized",
+  "publicationSequence": [
+    "@veil-runtime/capabilities-archive",
+    "@veil-runtime/capabilities-communication",
+    "@veil-runtime/capabilities-data",
+    "@veil-runtime/capabilities-developer",
+    "@veil-runtime/capabilities-document",
+    "@veil-runtime/capabilities-filesystem",
+    "@veil-runtime/capabilities-http",
+    "@veil-runtime/capabilities-intelligence",
+    "@veil-runtime/capabilities-mcp",
+    "@veil-runtime/capabilities-mysql",
+    "@veil-runtime/capabilities-oracle",
+    "@veil-runtime/capabilities-object-storage",
+    "@veil-runtime/capabilities-operations",
+    "@veil-runtime/capabilities-postgres",
+    "@veil-runtime/capabilities-queue",
+    "@veil-runtime/capabilities-security",
+    "@veil-runtime/capabilities-sqlite",
+    "@veil-runtime/capabilities-sqlserver",
+    "@veil-runtime/capabilities-xml",
+    "verify Core 1.1.0 availability"
+  ],
+  "packages": [
+    {
+      "name": "@veil-runtime/capabilities-archive",
+      "version": "0.1.0",
+      "staticOperations": [
+        "archive.zip.createText",
+        "archive.zip.extractText",
+        "archive.zip.inspectText",
+        "archive.zip.extractFiles"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "fflate": "0.8.4",
+        "yauzl": "3.4.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-archive-0.1.0.tgz",
+      "integrity": "sha512-Om45j5wMD4TGwyGia/XAGIdU8Fhz0BurIbFDvOkAz/hQvQBYEozqLBO8y48YtPCMqq89LylSdYhaHyAl3BaUyA==",
+      "bytes": 11257,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json",
+        "zip-extract-filesystem.js"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-communication",
+      "version": "0.1.0",
+      "staticOperations": [
+        "communication.smtp.sendText",
+        "communication.slack.postText",
+        "communication.teams.postText",
+        "communication.sms.sendText"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "nodemailer": "^10.6.8"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-communication-0.1.0.tgz",
+      "integrity": "sha512-l/lhS2JqbAkZ2jH7B+ayR48hj/3qm9yjWDu9Es2X9htOkgmBeCrF2jjan1x6cH1vNZrkU3bJNKFVqsfcbXHeoA==",
+      "bytes": 7207,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-data",
+      "version": "0.1.0",
+      "staticOperations": [
+        "data.records.filterEquals",
+        "data.records.select",
+        "data.records.sort",
+        "data.records.deduplicate",
+        "data.records.groupCount",
+        "data.json.canonicalize",
+        "data.csv.parse",
+        "data.csv.generate",
+        "data.records.sum",
+        "data.records.renameField",
+        "data.records.filterNumberRange",
+        "data.records.groupSum",
+        "data.text.replace",
+        "data.json.selectPointer",
+        "data.records.innerJoin"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-data-0.1.0.tgz",
+      "integrity": "sha512-vHsOjwvng3iuTn6onfAsu9xiW0Uvk/YwRGOxlH6Zu2m3Oa4I5e1QInRH05uSOfyp4y4t6f3fi3ZgmsiBUD0zHw==",
+      "bytes": 10458,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-developer",
+      "version": "0.1.0",
+      "staticOperations": [
+        "developer.git.branch",
+        "developer.git.commit",
+        "developer.git.status",
+        "developer.github.repository",
+        "developer.gitlab.project",
+        "developer.jira.issue",
+        "developer.github.pullRequest",
+        "developer.github.workflow",
+        "developer.github.issueCreate",
+        "developer.github.workflowDispatch"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-developer-0.1.0.tgz",
+      "integrity": "sha512-m4dOTpOvASRrWtXbvP5B6jfUcxIBsmPBqWlW5Oxgfbt2BiwP56wh5WyEhL4H1u5GcLfETt2Th9FT9zCNN3k1Pw==",
+      "bytes": 9156,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-document",
+      "version": "0.1.0",
+      "staticOperations": [
+        "document.markdown.table",
+        "document.html.report",
+        "document.template.render",
+        "document.pdf.asciiText",
+        "document.pdf.readAsciiText",
+        "document.pdf.readText",
+        "document.xlsx.generateStrings",
+        "document.xlsx.readInlineStrings",
+        "document.xlsx.readWorkbook",
+        "document.docx.readText",
+        "document.docx.extractText"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "fflate": "0.8.4",
+        "mammoth": "1.13.1",
+        "pdfjs-dist": "6.5.438",
+        "read-excel-file": "9.3.30",
+        "saxes": "6.0.0",
+        "yauzl": "3.4.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-document-0.1.0.tgz",
+      "integrity": "sha512-NAqg5pvMQSwuc7VzkaJYqxOCYemieHinLA/XjQNvkO4PG1souU5QsEdeRgkAIe9Hmg8KQCwkbVIYvy3CwaGLhQ==",
+      "bytes": 20551,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "docx-reader-worker.js",
+        "docx-reader.js",
+        "docx-text-reader.js",
+        "index.d.ts",
+        "index.js",
+        "office-xml.js",
+        "package.json",
+        "pdf-reader-worker.js",
+        "pdf-reader.js",
+        "strict-zip-text.js",
+        "xlsx-inline-reader.js",
+        "xlsx-reader.js"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-filesystem",
+      "version": "0.1.0",
+      "staticOperations": [
+        "file.readText",
+        "file.metadata",
+        "file.hashSha256",
+        "file.createText",
+        "file.copy",
+        "directory.list"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-filesystem-0.1.0.tgz",
+      "integrity": "sha512-o0jS1j8NO5/HRfR/jseEUu8HbpBkdCcahUoJI8XWVU05+nWKvu/xv8N+xK2jRAFUfX2aZ/Q7hZPR5Nd3WdFiAA==",
+      "bytes": 8648,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-http",
+      "version": "0.1.0",
+      "staticOperations": [
+        "http.get",
+        "http.getJson",
+        "http.getPages",
+        "http.postJson",
+        "http.putJson",
+        "http.patchJson",
+        "http.delete",
+        "http.graphqlQuery"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-http-0.1.0.tgz",
+      "integrity": "sha512-jsTvYfkoGZIQWn/Cr2wd15GbRRYp4el4y63Zrag1++uJnTN4bgvw5oYU/zwPj/MOh+DWMVvzy221qLxpXKStIg==",
+      "bytes": 8376,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-intelligence",
+      "version": "0.1.0",
+      "staticOperations": [
+        "intelligence.classify",
+        "intelligence.extract",
+        "intelligence.summarize",
+        "intelligence.embed",
+        "intelligence.retrieve"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-intelligence-0.1.0.tgz",
+      "integrity": "sha512-ZdD6mJFtwOzrziLQrr+S0sL02Jf4Jo9DEzZolEF3BYQkYAN1r2QEGAhQ5oKGTial2e8IoovaIAIT6Xy8X1NBuw==",
+      "bytes": 7082,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-mcp",
+      "version": "0.1.0",
+      "staticOperations": [],
+      "dynamicAdapter": true,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-mcp-0.1.0.tgz",
+      "integrity": "sha512-Y3J47R7O8Kebi1+AEfmmoDO3X8gtXln6zXAQeoZ7aW6qJ9O9cLlzozIdrHG4iXWG0ANqvjn8anMppIP2i5EeMQ==",
+      "bytes": 6293,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-mysql",
+      "version": "0.1.0",
+      "staticOperations": [
+        "mysql.connection.validate",
+        "mysql.tables.list",
+        "mysql.columns.list",
+        "mysql.rows.select",
+        "mysql.rows.insert",
+        "mysql.rows.batchInsert",
+        "mysql.rows.updateByKey",
+        "mysql.rows.deleteByKey"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "mysql2": "3.27.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-mysql-0.1.0.tgz",
+      "integrity": "sha512-nIUw+EdXpXqCyQcxl21DtdHZCtkUM8dW60A8fkpwzGCVDc0qDJtPDaXnwD3stVbF/slqGioCGpIdkHxH27rq4A==",
+      "bytes": 9611,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-object-storage",
+      "version": "0.1.0",
+      "staticOperations": [
+        "object.text.get",
+        "object.text.put",
+        "object.delete",
+        "object.keys.list"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-object-storage-0.1.0.tgz",
+      "integrity": "sha512-Jo4znCO3uW+87QvLtV0JxH3/fUGFAm2UUA9REH83zfyCHtn48MbmV7DzkwFO1fnQ1msg+wmY1Xc4c8vFf6ZkYA==",
+      "bytes": 7064,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-operations",
+      "version": "0.1.0",
+      "staticOperations": [
+        "operations.health.check",
+        "operations.health.batch",
+        "operations.metadata.read",
+        "operations.diagnostic.run"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-operations-0.1.0.tgz",
+      "integrity": "sha512-wc2YX9gPZ31RuYAom4kC7zQTzfzapjtzWuhkwXPmcbPbMSujygdaWvJfrbv4PxKnPA+ENXFf6qePy/79OOmWEw==",
+      "bytes": 6950,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-oracle",
+      "version": "0.1.0",
+      "staticOperations": [
+        "oracle.connection.validate",
+        "oracle.tables.list",
+        "oracle.columns.list",
+        "oracle.rows.select",
+        "oracle.rows.insert",
+        "oracle.rows.batchInsert",
+        "oracle.procedures.call"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "oracledb": "26.1.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-oracle-0.1.0.tgz",
+      "integrity": "sha512-KL7MPuQ0xQAljp9Eaz2gBkpGAadBdrT1NbM2Iypgvo3XisW8cVAJEFyYsgESEkWbblObd5mVoVL27EnTqjwSIA==",
+      "bytes": 10298,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-postgres",
+      "version": "0.1.0",
+      "staticOperations": [
+        "postgres.tables.list",
+        "postgres.rows.select",
+        "postgres.rows.insert"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "pg": "^8.23.1"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-postgres-0.1.0.tgz",
+      "integrity": "sha512-4OLSiECCUwv/hun+YUnXGYn+ag+Crc2nAmK8+oeNVPJCIwTEEGhV8ixyr7aLGrzc5roA3wHEVU6zrCjFcOlSvw==",
+      "bytes": 7649,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-queue",
+      "version": "0.1.0",
+      "staticOperations": [
+        "queue.message.send",
+        "queue.message.receive",
+        "queue.message.acknowledge",
+        "queue.inspect"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-queue-0.1.0.tgz",
+      "integrity": "sha512-52AoZTLDUqKRETlc3Sgii1LsNt6ldWxS8C95ojcNtwnUAmNeeCXEq24RBjUYg+Zd5L9gLjgdQ5wmVYNa+12AeQ==",
+      "bytes": 7332,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-security",
+      "version": "0.1.0",
+      "staticOperations": [
+        "security.text.redactKnownPatterns",
+        "security.digest.verifySha256",
+        "security.html.escapeText",
+        "security.path.validateRelative"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {},
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-security-0.1.0.tgz",
+      "integrity": "sha512-bCN34YGHAmTPaCCI/CkgWrclIIGcrhtGN3SkeYeigPhKvh01O/hRZu25OG9Y0VWOSmnpp8N2a+SRNxS3YUMmYw==",
+      "bytes": 6999,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-sqlite",
+      "version": "0.1.0",
+      "staticOperations": [
+        "sqlite.tables.list",
+        "sqlite.columns.list",
+        "sqlite.rows.select",
+        "sqlite.rows.insert",
+        "sqlite.rows.batchInsert",
+        "sqlite.rows.updateByKey",
+        "sqlite.rows.deleteByKey"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "better-sqlite3": "^13.2.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-sqlite-0.1.0.tgz",
+      "integrity": "sha512-KrDGDJFbT4z+qthdsCL7649WhClmVzhgLClhSiOivlPQt647/2YWw/JUrowqB86fzF93ZMrlqVBj2tUZdBFuWQ==",
+      "bytes": 8392,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-sqlserver",
+      "version": "0.1.0",
+      "staticOperations": [
+        "sqlserver.connection.validate",
+        "sqlserver.tables.list",
+        "sqlserver.columns.list",
+        "sqlserver.rows.select",
+        "sqlserver.rows.insert",
+        "sqlserver.rows.batchInsert",
+        "sqlserver.rows.updateByKey",
+        "sqlserver.rows.deleteByKey"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "mssql": "12.8.9"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-sqlserver-0.1.0.tgz",
+      "integrity": "sha512-PEJLj1z2izXKx/W6OUQlluRDbqAm9vDQlXj07qeogb4OMANb/Ol1Dt8ZnqbTClS+0GWKi5CsDTDzPEE9SLseIA==",
+      "bytes": 9725,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    },
+    {
+      "name": "@veil-runtime/capabilities-xml",
+      "version": "0.1.0",
+      "staticOperations": [
+        "data.xml.parseTree",
+        "data.xml.selectText",
+        "data.xml.renameElement"
+      ],
+      "dynamicAdapter": false,
+      "corePeer": ">=1.1.0 <2",
+      "dependencies": {
+        "saxes": "6.0.0"
+      },
+      "exports": {
+        ".": {
+          "types": "./index.d.ts",
+          "require": "./index.js",
+          "default": "./index.js"
+        },
+        "./catalogue.json": "./catalogue.json"
+      },
+      "license": "Apache-2.0",
+      "tarball": "veil-runtime-capabilities-xml-0.1.0.tgz",
+      "integrity": "sha512-Ws/JimwevS4Xjx7pGDAzYRhBB03U251VgCSfmenxCDKGRgaZRoxd9mRksng7JWC2Fm0qWKlTlN4IAOmeA6/HFA==",
+      "bytes": 7374,
+      "files": [
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "catalogue.json",
+        "index.d.ts",
+        "index.js",
+        "package.json"
+      ]
+    }
+  ]
+}

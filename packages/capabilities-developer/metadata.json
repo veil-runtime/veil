@@ -1,0 +1,15 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "temporary Git repository and local HTTP server", "externalService": "unverified" },
+  "capabilities": {
+    "developer.git.branch": { "effects": "none", "replaySafety": "safe" },
+    "developer.git.commit": { "effects": "none", "replaySafety": "safe" },
+    "developer.git.status": { "effects": "none", "replaySafety": "safe" },
+    "developer.github.repository": { "effects": "remote read", "replaySafety": "safe" },
+    "developer.gitlab.project": { "effects": "remote read", "replaySafety": "safe" },
+    "developer.jira.issue": { "effects": "remote read", "replaySafety": "safe" },
+    "developer.github.pullRequest": { "effects": "remote read", "replaySafety": "safe" },
+    "developer.github.workflow": { "effects": "remote read", "replaySafety": "safe" },
+    "developer.github.issueCreate": { "effects": "possible remote mutation", "replaySafety": "unsafe" },
+    "developer.github.workflowDispatch": { "effects": "possible remote mutation", "replaySafety": "unsafe" }
+  }
+}

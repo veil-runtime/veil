@@ -62,3 +62,13 @@ Use the SDK to define capabilities around application-owned providers. Inbound a
 | Planning and routing | Internal source-tree planners reason, strategies orchestrate and PlannerRouter selects strategies. External applications may submit plans directly. | Change reasoning sources without bypassing runtime governance. |
 
 [Inspect release evidence](evidence.html) · [Review production responsibilities](../getting-started/production.html) · [Run the example](execution.html)
+
+## Combined v1.2 source candidate
+
+The [v1.2 capability matrix](../getting-started/v1.2-candidate.html) extends this
+Core map with 19 independent capability packages and eight optional runtime
+packages. It covers bounded document, spreadsheet, PDF and archive operations;
+database and external-system integrations; deterministic policy and human
+approval; durable persistence and recovery; signed evidence; and an authenticated
+service interface. Each profile lists its limits. The published Core version
+shown above remains unchanged until npm publication is verified.

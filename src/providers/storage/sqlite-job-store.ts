@@ -274,6 +274,7 @@ export class DurableSQLiteJobStore implements DurableExecutionStore {
         const observedEffects = receipts.map(receipt => ({ stepId: receipt.step_id,
           phase: receipt.phase, sideEffects: receipt.side_effects,
           replaySafety: receipt.replay_safety }));
+        const terminal = job.status === 'completed' || job.status === 'failed' || job.status === 'cancelled';
         const kind = invoking ? 'uncertain' : job.status === 'completed' ? 'completed'
           : job.status === 'failed' || job.status === 'cancelled' ? 'failed' : 'interrupted';
         const report: RecoveryRecord = {
@@ -284,7 +285,8 @@ export class DurableSQLiteJobStore implements DurableExecutionStore {
             : kind === 'interrupted' ? 'Execution ended before a terminal Job outcome; earlier settled steps may have external effects'
               : kind === 'completed' ? 'Terminal completion was persisted' : 'Terminal failure was persisted',
         };
-        if (kind === 'uncertain' || kind === 'interrupted') {
+        // Recovery reports stay separate from an already selected terminal Job.
+        if (!terminal && (kind === 'uncertain' || kind === 'interrupted')) {
           job.status = 'failed';
           job.outcome = 'inconclusive';
           job.error = report.reason;

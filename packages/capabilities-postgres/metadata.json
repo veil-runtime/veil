@@ -1,0 +1,8 @@
+{
+  "qualification": { "contract": "local automated", "governance": "local automated", "functional": "local automated", "localIntegration": "temporary PostgreSQL 18 cluster", "externalService": "unverified" },
+  "capabilities": {
+    "postgres.tables.list": { "effects": "none", "replaySafety": "safe" },
+    "postgres.rows.select": { "effects": "none", "replaySafety": "safe" },
+    "postgres.rows.insert": { "effects": "local or remote mutation", "replaySafety": "unsafe" }
+  }
+}

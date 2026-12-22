@@ -1,0 +1,60 @@
+{
+  "recordedOn": "2026-12-20",
+  "status": "final local qualification candidate; maintainer adoption review pending",
+  "branch": "feature/capability-ecosystem",
+  "fixedBase": "4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18",
+  "environment": {
+    "node": "v24.18.1",
+    "platform": "linux/x64",
+    "postgresql": "18 temporary local cluster"
+  },
+  "inventory": {
+    "officialPackages": 16,
+    "staticOperations": 84,
+    "dynamicAdapters": 1,
+    "thirdPartyExamples": 1
+  },
+  "qualificationLevels": {
+    "contract": "All static operations and one fixed MCP fixture register from packed public APIs; canonical schemas reject invalid root input before authorization and reject synthetic invalid output after execution. Per-operation semantic negatives remain incomplete.",
+    "governance": "All packed operations deny valid schema input, pre-abort and zero-deadline without capability.started. Local workflow tests prove denied file, SQLite, message and object-storage mutations have zero provider effects.",
+    "functional": "All 73 package and contributor test cases pass. Each static operation has a direct success test and an explicit qualification-matrix disposition; live-provider and host-specific cases remain scoped.",
+    "localIntegration": "Real temporary filesystem, HTTP server, SQLite, PostgreSQL 18, SMTP and Git fixtures pass. Object storage, queue, intelligence, MCP and other service adapters use controlled host providers only. XML and strict in-memory ZIP text creation/extraction use bounded local fixtures.",
+    "externalService": "Narrow public read-only GitHub/GitLab and HTTP probes passed. No authenticated external service compatibility claim or real external mutation is established."
+  },
+  "commands": [
+    { "command": "npm run check", "result": "pass: 586/586 Core tests, package verification, installed audit" },
+    { "command": "npm test in all official packages and external contributor example", "result": "pass: 73/73 cases" },
+    { "command": "node --test examples/capability-ecosystem/*.test.js", "result": "pass: 5/5 cross-package workflows" },
+    { "command": "node tools/generate-capability-catalogue.mjs", "result": "pass: 16 packages, 84 static operations, one dynamic adapter; each operation carries qualification level and evidence links" },
+    { "command": "node tools/qualify-capabilities.mjs", "result": "pass: 17 repeatable package tarballs, LICENSE/NOTICE, fresh install/audit, CommonJS and ESM imports, TypeScript declarations, public registration, invalid input, denial, pre-abort, zero-deadline and synthetic invalid-output checks for all operations" },
+    { "command": "npm run quality -- --base 4dbef752bec8c5f442d7ba045e8fb9ccf75d6a18", "result": "pass: Core source/test/harness LOC deltas zero; no root lockfile or verification-control changes; no unapproved execution references" }
+  ],
+  "resolvedFailures": [
+    "A transient root package script edit invalidated package.json-bound governance approvals; it was removed without changing the comparison base or controls.",
+    "Dynamic provider extraction in intelligence and operations produced VEIL-GOV-001 findings; explicit method selection and Map lookup resolved them.",
+    "The first expanded packed-consumer audit failed ENOLOCK because --no-save omitted a lockfile; the temporary consumer now saves its lockfile.",
+    "The PostgreSQL fixture initially used an unwritable default socket directory and absent default database; it now uses a temporary socket directory and postgres database."
+  ],
+  "limitations": [
+    "MySQL local environment lacks server/client/driver; Docker Desktop WSL integration is unavailable and system package installation requires unavailable sudo credentials.",
+    "Oracle and SQL Server adapters are unimplemented and unverified.",
+    "Filesystem confinement assumes trusted configured root/ancestors and does not claim hostile concurrent directory replacement resistance; move and filesystem extraction are deferred.",
+    "HTTP origin checks assume trusted DNS/network routing; remote effects may be uncertain after cancellation or timeout.",
+    "PDF/Excel viewer compatibility and external cloud, communication, developer and model service compatibility are unverified.",
+    "XLSX and Word reading are deferred because the available decompressor does not establish a hard decompressed-byte cap for untrusted workbooks.",
+    "ZIP extraction is implemented only for a strict bounded in-memory text subset; filesystem extraction and unsupported ZIP features remain outside scope.",
+    "The operation matrix records applicable failure, timeout, cancellation and cleanup evidence; host-owned and live-provider guarantees remain outstanding."
+  ],
+  "releaseReadiness": "Suitable for initial public package review with declared qualification limits; package publication and develop adoption remain subject to normal maintainer authorization. No production readiness or unrestricted provider compatibility is claimed.",
+  "deferredInitiatives": [
+    { "item": "MySQL", "rationale": "No representative service was available; mock-only evidence cannot establish protocol, transaction or cleanup behavior.", "prerequisites": ["Representative MySQL service and credentials", "Selected driver and supported-version policy"], "acceptanceCriteria": ["Packed consumer tests pass against a named supported server version", "Parameterized operations, denial with zero provider effects, provider errors, deadlines and disposal are verified", "Fresh artifact audit and manifest digests pass"] },
+    { "item": "Oracle Database", "rationale": "No representative service or credentials were available and driver mode affects deployment and cleanup guarantees.", "prerequisites": ["Representative Oracle service and credentials", "Maintainer-approved driver and thin/thick support policy"], "acceptanceCriteria": ["Named server and driver versions pass packed integration tests", "Bind safety, transaction failures, timeout behavior and connection disposal are verified", "Security audit and artifact manifest pass"] },
+    { "item": "SQL Server", "rationale": "No representative service was available to verify driver and server-version behavior.", "prerequisites": ["Representative SQL Server service and credentials", "Selected driver and supported-version policy"], "acceptanceCriteria": ["Named server and driver versions pass packed integration tests", "Bound parameters, transaction failures, timeout behavior and disposal are verified", "Security audit and artifact manifest pass"] },
+    { "item": "Bounded workbook reading", "rationale": "Untrusted ZIP/XML expansion needs enforced per-part and aggregate memory limits.", "prerequisites": ["Parser with a hard inflation ceiling", "Malformed and adversarial workbook corpus"], "acceptanceCriteria": ["Compressed bytes, expanded bytes, XML depth, shared strings, cells and aggregate memory are bounded", "Malformed/oversized cases fail closed without filesystem writes", "Independent workbook fixtures and packed-consumer tests pass"] },
+    { "item": "General PDF and Word extraction", "rationale": "Current PDF support emits bounded ASCII text; general parsers need format-specific resource and malformed-input evidence.", "prerequisites": ["Selected parsers and format/version support policy", "Adversarial document corpus and isolated resource limits"], "acceptanceCriteria": ["Input, CPU, memory, pages/parts and output limits are enforced", "Malformed and oversized files fail closed", "Representative independent-reader compatibility and packed tests pass"] }
+  ],
+  "outstandingReleaseQualification": [
+    { "item": "Representative external-provider qualification", "acceptanceCriteria": ["For each claimed provider, record provider/version and operation scope", "Run credentialed read and explicitly authorized mutation tests where applicable", "Verify denial, provider failure, timeout/cancellation uncertainty and response/resource cleanup", "Publish no compatibility claim beyond the recorded matrix"] },
+    { "item": "Host-specific cleanup verification", "acceptanceCriteria": ["Each host-supplied adapter documents ownership and disposal responsibility", "Representative host tests show cleanup on success, failure, timeout and late settlement", "Unverified host cleanup remains explicitly classified as host-dependent"] }
+  ]
+}

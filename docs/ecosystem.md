@@ -5,6 +5,13 @@ description: Independent Veil tools for governed execution and interface composi
 ---
 # Veil ecosystem
 
+The [combined v1.2 source candidate](getting-started/v1.2-candidate.html)
+adds independently packaged document, spreadsheet, PDF, archive, database and
+external-system capabilities plus optional policy, approval, evidence,
+persistence, service and signing adapters. The matrix distinguishes qualified
+profiles from unverified providers. The published Core and UI status below
+remains unchanged until authorized publication.
+
 Veil is a growing set of independent developer tools. **Core** governs execution of application-defined work. **UI** composes interfaces from bounded definitions and host-controlled actions. An application may use either package alone or connect them in its own integration.
 
 | Component | Current status | Use it for |

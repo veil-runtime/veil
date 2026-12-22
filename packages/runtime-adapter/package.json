@@ -1,0 +1,12 @@
+{
+  "name": "@veil-runtime/runtime-adapter",
+  "version": "0.1.0",
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "require": "./index.js", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE", "NOTICE"],
+  "engines": { "node": ">=24" },
+  "peerDependencies": { "@veil-runtime/core": ">=1.1.0 <2" },
+  "license": "Apache-2.0"
+}
