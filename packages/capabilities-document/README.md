@@ -46,8 +46,10 @@ office-suite workbook compatibility is unverified.
 `document.xlsx.readWorkbook` accepts ordinary XLSX worksheets with shared
 strings, numeric and boolean cells, dates and cached formula values. It returns
 up to ten sheets, each with at most 1001 rows and 40 cells per row. Worksheet
-dimension and cell references are checked before the workbook is materialized,
-so a sparse used range cannot expand the host process. Each cell has a kind
+dimension, row and cell references are checked before the workbook is materialized.
+Parsing runs in a separate process with a 64 MiB JavaScript heap and a five-second
+deadline; parser failure or exhaustion fails the capability while the host survives.
+Each cell has a kind
 and string value; formulas are never evaluated. ZIP input is capped at 2 MB
 and preflight limits entries and declared expansion before parsing.
 Unsupported or malformed workbooks fail. The independent Python ZIP fixture

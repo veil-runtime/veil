@@ -320,8 +320,17 @@ test('independent CC0 XLSX corpus covers styled dates, sheets, malformed parts a
 test('sparse XLSX used ranges fail closed before host materialization', async () => {
   const runtime = host();
   const sparse = fs.readFileSync(path.join(__dirname, 'fixtures/sparse.xlsx')).toString('base64');
-  const failed = await run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64: sparse });
-  assert.equal(failed.status, 'failed');
+  const parts = unzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/python-general.xlsx')));
+  const altered = xml => Buffer.from(zipSync({ ...parts, 'xl/worksheets/sheet1.xml': strToU8(xml) })).toString('base64');
+  const cases = [sparse,
+    altered('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1048576"><c><v>1</v></c></row></sheetData></worksheet>'),
+    altered('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="5000"><c><v>1</v></c></row></sheetData></worksheet>'),
+    altered('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="ZZ1000000"><v>1</v></c></row></sheetData></worksheet>'),
+  ];
+  for (const xlsxBase64 of cases) {
+    const failed = await run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64 });
+    assert.equal(failed.status, 'failed');
+  }
   const legitimate = await run(runtime, 'document.xlsx.readWorkbook', {
     xlsxBase64: fs.readFileSync(path.join(__dirname, 'fixtures/python-general.xlsx')).toString('base64'),
   });
