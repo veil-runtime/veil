@@ -7,6 +7,26 @@ const crcTable = Array.from({ length: 256 }, (_, value) => {
   return value >>> 0;
 });
 
+function columnIndex(letters) {
+  let value = 0;
+  for (const letter of letters.toUpperCase()) value = value * 26 + (letter.charCodeAt(0) - 64);
+  return value;
+}
+
+function inspectSheetBounds(content) {
+  const refs = [];
+  const dimension = /<(?:[\w.]+:)?dimension\b[^>]*\bref\s*=\s*["']([^"']+)["']/i.exec(content);
+  if (dimension) refs.push(...dimension[1].split(':'));
+  for (const match of content.matchAll(/<(?:[\w.]+:)?c\b[^>]*\br\s*=\s*["']([A-Za-z]+)(\d+)["']/g)) {
+    refs.push(`${match[1]}${match[2]}`);
+  }
+  for (const ref of refs) {
+    const parsed = /^([A-Za-z]+)(\d+)$/.exec(ref.trim());
+    if (!parsed) throw new Error('XLSX sheet shape limit exceeded');
+    if (columnIndex(parsed[1]) > 40 || Number(parsed[2]) > 1001) throw new Error('XLSX sheet shape limit exceeded');
+  }
+}
+
 function inspectZip(bytes) {
   return new Promise((resolve, reject) => {
     yauzl.fromBuffer(bytes, { lazyEntries: true, autoClose: true, validateEntrySizes: true }, (error, zip) => {
@@ -57,6 +77,9 @@ function inspectZip(bytes) {
                   /TargetMode\s*=\s*["']External["']/i.test(content)) return fail('Unsupported XLSX XML');
               if (name.endsWith('.rels')) {
                 try { inspectRelationships(content); } catch (error) { return fail(error.message); }
+              }
+              if (/^xl\/worksheets\/[^/]+\.xml$/.test(name)) {
+                try { inspectSheetBounds(content); } catch (error) { return fail(error.message); }
               }
             }
             if (!finished) zip.readEntry();

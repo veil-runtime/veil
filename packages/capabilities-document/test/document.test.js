@@ -314,3 +314,15 @@ test('independent CC0 XLSX corpus covers styled dates, sheets, malformed parts a
   assert.deepEqual(stale.result.sheets[0].rows[5][3], { kind: 'number', value: '0' });
   await runtime.dispose();
 });
+
+test('sparse XLSX used ranges fail closed before host materialization', async () => {
+  const runtime = host();
+  const sparse = fs.readFileSync(path.join(__dirname, 'fixtures/sparse.xlsx')).toString('base64');
+  const failed = await run(runtime, 'document.xlsx.readWorkbook', { xlsxBase64: sparse });
+  assert.equal(failed.status, 'failed');
+  const legitimate = await run(runtime, 'document.xlsx.readWorkbook', {
+    xlsxBase64: fs.readFileSync(path.join(__dirname, 'fixtures/python-general.xlsx')).toString('base64'),
+  });
+  assert.equal(legitimate.status, 'completed');
+  await runtime.dispose();
+});
