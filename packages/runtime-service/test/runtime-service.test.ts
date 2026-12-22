@@ -96,6 +96,74 @@ test('HTTP adapter exposes only bounded service operations', async () => {
   await new Promise<void>(resolve => server.close(() => resolve()));
 });
 
+test('concurrent admission reserves capacity and request identity before authentication', async () => {
+  let entered = 0;
+  let releaseAuth!: () => void;
+  const authGate = new Promise<void>(resolve => { releaseAuth = resolve; });
+  let adapterCalls = 0;
+  const policy = { async evaluate() { return { decision: 'allow' as const }; } };
+  const service = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 1,
+    authenticate: async () => { entered++; await authGate; return { subject: 'alice' }; },
+  });
+  const plan = { version: '1.0', steps: [{ id: 's', capability: 'x' }] };
+  const first = service.submit({ requestId: 'same', plan } as never);
+  const second = service.submit({ requestId: 'same', plan } as never);
+  const duplicateResultsPending = Promise.allSettled([first, second]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(entered, 1);
+  releaseAuth();
+  const results = await duplicateResultsPending;
+  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal(adapterCalls, 1);
+  const rejected = results.find(result => result.status === 'rejected') as PromiseRejectedResult;
+  assert.equal((rejected.reason as { code?: string }).code === 'DUPLICATE_REQUEST' ||
+    (rejected.reason as { code?: string }).code === 'SERVICE_CAPACITY_EXCEEDED', true);
+
+  let releaseDupAuth!: () => void;
+  const dupGate = new Promise<void>(resolve => { releaseDupAuth = resolve; });
+  let dupEntered = 0;
+  const duplicates = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 2,
+    authenticate: async () => { dupEntered++; await dupGate; return { subject: 'alice' }; },
+  });
+  const dupFirst = duplicates.submit({ requestId: 'dup', plan } as never);
+  const dupSecond = duplicates.submit({ requestId: 'dup', plan } as never);
+  const dupPending = Promise.allSettled([dupFirst, dupSecond]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(dupEntered, 1);
+  releaseDupAuth();
+  const dupResults = await dupPending;
+  assert.equal(dupResults.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal((dupResults.find(result => result.status === 'rejected') as PromiseRejectedResult).reason.code, 'DUPLICATE_REQUEST');
+
+  let releaseSecondAuth!: () => void;
+  const secondGate = new Promise<void>(resolve => { releaseSecondAuth = resolve; });
+  let secondEntered = 0;
+  const capacity = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 1,
+    authenticate: async () => { secondEntered++; await secondGate; return { subject: 'alice' }; },
+  });
+  const uniqueFirst = capacity.submit({ requestId: 'a', plan } as never);
+  const uniqueSecond = capacity.submit({ requestId: 'b', plan } as never);
+  const capacityPending = Promise.allSettled([uniqueFirst, uniqueSecond]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(secondEntered, 1);
+  releaseSecondAuth();
+  const capacityResults = await capacityPending;
+  assert.equal(capacityResults.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal((capacityResults.find(result => result.status === 'rejected') as PromiseRejectedResult).reason.code, 'SERVICE_CAPACITY_EXCEEDED');
+});
+
 test('service cancellation and evidence reads enforce active ownership', async () => {
   let entered!: () => void;
   let release!: (value: string) => void;

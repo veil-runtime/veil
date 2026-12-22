@@ -3,7 +3,9 @@
 Transport-neutral service boundary for Veil. It requires an authenticator and
 an adapter over the public `OperatorRuntime` API. It enforces bounded plans,
 request capacity, policy-before-submission, caller-owned job reads and
-cooperative cancellation of active submissions. Authentication identity comes
+cooperative cancellation of active submissions. Capacity and duplicate
+`requestId` reservation are atomic and occur before authentication or policy
+evaluation; a rejected reservation does not enter the adapter. Authentication identity comes
 from the host; caller, approval, provider and job-owner fields in request
 payloads are never accepted as authority.
 

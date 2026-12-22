@@ -103,30 +103,32 @@ function createRuntimeService(options) {
   return Object.freeze({
     async submit(request) {
       boundedRequest(request);
-      if (active.size >= maxActiveRequests) throw new ServiceError('SERVICE_CAPACITY_EXCEEDED', 429);
-      const caller = await authenticate(request);
-      const now = Date.now();
-      const times = (requestTimes.get(caller.subject) ?? []).filter(time => now - time < rateWindowMs);
-      if (times.length >= maxRequestsPerWindow) throw new ServiceError('RATE_LIMIT_EXCEEDED', 429);
-      times.push(now); requestTimes.set(caller.subject, times);
-      const deployment = caller.metadata?.deployment;
       const requestKey = request.requestId;
+      if (active.size >= maxActiveRequests) throw new ServiceError('SERVICE_CAPACITY_EXCEEDED', 429);
       if (active.has(requestKey)) throw new ServiceError('DUPLICATE_REQUEST', 409);
-      let policyResult;
-      try {
-        policyResult = await policy.evaluate({
-          caller, job: { requestId: requestKey }, capability: { plan: request.plan },
-          resource: { timeoutMs: request.timeoutMs },
-          ...(request.approvalReference ? { approval: { reference: request.approvalReference } } : {}),
-          ...(deployment ? { deployment } : {}),
-        });
-      } catch {
-        throw new ServiceError('POLICY_UNAVAILABLE', 503);
-      }
-      if (!policyResult || policyResult.decision !== 'allow') throw new ServiceError('POLICY_DENIED', 403);
       const controller = new AbortController();
-      active.set(requestKey, { caller, controller });
+      const reservation = { caller: undefined, controller };
+      active.set(requestKey, reservation);
       try {
+        const caller = await authenticate(request);
+        reservation.caller = caller;
+        const now = Date.now();
+        const times = (requestTimes.get(caller.subject) ?? []).filter(time => now - time < rateWindowMs);
+        if (times.length >= maxRequestsPerWindow) throw new ServiceError('RATE_LIMIT_EXCEEDED', 429);
+        times.push(now); requestTimes.set(caller.subject, times);
+        const deployment = caller.metadata?.deployment;
+        let policyResult;
+        try {
+          policyResult = await policy.evaluate({
+            caller, job: { requestId: requestKey }, capability: { plan: request.plan },
+            resource: { timeoutMs: request.timeoutMs },
+            ...(request.approvalReference ? { approval: { reference: request.approvalReference } } : {}),
+            ...(deployment ? { deployment } : {}),
+          });
+        } catch {
+          throw new ServiceError('POLICY_UNAVAILABLE', 503);
+        }
+        if (!policyResult || policyResult.decision !== 'allow') throw new ServiceError('POLICY_DENIED', 403);
         const job = await options.adapter.submit(request.plan, {
           caller,
           signal: controller.signal,
@@ -160,7 +162,7 @@ function createRuntimeService(options) {
       const caller = await authenticate(request);
       if (!request || typeof request.requestId !== 'string' || !request.requestId) throw new ServiceError('INVALID_REQUEST', 400);
       const entry = active.get(request.requestId);
-      if (!entry || entry.caller.subject !== caller.subject) throw new ServiceError('NOT_FOUND', 404);
+      if (!entry || !entry.caller || entry.caller.subject !== caller.subject) throw new ServiceError('NOT_FOUND', 404);
       entry.controller.abort(new Error('Execution cancelled'));
       return { requestId: request.requestId, cancelled: true };
     },
