@@ -7,7 +7,10 @@ identifiers are allowlisted or discovered and validated; values use prepared
 statement parameters. Insert, batch and update are `write` risk; delete is
 `destructive`. The host must supply appropriate database permissions and an
 authorizer. A `read` risk label does not prove that database functions, policies
-or virtual tables are free of side effects.
+or virtual tables are free of side effects. Select may request at most 1000
+rows. The returned `{ rows }` set must also fit Core `maxValueNodes` 10000,
+text budget 1048576 and serialized JSON size 1048576. Oversized results fail
+closed and are not truncated.
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');

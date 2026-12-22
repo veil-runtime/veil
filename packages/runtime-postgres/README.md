@@ -11,7 +11,11 @@ lock wait that crosses wall-clock expiry cannot consume the approval. A
 missing, expired, mismatched, revoked or already-consumed approval returns no
 record. Recovery records report state and never replay an uncertain external
 effect. Credentials and connection details remain host-owned and are not
-serialized into records.
+serialized into records. `password` is required and must be an explicit
+string. An empty string is permitted only when the host deliberately chooses
+trust or peer authentication. The provider never inherits `PGPASSWORD`,
+`pgpass` or other ambient libpq credential variables. This is a breaking
+configuration contract for callers that previously omitted `password`.
 
 Evidence index columns `record_digest` and `predecessor_digest` store the
 canonical chain `recordHash` and `predecessorHash`. They are not JSON storage

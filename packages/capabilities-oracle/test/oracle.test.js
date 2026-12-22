@@ -36,6 +36,15 @@ test('Thin mode, public contracts and conservative procedure risk', () => {
   assert.throws(() => createOracleProvider({ ...connection, allowedTables: ['ORDERS;DROP'] }), /identifier/);
   assert.throws(() => createOracleProvider({ ...connection, allowedProcedures: { 'BAD;DROP': [] } }), /identifier/);
 });
+test('Oracle number binds reject empty, whitespace and non-decimal strings before connect', async () => {
+  const provider = createOracleProvider({ ...connection, allowedProcedures: {
+    VEIL_NUM: [{ name: 'P_IN', direction: 'in', type: 'number' }],
+  } });
+  await assert.rejects(() => provider.callProcedure({ procedure: 'VEIL_NUM', args: [''] }), /decimal/);
+  await assert.rejects(() => provider.callProcedure({ procedure: 'VEIL_NUM', args: [' 1'] }), /decimal/);
+  await assert.rejects(() => provider.callProcedure({ procedure: 'VEIL_NUM', args: ['1e2'] }), /decimal/);
+  await provider.close();
+});
 test('denied work has zero provider entry; provider failures have no result', async () => {
   for (const [capability, method, input] of cases) {
     let calls = 0;
@@ -108,6 +117,33 @@ test('all operations retain active work through cancellation and late settlement
   denied.use(createOracleModule(provider));
   assert.equal((await run(denied, 'oracle.procedures.call', { procedure: 'VEIL_BUMP', args: ['a'] })).status, 'failed');
   await denied.dispose();
+});
+(port ? test : test.skip)('disposable Oracle Free enforces the joint Core select budget', async t => {
+  const setup = await oracledb.getConnection(connection);
+  t.after(async () => {
+    try { await setup.execute('DROP TABLE WIDEBUDGET PURGE'); } catch {}
+    try { await setup.execute('DROP TABLE NARROWBUDGET PURGE'); } catch {}
+    await setup.close();
+  });
+  try { await setup.execute('DROP TABLE WIDEBUDGET PURGE'); } catch {}
+  try { await setup.execute('DROP TABLE NARROWBUDGET PURGE'); } catch {}
+  await setup.execute('CREATE TABLE WIDEBUDGET (C01 VARCHAR2(32),C02 VARCHAR2(32),C03 VARCHAR2(32),C04 VARCHAR2(32),C05 VARCHAR2(32),C06 VARCHAR2(32),C07 VARCHAR2(32),C08 VARCHAR2(32),C09 VARCHAR2(32),C10 VARCHAR2(32),C11 VARCHAR2(32),C12 VARCHAR2(32),C13 VARCHAR2(32))');
+  await setup.execute('CREATE TABLE NARROWBUDGET (ID VARCHAR2(32))');
+  for (let index = 0; index < 800; index++) {
+    await setup.execute('INSERT INTO WIDEBUDGET VALUES (:1,:2,:3,:4,:5,:6,:7,:8,:9,:10,:11,:12,:13)',
+      Array.from({ length: 13 }, (_, column) => `r${index}c${column}`), { autoCommit: true });
+  }
+  for (let index = 0; index < 1000; index++) await setup.execute('INSERT INTO NARROWBUDGET VALUES (:1)', [`n${index}`], { autoCommit: true });
+  const provider = createOracleProvider({ ...connection, allowedTables: ['WIDEBUDGET', 'NARROWBUDGET'] });
+  const runtime = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  runtime.use(createOracleModule(provider));
+  t.after(async () => { await runtime.dispose(); await provider.close(); });
+  const wide = await run(runtime, 'oracle.rows.select', { table: 'WIDEBUDGET', limit: 800 });
+  assert.equal(wide.status, 'failed');
+  assert.match(wide.steps[0].error, /Core result budget/);
+  const narrow = await run(runtime, 'oracle.rows.select', { table: 'NARROWBUDGET', limit: 1000 });
+  assert.equal(narrow.status, 'completed', narrow.steps[0].error);
+  assert.equal(narrow.result.rows.length, 1000);
 });
 (port ? test : test.skip)('disposable Oracle Free rejects bad credentials and closes a failed pool', async () => {
   const bad = createOracleProvider({ ...connection, password: 'wrong', timeoutMs: 1000 });

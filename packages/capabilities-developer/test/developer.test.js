@@ -78,6 +78,42 @@ test('GitHub PR and workflow reads plus authorized mutations use fixed API paths
   assert.ok(calls.every(call => call.authorization === 'Bearer secret'));
   await runtime.dispose();
 });
+test('loopback HTTP accepts localhost only when resolution stays on loopback', async t => {
+  assert.throws(() => createDeveloperModule({ github: { baseUrl: 'http://localhost/' } }), /loopback HTTP/);
+  assert.doesNotThrow(() => createDeveloperModule({ github: { baseUrl: 'http://127.0.0.1/' }, allowLoopbackHttp: true }));
+  assert.doesNotThrow(() => createDeveloperModule({ github: { baseUrl: 'http://[::1]/' }, allowLoopbackHttp: true }));
+  assert.doesNotThrow(() => createDeveloperModule({ github: { baseUrl: 'http://localhost/' }, allowLoopbackHttp: true }));
+  const calls = [];
+  const server = http.createServer((req, res) => {
+    calls.push({ host: req.headers.host, url: req.url });
+    if (req.url === '/redirect') { res.writeHead(302, { location: 'http://example.com/' }); res.end(); return; }
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify({ name: 'repo', full_name: 'team/repo', default_branch: 'main' }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const port = server.address().port;
+  const runtime = host(createDeveloperModule({ github: { baseUrl: `http://localhost:${port}/` }, allowLoopbackHttp: true }));
+  assert.equal((await execute(runtime, 'developer.github.repository', { owner: 'team', repository: 'repo' })).result.fullName, 'team/repo');
+  assert.match(calls[0].host, /^(localhost|127\.0\.0\.1|\[::1\]):/);
+  await runtime.dispose();
+  const rebound = host(createDeveloperModule({ github: { baseUrl: `http://localhost:${port}/` }, allowLoopbackHttp: true,
+    lookup: async () => [{ address: '8.8.8.8', family: 4 }] }));
+  const escaped = await execute(rebound, 'developer.github.repository', { owner: 'team', repository: 'repo' });
+  assert.equal(escaped.status, 'failed');
+  assert.match(escaped.steps[0].error, /loopback/);
+  await rebound.dispose();
+  const redirectServer = http.createServer((req, res) => { res.writeHead(302, { location: 'http://example.com/' }); res.end(); });
+  await new Promise(resolve => redirectServer.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => redirectServer.close(resolve)));
+  const redirect = host(createDeveloperModule({
+    github: { baseUrl: `http://127.0.0.1:${redirectServer.address().port}/` }, allowLoopbackHttp: true,
+  }));
+  const redirected = await execute(redirect, 'developer.github.repository', { owner: 'team', repository: 'repo' });
+  assert.equal(redirected.status, 'failed');
+  assert.match(redirected.steps[0].error, /redirect/);
+  await redirect.dispose();
+});
 test('failed developer-service response releases its body', async () => {
   let cancelled = 0;
   const runtime = host(createDeveloperModule({ github: { baseUrl: 'https://example.com/' },

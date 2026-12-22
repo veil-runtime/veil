@@ -3043,7 +3043,7 @@
         {
           "name": "directory.list",
           "version": "0.1.0",
-          "description": "List at most 1000 entries in a confined directory.",
+          "description": "List at most 1000 entries in a confined directory. Use path \".\" for the configured root.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",
@@ -4066,7 +4066,7 @@
         {
           "name": "mysql.rows.select",
           "version": "0.1.0",
-          "description": "Select up to 1000 rows from an approved base table.",
+          "description": "Select rows from an approved base table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",
@@ -4828,7 +4828,7 @@
         "contract": "local automated",
         "governance": "local automated",
         "functional": "local automated",
-        "localIntegration": "pending disposable Oracle Free",
+        "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
         "externalService": "unverified"
       },
       "capabilities": [
@@ -4862,7 +4862,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -4905,7 +4905,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -4974,7 +4974,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -4985,7 +4985,7 @@
         {
           "name": "oracle.rows.select",
           "version": "0.1.0",
-          "description": "Select up to 1000 rows in a read-only transaction; provider permissions remain authoritative.",
+          "description": "Select rows in a read-only transaction; provider permissions remain authoritative. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",
@@ -5039,7 +5039,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -5090,7 +5090,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -5146,7 +5146,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -5201,7 +5201,7 @@
             "contract": "local automated",
             "governance": "local automated",
             "functional": "local automated",
-            "localIntegration": "pending disposable Oracle Free",
+            "localIntegration": "disposable Oracle AI Database 26ai Free Lite 23.26.4.0.0",
             "externalService": "unverified"
           },
           "evidence": {
@@ -5269,7 +5269,7 @@
         {
           "name": "postgres.rows.select",
           "version": "0.1.0",
-          "description": "Select at most 1000 rows from an approved public table.",
+          "description": "Select rows from an approved public table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",
@@ -5945,7 +5945,7 @@
         {
           "name": "sqlite.rows.select",
           "version": "0.1.0",
-          "description": "Select bounded rows from an approved table.",
+          "description": "Select rows from an approved table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",
@@ -6400,7 +6400,7 @@
         {
           "name": "sqlserver.rows.select",
           "version": "0.1.0",
-          "description": "Select up to 1000 rows from an approved base table.",
+          "description": "Select rows from an approved base table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
           "risk": "read",
           "inputJsonSchema": {
             "type": "object",

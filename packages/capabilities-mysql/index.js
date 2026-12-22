@@ -9,10 +9,39 @@ function quote(name) {
   if (typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error('Invalid MySQL identifier');
   return '`' + name + '`';
 }
+const CORE_MAX_NODES = 10000;
+const CORE_MAX_TEXT = 1048576;
 function scalar(value) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean' ||
       (typeof value === 'number' && Number.isFinite(value))) return value;
   throw new Error('MySQL values must be finite JSON scalars or null');
+}
+function assertSelectBudget(rows) {
+  const result = { rows };
+  let nodes = 0;
+  let text = 0;
+  const visit = value => {
+    if (++nodes > CORE_MAX_NODES) throw new Error('Database select exceeds Core result budget');
+    if (typeof value === 'string') {
+      text += value.length;
+      if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+      return;
+    }
+    if (value === null || typeof value === 'boolean' || typeof value === 'number') return;
+    if (Array.isArray(value)) { for (const item of value) visit(item); return; }
+    if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) {
+        text += key.length;
+        if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+        visit(item);
+      }
+      return;
+    }
+    throw new Error('Database select exceeds Core result budget');
+  };
+  visit(result);
+  if (JSON.stringify(result).length > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+  return rows;
 }
 function createMysqlProvider(options) {
   if (!options || typeof options.host !== 'string' || !options.host ||
@@ -82,7 +111,7 @@ function createMysqlProvider(options) {
       if (key !== undefined && !(await columns(name)).has(key)) throw new Error('MySQL column is not present');
       const sql = key === undefined ? `SELECT * FROM ${source} LIMIT ?` : `SELECT * FROM ${source} WHERE ${quote(key)} = ? LIMIT ?`;
       const [rows] = await execute(sql, key === undefined ? [limit] : [scalar(value), limit]);
-      return rows.map(clean);
+      return assertSelectBudget(rows.map(clean));
     },
     async insert({ table: name, values: input }) {
       const selected = fields(input, await columns(name));
@@ -141,7 +170,7 @@ function createMysqlModule(provider) {
     ['mysql.connection.validate', 'Validate the host-selected MySQL connection.', 'read', schema({}, []), schema({ connected: { type: 'boolean', const: true } }, ['connected']), 'validate'],
     ['mysql.tables.list', 'List approved base tables.', 'read', schema({}, []), schema({ tables: { type: 'array', maxItems: 1000, items: identifier } }, ['tables']), 'listTables'],
     ['mysql.columns.list', 'List columns of an approved table.', 'read', schema({ table: identifier }, ['table']), schema({ columns: { type: 'array', maxItems: 128, items: schema({ name: identifier, type: text, nullable: { type: 'boolean' } }, ['name', 'type', 'nullable']) } }, ['columns']), 'listColumns'],
-    ['mysql.rows.select', 'Select up to 1000 rows from an approved base table.', 'read', schema({ table: identifier, key: identifier, value: text, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows: { type: 'array', maxItems: 1000, items: values } }, ['rows']), 'select'],
+    ['mysql.rows.select', 'Select rows from an approved base table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.', 'read', schema({ table: identifier, key: identifier, value: text, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows: { type: 'array', maxItems: 1000, items: values } }, ['rows']), 'select'],
     ['mysql.rows.insert', 'Insert one row with bound scalar values.', 'write', schema({ table: identifier, values }, ['table', 'values']), count, 'insert'],
     ['mysql.rows.batchInsert', 'Insert up to 100 rows in one transaction.', 'write', schema({ table: identifier, rows: { type: 'array', minItems: 1, maxItems: 100, items: values } }, ['table', 'rows']), count, 'batchInsert'],
     ['mysql.rows.updateByKey', 'Update rows matched by one bound key.', 'write', schema({ table: identifier, key: identifier, value: text, values }, ['table', 'key', 'value', 'values']), count, 'update'],

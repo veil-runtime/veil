@@ -9,9 +9,47 @@ function quote(name) {
   if (typeof name !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(name) || name.length > 128) throw new Error('Invalid Oracle identifier');
   return '"' + name + '"';
 }
+const CORE_MAX_NODES = 10000;
+const CORE_MAX_TEXT = 1048576;
 function scalar(value) {
   if (value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))) return value;
   throw new Error('Oracle values must be finite string or number scalars or null');
+}
+function numberBind(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value !== 'string' || !/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(value)) {
+    throw new Error('Oracle number arguments must be finite decimal numbers');
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) throw new Error('Oracle number arguments must be finite decimal numbers');
+  return parsed;
+}
+function assertSelectBudget(rows) {
+  const result = { rows };
+  let nodes = 0;
+  let text = 0;
+  const visit = value => {
+    if (++nodes > CORE_MAX_NODES) throw new Error('Database select exceeds Core result budget');
+    if (typeof value === 'string') {
+      text += value.length;
+      if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+      return;
+    }
+    if (value === null || typeof value === 'boolean' || typeof value === 'number') return;
+    if (Array.isArray(value)) { for (const item of value) visit(item); return; }
+    if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) {
+        text += key.length;
+        if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+        visit(item);
+      }
+      return;
+    }
+    throw new Error('Database select exceeds Core result budget');
+  };
+  visit(result);
+  if (JSON.stringify(result).length > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+  return rows;
 }
 function createOracleProvider(options) {
   if (!options || typeof options.connectString !== 'string' || !options.connectString ||
@@ -85,18 +123,16 @@ function createOracleProvider(options) {
           const result = await run(c, statement, key === undefined ? { maxRows: limit } : { matchValue: scalar(value), maxRows: limit },
             { resultSet: true, fetchArraySize: 1, prefetchRows: 0 });
           const cursor = result.resultSet;
-          const rows = []; let characters = 0;
+          const rows = [];
           try {
             for (let index = 0; index < limit; index++) {
               const row = await cursor.getRow();
               if (!row) break;
               clean(row);
               if (Object.keys(row).length > 128) throw new Error('Oracle result column limit exceeded');
-              characters += JSON.stringify(row).length;
-              if (characters > 1000000) throw new Error('Oracle result text limit exceeded');
               rows.push(row);
             }
-            return rows;
+            return assertSelectBudget(rows);
           } finally { await cursor.close(); }
         } finally { await c.rollback(); }
       });
@@ -135,19 +171,19 @@ function createOracleProvider(options) {
       const params = procedures.get(procedure);
       if (!params) throw new Error('Oracle procedure is not approved');
       if (!Array.isArray(args) || args.length !== params.filter(param => param.direction !== 'out').length) throw new Error('Oracle procedure argument mismatch');
-      return owned(async c => {
-        const binds = []; let next = 0;
-        for (const param of params) {
-          const dir = param.direction === 'in' ? oracledb.BIND_IN : param.direction === 'out' ? oracledb.BIND_OUT : oracledb.BIND_INOUT;
-          const bind = { dir, type: param.type === 'string' ? oracledb.STRING : oracledb.NUMBER };
-          if (param.type === 'string') bind.maxSize = param.maxSize;
-          if (param.direction !== 'out') {
-            const value = args.at(next++);
-            bind.val = param.type === 'number' ? Number(value) : value;
-            scalar(bind.val);
-          }
-          binds.push(bind);
+      const binds = []; let next = 0;
+      for (const param of params) {
+        const dir = param.direction === 'in' ? oracledb.BIND_IN : param.direction === 'out' ? oracledb.BIND_OUT : oracledb.BIND_INOUT;
+        const bind = { dir, type: param.type === 'string' ? oracledb.STRING : oracledb.NUMBER };
+        if (param.type === 'string') bind.maxSize = param.maxSize;
+        if (param.direction !== 'out') {
+          const value = args.at(next++);
+          bind.val = param.type === 'number' ? numberBind(value) : value;
+          scalar(bind.val);
         }
+        binds.push(bind);
+      }
+      return owned(async c => {
         if (signal?.aborted) throw new Error('Operation cancelled');
         let committed = false;
         try {
@@ -182,7 +218,7 @@ function createOracleModule(provider) {
     ['oracle.connection.validate', 'Validate a host-selected Oracle connection.', 'read', schema({}, []), schema({ connected: { type: 'boolean', const: true } }, ['connected']), 'validate'],
     ['oracle.tables.list', 'List approved tables.', 'read', schema({}, []), schema({ tables: { type: 'array', maxItems: 1000, items: identifier } }, ['tables']), 'listTables'],
     ['oracle.columns.list', 'List columns of an approved table.', 'read', schema({ table: identifier }, ['table']), schema({ columns: { type: 'array', maxItems: 128, items: schema({ name: identifier, type: { type: 'string', maxLength: 100 }, nullable: { type: 'boolean' } }, ['name', 'type', 'nullable']) } }, ['columns']), 'listColumns'],
-    ['oracle.rows.select', 'Select up to 1000 rows in a read-only transaction; provider permissions remain authoritative.', 'read', schema({ table: identifier, key: identifier, value: text, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows: { type: 'array', maxItems: 1000, items: values } }, ['rows']), 'select'],
+    ['oracle.rows.select', 'Select rows in a read-only transaction; provider permissions remain authoritative. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.', 'read', schema({ table: identifier, key: identifier, value: text, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows: { type: 'array', maxItems: 1000, items: values } }, ['rows']), 'select'],
     ['oracle.rows.insert', 'Insert one row using named binds.', 'write', schema({ table: identifier, values }, ['table', 'values']), count, 'insert'],
     ['oracle.rows.batchInsert', 'Insert up to 100 rows in one transaction.', 'write', schema({ table: identifier, rows: { type: 'array', minItems: 1, maxItems: 100, items: values } }, ['table', 'rows']), count, 'batchInsert'],
     ['oracle.procedures.call', 'Call a host-approved procedure using positional IN, OUT and IN OUT binds; treat effects as destructive.', 'destructive', schema({ procedure: identifier, args: { type: 'array', maxItems: 32, items: text } }, ['procedure', 'args']), schema({ outputs: values }, ['outputs']), 'callProcedure'],

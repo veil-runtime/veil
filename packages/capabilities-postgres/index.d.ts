@@ -6,7 +6,7 @@ export interface PostgresProvider {
   close(): Promise<void>;
 }
 export declare function createPostgresProvider(options: {
-  host: string; port: number; database: string; user: string; password?: string;
+  host: string; port: number; database: string; user: string; password: string;
   allowedTables: readonly string[]; ssl?: boolean; timeoutMs?: number;
 }): PostgresProvider;
 export declare function createPostgresModule(provider: PostgresProvider): CapabilityModule;

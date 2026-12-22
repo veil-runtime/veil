@@ -19,7 +19,8 @@ const job = await runtime.executePlan({ version: '1.0', steps: [
 
 The host must authorize reads and writes. `directory.list` returns at most 1000
 sorted entry names and kinds from a confined real directory; it may report a
-link's name but does not follow it. `file.copy` reads a bounded regular source
+link's name but does not follow it. Path `.` lists the configured root. Other
+operations still reject `.`, `..`, absolute paths and directory symlinks. `file.copy` reads a bounded regular source
 and creates a new destination with mode 0600. `file.createText` also creates a
 new file and never overwrites an existing path. A write can have occurred
 if the operation reports a late failure; no automatic retry is safe. Cancellation

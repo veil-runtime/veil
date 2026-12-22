@@ -44,6 +44,8 @@ function createPostgresPersistence(options) {
   requiredText(options.host, 'host');
   if (!Number.isSafeInteger(options.port) || options.port < 1 || options.port > 65535) throw new Error('Invalid PostgreSQL port');
   requiredText(options.database, 'database'); requiredText(options.user, 'user');
+  if (typeof options.password !== 'string') throw new Error('PostgreSQL password must be an explicit string');
+  const password = () => options.password;
   const timeoutMs = options.timeoutMs ?? 10000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) throw new Error('Invalid PostgreSQL timeout');
   const maxConnections = options.maxConnections ?? 8;
@@ -52,8 +54,9 @@ function createPostgresPersistence(options) {
     try { return require('pg').Pool; } catch { throw new Error('The PostgreSQL driver is not installed'); }
   })();
   const pool = new Pool({ host: options.host, port: options.port, database: options.database, user: options.user,
-    password: options.password, ssl: options.ssl === true, max: maxConnections,
-    connectionTimeoutMillis: timeoutMs, idleTimeoutMillis: timeoutMs, statement_timeout: timeoutMs, query_timeout: timeoutMs });
+    password, ssl: options.ssl === true, application_name: 'veil-runtime-postgres', client_encoding: 'UTF8',
+    max: maxConnections, connectionTimeoutMillis: timeoutMs, idleTimeoutMillis: timeoutMs,
+    statement_timeout: timeoutMs, query_timeout: timeoutMs });
   const withClient = async operation => {
     const client = await pool.connect();
     try { return await operation(client); } finally { client.release(); }

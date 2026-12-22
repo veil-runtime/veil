@@ -208,7 +208,7 @@
     {
       "name": "directory.list",
       "version": "0.1.0",
-      "description": "List at most 1000 entries in a confined directory.",
+      "description": "List at most 1000 entries in a confined directory. Use path \".\" for the configured root.",
       "risk": "read",
       "inputJsonSchema": {
         "type": "object",

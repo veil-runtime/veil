@@ -45,7 +45,7 @@
     {
       "name": "postgres.rows.select",
       "version": "0.1.0",
-      "description": "Select at most 1000 rows from an approved public table.",
+      "description": "Select rows from an approved public table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
       "risk": "read",
       "inputJsonSchema": {
         "type": "object",

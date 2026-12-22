@@ -80,6 +80,8 @@ test('manifest, catalogue and canonical contracts match', () => {
   assert.deepEqual(moduleDefinition.manifest.capabilities, moduleDefinition.capabilities.map(item => item.name));
   assert.deepEqual(require('../catalogue.json').capabilities.map(item => item.name), moduleDefinition.manifest.capabilities);
   assert.ok(moduleDefinition.capabilities.every(item => item.inputJsonSchema && item.outputJsonSchema));
+  assert.equal(moduleDefinition.manifest.capabilities.length, 11);
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../README.md'), 'utf8'), /All eleven operations/);
 });
 
 test('Markdown, HTML, template and PDF generation are bounded and deterministic', async () => {

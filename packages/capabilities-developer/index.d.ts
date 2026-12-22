@@ -6,6 +6,7 @@ export interface DeveloperOptions {
   gitlab?: ServiceConfig;
   jira?: ServiceConfig;
   fetch?: typeof globalThis.fetch;
+  lookup?: (hostname: string, options: { all: true }) => Promise<Array<{ address: string; family: number }>>;
   /** Permit loopback HTTP for trusted local integration services. */
   allowLoopbackHttp?: boolean;
 }

@@ -24,6 +24,8 @@ checks the signal before and after its synchronous transformation.
 JSON Pointer selection returns JSON text so it can represent any selected JSON
 type. Inner joins require unique scalar keys on the right and prefix every
 right-side field; they reject key or output-field collisions.
+`data.text.replace` replaces every literal occurrence of the search string.
+Replacement text is also literal, including `$&`, `` $` ``, `$'` and `$$`.
 CSV generation preserves cell text literally. A host exporting untrusted CSV
 for a spreadsheet must apply its own formula-cell policy before opening it in
 software that evaluates leading `=`, `+`, `-` or `@` as formulas.

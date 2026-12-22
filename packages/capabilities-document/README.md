@@ -2,7 +2,7 @@
 
 Bounded document generation and strict inline-string XLSX reading for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Register
 `createDocumentModule()` explicitly with `OperatorRuntime.use`. The host owns
-authorization. All nine operations are deterministic and have no external
+authorization. All eleven operations are deterministic and have no external
 effects or credentials.
 
 ```js

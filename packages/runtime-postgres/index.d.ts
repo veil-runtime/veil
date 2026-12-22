@@ -13,7 +13,7 @@ export interface RuntimePostgresPersistence {
   close(): Promise<void>;
 }
 export declare function createPostgresPersistence(options: {
-  host: string; port: number; database: string; user: string; password?: string; ssl?: boolean; timeoutMs?: number; maxConnections?: number;
+  host: string; port: number; database: string; user: string; password: string; ssl?: boolean; timeoutMs?: number; maxConnections?: number;
   poolFactory?: new (options: Record<string, unknown>) => { query(text: string, values?: unknown[]): Promise<{ rows: any[] }>; connect(): Promise<{ query(text: string, values?: unknown[]): Promise<{ rows: any[] }>; release(): void }>; end(): Promise<void> };
 }): RuntimePostgresPersistence;
 export interface PostgresApprovalStore {
