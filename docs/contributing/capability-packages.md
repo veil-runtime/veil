@@ -12,7 +12,7 @@ domain; a package can also be published independently under another namespace.
 2. Return a `CapabilityModule` with an exact manifest list and one implementation
    for each declared name. Give each operation a stable name/version, purpose,
    conservative `read`/`write`/`destructive` risk, and canonical input/output
-   schemas using [ADR-0012](../adr/0012-canonical-capability-schemas.md)'s
+   schemas using [ADR-0012](https://github.com/veil-runtime/veil/blob/dac4e0e72054722d72e91f35627ebcad02e25105/docs/adr/0012-canonical-capability-schemas.md)'s
    supported subset. Core rejects shared schema objects within one document.
 3. Keep secrets in a host-owned provider/factory closure. Do not put them in
    plans, descriptors, results, catalogue records, traces or logs. Document
