@@ -65,3 +65,30 @@ test('consumed approvals cannot be rewritten by a later revoke', async () => {
   await assert.rejects(() => manager.revoke(approval.approvalId, { subject: 'revoker' }), /not usable/);
   assert.equal((await store.get(approval.approvalId)).state, 'consumed');
 });
+
+test('revoke and supersede require authorization and an eligible replacement', async () => {
+  const store = createMemoryApprovalStore();
+  const manager = createApprovalManager({
+    store,
+    policy: { async evaluate() { return { decision: 'allow', policyDigest: 'policy-1' }; } },
+    async authorizeApprover(input: { actor?: { subject: string }; approver: { subject: string }; action?: string }) {
+      const subject = input.actor?.subject ?? input.approver.subject;
+      return { decision: subject === 'approver' || subject === 'revoker' ? 'allow' : 'deny' };
+    },
+  });
+  const approval = await manager.issue(input());
+  await assert.rejects(() => manager.revoke(approval.approvalId, { subject: 'unrelated-stranger' }), /not authorized/);
+  assert.equal((await store.get(approval.approvalId)).state, 'usable');
+  await manager.revoke(approval.approvalId, { subject: 'revoker' });
+  await assert.rejects(() => manager.consume({ approvalId: approval.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' }), /not usable/);
+
+  const original = await manager.issue(input());
+  await assert.rejects(() => manager.supersede(original.approvalId, 'does-not-exist', { subject: 'approver' }), /not usable/);
+  assert.equal((await store.get(original.approvalId)).state, 'usable');
+  const replacement = await manager.issue(input());
+  await assert.rejects(() => manager.supersede(original.approvalId, replacement.approvalId, { subject: 'unrelated-stranger' }), /not authorized/);
+  const superseded = await manager.supersede(original.approvalId, replacement.approvalId, { subject: 'approver' });
+  assert.equal(superseded.state, 'superseded');
+  await assert.rejects(() => manager.consume({ approvalId: original.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' }), /not usable/);
+  assert.equal((await manager.consume({ approvalId: replacement.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' })).approvalId, replacement.approvalId);
+});

@@ -55,6 +55,22 @@ function createApprovalManager(options) {
     await previous;
     try { return await work(); } finally { release(); if (locks.get(approvalId) === current) locks.delete(approvalId); }
   }
+  async function lockedMany(ids, work) {
+    const ordered = [...new Set(ids)].sort();
+    const acquire = index => index === ordered.length ? work() : locked(ordered[index], () => acquire(index + 1));
+    return acquire(0);
+  }
+  async function authorizeActor(actor, action, record) {
+    const authenticated = caller(actor, `${action} actor`);
+    let authorized;
+    try {
+      authorized = await options.authorizeApprover({
+        approver: authenticated, actor: authenticated, action, risk: record.risk, operation: record,
+      });
+    } catch { throw new Error('Approver authorization failed'); }
+    if (!authorized || authorized.decision !== 'allow') throw new Error('Approver is not authorized');
+    return authenticated;
+  }
   return Object.freeze({
     async issue(input) {
       if (!input || typeof input !== 'object') throw new Error('Approval request is required');
@@ -109,18 +125,29 @@ function createApprovalManager(options) {
     async revoke(approvalId, actor) {
       const id = text(approvalId, 'approval id');
       return locked(id, async () => {
-        caller(actor, 'revoking actor');
         const record = await options.store.get(id);
         if (!record || record.state !== 'usable') throw new Error('Approval is not usable');
-        return options.store.update({ ...record, state: 'revoked', revokedAt: new Date().toISOString() });
+        await authorizeActor(actor, 'revoke', record);
+        const latest = await options.store.get(id);
+        if (!latest || latest.state !== 'usable') throw new Error('Approval is not usable');
+        return options.store.update({ ...latest, state: 'revoked', revokedAt: new Date().toISOString() });
       });
     },
-    async supersede(approvalId, replacementId) {
+    async supersede(approvalId, replacementId, actor) {
       const id = text(approvalId, 'approval id'); const replacement = text(replacementId, 'replacement approval id');
-      return locked(id, async () => {
+      if (id === replacement) throw new Error('Replacement approval must be distinct');
+      return lockedMany([id, replacement], async () => {
         const record = await options.store.get(id);
-        if (!record || record.state !== 'usable') throw new Error('Approval is not usable');
-        return options.store.update({ ...record, state: 'superseded', supersededBy: replacement });
+        if (!record || record.state !== 'usable' || Date.parse(record.expiresAt) <= Date.now()) throw new Error('Approval is not usable');
+        await authorizeActor(actor, 'supersede', record);
+        const next = await options.store.get(replacement);
+        if (!next || next.state !== 'usable' || Date.parse(next.expiresAt) <= Date.now()) throw new Error('Replacement approval is not usable');
+        if (next.jobId !== record.jobId || next.stepId !== record.stepId || next.operationDigest !== record.operationDigest ||
+            next.callerSubject !== record.callerSubject || next.policyDigest !== record.policyDigest ||
+            next.capability !== record.capability) throw new Error('Replacement approval binding mismatch');
+        const latest = await options.store.get(id);
+        if (!latest || latest.state !== 'usable') throw new Error('Approval is not usable');
+        return options.store.update({ ...latest, state: 'superseded', supersededBy: replacement });
       });
     },
   });
