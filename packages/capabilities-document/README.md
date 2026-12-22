@@ -2,7 +2,7 @@
 
 Bounded document generation and strict inline-string XLSX reading for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Register
 `createDocumentModule()` explicitly with `OperatorRuntime.use`. The host owns
-authorization. All nine operations are deterministic and have no external
+authorization. All eleven operations are deterministic and have no external
 effects or credentials.
 
 ```js
@@ -45,9 +45,13 @@ office-suite workbook compatibility is unverified.
 
 `document.xlsx.readWorkbook` accepts ordinary XLSX worksheets with shared
 strings, numeric and boolean cells, dates and cached formula values. It returns
-up to ten sheets, each with at most 1001 rows and 40 cells per row. Each cell
-has a kind and string value; formulas are never evaluated. ZIP input is capped
-at 2 MB and preflight limits entries and declared expansion before parsing.
+up to ten sheets, each with at most 1001 rows and 40 cells per row. Worksheet
+dimension, row and cell references are checked before the workbook is materialized.
+Parsing runs in a separate process with a 64 MiB JavaScript heap and a five-second
+deadline; parser failure or exhaustion fails the capability while the host survives.
+Each cell has a kind
+and string value; formulas are never evaluated. ZIP input is capped at 2 MB
+and preflight limits entries and declared expansion before parsing.
 Unsupported or malformed workbooks fail. The independent Python ZIP fixture
 covers shared strings, numbers, a cached formula and two sheets. An ExcelJS
 workbook covers styled dates, booleans and multiple sheets; office-suite

@@ -130,7 +130,7 @@
     {
       "name": "sqlserver.rows.select",
       "version": "0.1.0",
-      "description": "Select up to 1000 rows from an approved base table.",
+      "description": "Select rows from an approved base table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.",
       "risk": "read",
       "inputJsonSchema": {
         "type": "object",

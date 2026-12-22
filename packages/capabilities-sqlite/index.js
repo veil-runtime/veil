@@ -9,10 +9,41 @@ function quote(name) {
   if (typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error('Invalid SQLite identifier');
   return `"${name}"`;
 }
+const CORE_MAX_NODES = 10000;
+const CORE_MAX_TEXT = 1048576;
 function scalar(value) {
-  if (value === null || typeof value === 'string' || typeof value === 'boolean' ||
+  if (value === true) return 1;
+  if (value === false) return 0;
+  if (value === null || typeof value === 'string' ||
       (typeof value === 'number' && Number.isFinite(value))) return value;
   throw new Error('SQLite values must be finite JSON scalars or null');
+}
+function assertSelectBudget(rows) {
+  const result = { rows };
+  let nodes = 0;
+  let text = 0;
+  const visit = value => {
+    if (++nodes > CORE_MAX_NODES) throw new Error('Database select exceeds Core result budget');
+    if (typeof value === 'string') {
+      text += value.length;
+      if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+      return;
+    }
+    if (value === null || typeof value === 'boolean' || typeof value === 'number') return;
+    if (Array.isArray(value)) { for (const item of value) visit(item); return; }
+    if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) {
+        text += key.length;
+        if (text > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+        visit(item);
+      }
+      return;
+    }
+    throw new Error('Database select exceeds Core result budget');
+  };
+  visit(result);
+  if (JSON.stringify(result).length > CORE_MAX_TEXT) throw new Error('Database select exceeds Core result budget');
+  return rows;
 }
 function createSqliteProvider(options) {
   if (!options || typeof options.path !== 'string' || !options.path ||
@@ -59,7 +90,7 @@ function createSqliteProvider(options) {
       const source = table(name);
       const where = key === undefined ? '' : ` WHERE ${column(name, key)} = ?`;
       const statement = db.prepare(`SELECT * FROM ${source}${where} LIMIT ?`);
-      return statement.all(...(key === undefined ? [] : [scalar(value)]), limit).map(cleanRow);
+      return assertSelectBudget(statement.all(...(key === undefined ? [] : [scalar(value)]), limit).map(cleanRow));
     },
     insert({ table: name, values: input }) {
       const fieldsInput = fields(name, input);
@@ -104,7 +135,7 @@ function createSqliteModule(provider) {
   const definitions = [
     ['sqlite.tables.list', 'List approved SQLite tables.', 'read', schema({}, []), schema({ tables: { type: 'array', items: identifier } }, ['tables']), 'listTables'],
     ['sqlite.columns.list', 'List bounded metadata for columns in an approved table.', 'read', schema({ table }, ['table']), schema({ columns: { type: 'array', maxItems: 128, items: schema({ name: identifier, type: { type: 'string' }, nullable: { type: 'boolean' } }, ['name', 'type', 'nullable']) } }, ['columns']), 'listColumns'],
-    ['sqlite.rows.select', 'Select bounded rows from an approved table.', 'read', schema({ table, key, value, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows }, ['rows']), 'select'],
+    ['sqlite.rows.select', 'Select rows from an approved table. At most 1000 rows may be requested. The returned set must also fit Core value-node, text and serialized-size budgets; oversized results fail closed and are not truncated.', 'read', schema({ table, key, value, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, ['table', 'limit']), schema({ rows }, ['rows']), 'select'],
     ['sqlite.rows.insert', 'Insert one row using bound scalar values.', 'write', schema({ table, values }, ['table', 'values']), count, 'insert'],
     ['sqlite.rows.batchInsert', 'Insert up to 100 rows in one SQLite transaction.', 'write', schema({ table, rows: { type: 'array', minItems: 1, maxItems: 100, items: values } }, ['table', 'rows']), count, 'batchInsert'],
     ['sqlite.rows.updateByKey', 'Update rows matched by one bound key.', 'write', schema({ table, key, value, values }, ['table', 'key', 'value', 'values']), count, 'update'],

@@ -132,6 +132,53 @@ test('concurrent duplicate reservation cannot enter a second capability or recon
   runtime.dispose();
 });
 
+function terminalSnapshot(job: Job) {
+  return {
+    status: job.status,
+    outcome: job.outcome,
+    error: job.error,
+    completedAt: job.completedAt,
+    steps: job.steps.map(step => ({ id: step.id, status: step.status, error: step.error, result: step.result })),
+    events: job.events.map(event => ({ type: event.type, data: event.data })),
+  };
+}
+
+test('reconcileInterrupted leaves already-terminal durable Jobs unchanged', async t => {
+  const path = database(t);
+  const throwRuntime = new OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path } });
+  const throwPlan = fixture(throwRuntime, 'durable.terminal.throw', async () => { throw new Error('provider failed'); });
+  const thrown = await throwRuntime.executePlan(throwPlan);
+  const beforeThrow = terminalSnapshot(thrown);
+  const throwReport = (await throwRuntime.reconcileInterrupted()).find(report => report.jobId === thrown.id);
+  assert.equal(throwReport?.kind, 'uncertain');
+  assert.deepEqual(terminalSnapshot((await throwRuntime.getJob(thrown.id))!), beforeThrow);
+  assert.equal((await throwRuntime.listJobs()).find(job => job.id === thrown.id)?.events
+    .filter(event => event.type === 'job.failed').length, 1);
+  throwRuntime.dispose();
+
+  const schemaPath = `${path}.schema`;
+  const schemaRuntime = new OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path: schemaPath } });
+  schemaRuntime.use({ manifest: { name: 'durable.terminal.schema', version: '1', capabilities: ['durable.terminal.schema'] },
+    capabilities: [{ name: 'durable.terminal.schema', version: '1', description: 'schema', risk: 'read',
+      outputJsonSchema: { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' } }, additionalProperties: false },
+      async execute() { return { unexpected: true }; } }] });
+  const schemaJob = await schemaRuntime.executePlan({ version: '1.0',
+    steps: [{ id: 'one', capability: 'durable.terminal.schema' }] });
+  const beforeSchema = terminalSnapshot(schemaJob);
+  assert.equal((await schemaRuntime.reconcileInterrupted())[0]?.kind, 'uncertain');
+  assert.deepEqual(terminalSnapshot((await schemaRuntime.getJob(schemaJob.id))!), beforeSchema);
+  schemaRuntime.dispose();
+
+  const successPath = `${path}.success`;
+  const successRuntime = new OperatorRuntime({ state: 'isolated', persistence: { kind: 'sqlite', path: successPath } });
+  const successPlan = fixture(successRuntime, 'durable.terminal.success', async () => 'ok');
+  const success = await successRuntime.executePlan(successPlan);
+  const beforeSuccess = terminalSnapshot(success);
+  assert.equal((await successRuntime.reconcileInterrupted())[0]?.kind, 'completed');
+  assert.deepEqual(terminalSnapshot((await successRuntime.getJob(success.id))!), beforeSuccess);
+  successRuntime.dispose();
+});
+
 test('cancelled in-flight durable effect remains uncertain after late settlement', async t => {
   const path = database(t);
   const name = 'durable.uncertain';
@@ -151,10 +198,12 @@ test('cancelled in-flight durable effect remains uncertain after late settlement
   await assert.rejects(runtime.reconcileInterrupted(), /active work/);
   release();
   await new Promise(resolve => setImmediate(resolve));
+  const before = terminalSnapshot(failed);
   const reports = await runtime.reconcileInterrupted();
   assert.equal(reports[0]?.kind, 'uncertain');
   assert.equal(reports[0]?.stepId, 'one');
   assert.equal(reports[0]?.replaySafety, 'safe');
+  assert.deepEqual(terminalSnapshot((await runtime.getJob(failed.id))!), before);
   assert.equal((await runtime.getJob(failed.id))?.outcome, 'inconclusive');
   runtime.dispose();
 });

@@ -1,17 +1,38 @@
 'use strict';
 const { execFileSync } = require('node:child_process');
+const dns = require('node:dns').promises;
 const fs = require('node:fs');
+const net = require('node:net');
 const VERSION = '0.1.0';
 const short = { type: 'string', minLength: 1, maxLength: 256 };
 function schema(properties, required) { return { type: 'object', properties, required, additionalProperties: false }; }
+function isLoopbackAddress(address) {
+  if (typeof address !== 'string' || !address) return false;
+  const normalized = address.toLowerCase();
+  if (normalized === '::1') return true;
+  const mapped = normalized.startsWith('::ffff:') ? normalized.slice(7) : normalized;
+  if (net.isIP(mapped) !== 4) return false;
+  return mapped.split('.').map(Number)[0] === 127;
+}
 function configured(base, allowLoopbackHttp) {
   const url = new URL(base);
+  const loopbackHost = ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname);
   if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' &&
-      !(allowLoopbackHttp && url.protocol === 'http:' && ['127.0.0.1', '[::1]'].includes(url.hostname)))) {
+      !(allowLoopbackHttp && url.protocol === 'http:' && loopbackHost))) {
     throw new Error('Developer service base URL must be HTTPS or approved loopback HTTP');
   }
   if (!url.pathname.endsWith('/')) url.pathname += '/';
   return url;
+}
+async function resolveLoopback(hostname, lookup) {
+  if (hostname === '127.0.0.1') return '127.0.0.1';
+  if (hostname === '[::1]') return '::1';
+  if (hostname !== 'localhost') throw new Error('Loopback host is not approved');
+  const records = await lookup('localhost', { all: true });
+  if (!Array.isArray(records) || records.length === 0 || records.some(record => !isLoopbackAddress(record.address))) {
+    throw new Error('localhost resolution is not confined to loopback addresses');
+  }
+  return records[0].address;
 }
 function safeName(value) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9_.-]{1,128}$/.test(value) || value === '.' || value === '..') {
@@ -30,12 +51,15 @@ function createDeveloperModule(options = {}) {
     if (options[name]) {
       const service = options[name];
       if (typeof service.token !== 'undefined' && (typeof service.token !== 'string' || /[\r\n]/.test(service.token))) throw new Error('Invalid host token');
-      services[name] = { url: configured(service.baseUrl, options.allowLoopbackHttp), token: service.token };
+      const url = configured(service.baseUrl, options.allowLoopbackHttp);
+      services[name] = { url, token: service.token, loopback: url.protocol === 'http:' };
     }
   }
   if (!repo && Object.keys(services).length === 0) throw new Error('A repository or service configuration is required');
   const transport = options.fetch ?? globalThis.fetch;
   if (typeof transport !== 'function') throw new Error('Fetch transport is required');
+  const lookup = options.lookup ?? ((hostname, settings) => dns.lookup(hostname, settings));
+  if (typeof lookup !== 'function') throw new Error('DNS lookup is required');
   function git(args) {
     if (!repo) throw new Error('Git repository is not configured');
     return execFileSync('git', ['-C', repo, ...args], {
@@ -49,10 +73,18 @@ function createDeveloperModule(options = {}) {
     if (!config) throw new Error(`${name} service is not configured`);
     const destination = new URL(relative, config.url);
     if (destination.origin !== config.url.origin || !destination.pathname.startsWith(config.url.pathname)) throw new Error('Service destination escaped base URL');
+    const headers = { accept: 'application/json', ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
+      ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) };
+    if (config.loopback) {
+      const address = await resolveLoopback(config.url.hostname, lookup);
+      const rebinding = await resolveLoopback(config.url.hostname, lookup);
+      if (rebinding !== address) throw new Error('Loopback resolution changed before connect');
+      headers.host = config.url.host;
+      destination.hostname = address.includes(':') ? `[${address}]` : address;
+      if (!isLoopbackAddress(address)) throw new Error('Loopback connection escaped loopback addresses');
+    }
     const signal = AbortSignal.any([context?.signal ?? new AbortController().signal, AbortSignal.timeout(10000)]);
-    const response = await transport(destination.href, { method, redirect: 'manual', signal,
-      headers: { accept: 'application/json', ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
-        ...(config.token ? { authorization: `Bearer ${config.token}` } : {}) },
+    const response = await transport(destination.href, { method, redirect: 'manual', signal, headers,
       body: payload === undefined ? undefined : JSON.stringify(payload) });
     if (signal.aborted) {
       await cancelBody(response);

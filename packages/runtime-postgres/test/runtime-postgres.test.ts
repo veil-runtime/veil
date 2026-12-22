@@ -11,9 +11,27 @@ const { createPostgresPersistence, createPostgresApprovalStore } = requireFromRo
 };
 
 test('PostgreSQL persistence rejects unsafe configuration before allocation', () => {
-  assert.throws(() => createPostgresPersistence({ host: 'db', port: 0, database: 'x', user: 'u' }), /port/);
-  assert.throws(() => createPostgresPersistence({ host: 'db', port: 5432, database: '', user: 'u' }), /database/);
-  assert.throws(() => createPostgresPersistence({ host: 'db', port: 5432, database: 'x', user: 'u', timeoutMs: 0 }), /timeout/);
+  assert.throws(() => createPostgresPersistence({ host: 'db', port: 0, database: 'x', user: 'u', password: '' }), /port/);
+  assert.throws(() => createPostgresPersistence({ host: 'db', port: 5432, database: '', user: 'u', password: '' }), /database/);
+  assert.throws(() => createPostgresPersistence({ host: 'db', port: 5432, database: 'x', user: 'u', password: '', timeoutMs: 0 }), /timeout/);
+  assert.throws(() => createPostgresPersistence({ host: 'db', port: 5432, database: 'x', user: 'u' }), /password/);
+});
+
+test('PostgreSQL persistence uses only the explicit password decision', () => {
+  let seen: Record<string, unknown> | undefined;
+  createPostgresPersistence({
+    host: 'db', port: 5432, database: 'x', user: 'u', password: '',
+    poolFactory: class {
+      constructor(options: Record<string, unknown>) { seen = options; }
+      async query() { return { rows: [] }; }
+      async connect() { return { query: async () => ({ rows: [] }), release() {} }; }
+      async end() {}
+    },
+  });
+  assert.equal(typeof seen?.password, 'function');
+  assert.equal((seen?.password as () => string)(), '');
+  assert.equal(seen?.host, 'db');
+  assert.equal(seen?.user, 'u');
 });
 
 test('PostgreSQL approval store exposes durable-manager atomic consume seam', async () => {

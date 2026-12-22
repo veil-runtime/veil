@@ -27,8 +27,8 @@ async function fixture(t, decision = 'allow') {
     execFileSync(path.join(bin, 'pg_ctl'), ['-D', database, '-m', 'immediate', '-w', 'stop'], { stdio: 'ignore' });
     fs.rmSync(dir, { recursive: true, force: true });
   });
-  const connection = { host: '127.0.0.1', port, database: 'postgres', user: process.env.USER };
-  const setup = new Pool(connection);
+  const connection = { host: '127.0.0.1', port, database: 'postgres', user: process.env.USER, password: '' };
+  const setup = new Pool({ host: connection.host, port: connection.port, database: connection.database, user: connection.user });
   await setup.query('CREATE TABLE orders (id TEXT PRIMARY KEY, state TEXT)');
   await setup.query('CREATE TABLE secret (value TEXT)');
   await setup.end();
@@ -63,6 +63,65 @@ test('table allowlist and SQL-like identifiers block unauthorized access', async
     assert.equal((await execute(runtime, 'postgres.rows.select', { table, limit: 1 })).status, 'failed');
   }
   assert.equal((await execute(runtime, 'postgres.rows.insert', { table: 'orders', values: { 'id); --': 'x' } })).status, 'failed');
+});
+test('explicit credentials, ambient PGPASSWORD rejection and joint select budgets', async t => {
+  assert.throws(() => createPostgresProvider({ host: '127.0.0.1', port: 5432, database: 'postgres',
+    user: 'u', allowedTables: ['orders'] }), /password/);
+  const previous = process.env.PGPASSWORD;
+  process.env.PGPASSWORD = 'ambient-secret';
+  t.after(() => { if (previous === undefined) delete process.env.PGPASSWORD; else process.env.PGPASSWORD = previous; });
+  assert.throws(() => createPostgresProvider({ host: '127.0.0.1', port: 5432, database: 'postgres',
+    user: 'u', allowedTables: ['orders'] }), /password/);
+  const { runtime, connection } = await fixture(t);
+  const setup = new Pool({ host: connection.host, port: connection.port, database: connection.database, user: connection.user });
+  t.after(() => setup.end());
+  await setup.query('CREATE TABLE wide (c01 text,c02 text,c03 text,c04 text,c05 text,c06 text,c07 text,c08 text,c09 text,c10 text,c11 text,c12 text,c13 text)');
+  await setup.query('CREATE TABLE narrow (id text)');
+  const wideProvider = createPostgresProvider({ ...connection, allowedTables: ['wide', 'narrow'] });
+  const wideRuntime = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  wideRuntime.use(createPostgresModule(wideProvider));
+  t.after(async () => { await wideRuntime.dispose(); await wideProvider.close(); });
+  for (let index = 0; index < 800; index++) {
+    await setup.query('INSERT INTO wide VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
+      Array.from({ length: 13 }, (_, column) => `r${index}c${column}`));
+  }
+  for (let index = 0; index < 1000; index++) await setup.query('INSERT INTO narrow VALUES ($1)', [`n${index}`]);
+  const wide = await execute(wideRuntime, 'postgres.rows.select', { table: 'wide', limit: 800 });
+  assert.equal(wide.status, 'failed');
+  assert.match(wide.steps[0].error, /Core result budget/);
+  const narrow = await execute(wideRuntime, 'postgres.rows.select', { table: 'narrow', limit: 1000 });
+  assert.equal(narrow.status, 'completed', narrow.steps[0].error);
+  assert.equal(narrow.result.rows.length, 1000);
+  const listed = await execute(runtime, 'postgres.tables.list', {});
+  assert.equal(listed.status, 'completed');
+});
+test('SCRAM authentication uses only the explicit password', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'veil-postgres-scram-'));
+  const database = path.join(dir, 'cluster');
+  const pwfile = path.join(dir, 'pw');
+  const port = await freePort();
+  fs.writeFileSync(pwfile, 'explicit-secret\n');
+  execFileSync(path.join(bin, 'initdb'), ['-D', database, '--auth=scram-sha-256', `--pwfile=${pwfile}`, '--username', process.env.USER, '--no-instructions'], { stdio: 'ignore' });
+  execFileSync(path.join(bin, 'pg_ctl'), ['-D', database, '-o', `-h 127.0.0.1 -p ${port} -k ${dir}`, '-w', 'start'], { stdio: 'ignore' });
+  t.after(() => {
+    execFileSync(path.join(bin, 'pg_ctl'), ['-D', database, '-m', 'immediate', '-w', 'stop'], { stdio: 'ignore' });
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  const previous = process.env.PGPASSWORD;
+  process.env.PGPASSWORD = 'explicit-secret';
+  t.after(() => { if (previous === undefined) delete process.env.PGPASSWORD; else process.env.PGPASSWORD = previous; });
+  const base = { host: '127.0.0.1', port, database: 'postgres', user: process.env.USER, allowedTables: ['orders'] };
+  assert.throws(() => createPostgresProvider(base), /password/);
+  const wrong = createPostgresProvider({ ...base, password: 'wrong-secret' });
+  await assert.rejects(() => wrong.listTables());
+  await wrong.close();
+  const setup = new Pool({ host: base.host, port, database: 'postgres', user: base.user, password: 'explicit-secret' });
+  await setup.query('CREATE TABLE orders (id TEXT PRIMARY KEY)');
+  await setup.end();
+  process.env.PGPASSWORD = 'wrong-secret';
+  const provider = createPostgresProvider({ ...base, password: 'explicit-secret' });
+  assert.deepEqual(await provider.listTables(), ['orders']);
+  await provider.close();
 });
 test('all PostgreSQL operations reject provider failure and in-flight deadline', async () => {
   const cases = [

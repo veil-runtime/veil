@@ -11,7 +11,13 @@ runtime.use(createSqliteModule(provider));
 
 The host selects the database, table allowlist and authorizer. Plans contain
 no SQL. Table and column identifiers are checked and quoted; values are bound
-parameters. Select operations return at most 1,000 rows. BLOB and bigint result
+parameters. Boolean bind values are stored as SQLite integers `1` and `0`;
+selected boolean cells are returned as those integers. Select operations may
+request at most 1,000 rows. The returned `{ rows }` set must also fit Core
+`maxValueNodes` 10000, text budget 1048576 and serialized JSON size 1048576.
+A wide result that exceeds any of those joint limits fails closed and is not
+truncated. A narrow table can still return the documented 1,000-row maximum
+when the joint budget allows it. BLOB and bigint result
 values fail predictably. Key matches currently accept string values only.
 Column discovery returns at most 128 declared columns for an approved table.
 Batch insert accepts at most 100 rows and uses one SQLite transaction; a

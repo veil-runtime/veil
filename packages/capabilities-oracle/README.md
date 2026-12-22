@@ -10,8 +10,13 @@ The host owns database permissions, table and procedure allowlists, authorizatio
 and pool lifetime. Table and column names are unquoted uppercase identifiers.
 Only string, finite number and null cells are returned; DATE, LOB, RAW, JSON,
 interval and object values are rejected rather than silently converted. Select
+may request at most 1000 rows. The returned `{ rows }` set must also fit Core
+`maxValueNodes` 10000, text budget 1048576 and serialized JSON size 1048576.
+Oversized results fail closed and are not truncated. Select
 runs in an Oracle read-only transaction, but functions and autonomous work may
 still have effects; the host must use a restricted database role. Procedure
+number arguments must be finite decimal numbers; empty, whitespace and
+non-decimal strings such as `1e2` are rejected before bind. Procedure
 calls are conservatively `destructive` and may have external effects even if
 the call fails or is cancelled.
 

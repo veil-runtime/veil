@@ -184,7 +184,7 @@ function createDocumentModule() {
           }, ['kind', 'value']),
         } },
       }, ['name', 'rows']) } }, ['sheets']),
-      ({ xlsxBase64 }) => readGeneralWorkbook(xlsxBase64)),
+      ({ xlsxBase64 }, context) => readGeneralWorkbook(xlsxBase64, context?.signal)),
     capability('document.docx.readText', 'Read plain paragraphs, headings and tables from a strict bounded DOCX subset.',
       schema({ docxBase64: { type: 'string', minLength: 1, maxLength: 1000000 } }, ['docxBase64']),
       schema({ blocks: { type: 'array', maxItems: 100, items: schema({

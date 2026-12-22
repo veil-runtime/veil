@@ -133,6 +133,32 @@ async function live(t) {
   await readRuntime.dispose();
   await reader.close();
 });
+(port ? test : test.skip)('disposable MySQL enforces the joint Core select budget', async t => {
+  const setup = await mysql.createConnection(connection);
+  t.after(async () => {
+    try { await setup.query('DROP TABLE IF EXISTS wide'); await setup.query('DROP TABLE IF EXISTS narrow'); }
+    finally { await setup.end(); }
+  });
+  await setup.query('DROP TABLE IF EXISTS wide');
+  await setup.query('DROP TABLE IF EXISTS narrow');
+  await setup.query('CREATE TABLE wide (c01 VARCHAR(32),c02 VARCHAR(32),c03 VARCHAR(32),c04 VARCHAR(32),c05 VARCHAR(32),c06 VARCHAR(32),c07 VARCHAR(32),c08 VARCHAR(32),c09 VARCHAR(32),c10 VARCHAR(32),c11 VARCHAR(32),c12 VARCHAR(32),c13 VARCHAR(32))');
+  await setup.query('CREATE TABLE narrow (id VARCHAR(32))');
+  for (let index = 0; index < 800; index++) {
+    await setup.query('INSERT INTO wide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', Array.from({ length: 13 }, (_, column) => `r${index}c${column}`));
+  }
+  for (let index = 0; index < 1000; index++) await setup.query('INSERT INTO narrow VALUES (?)', [`n${index}`]);
+  const budgetProvider = createMysqlProvider({ ...connection, allowedTables: ['wide', 'narrow'] });
+  const budgetRuntime = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  budgetRuntime.use(createMysqlModule(budgetProvider));
+  t.after(async () => { await budgetRuntime.dispose(); await budgetProvider.close(); });
+  const wide = await run(budgetRuntime, 'mysql.rows.select', { table: 'wide', limit: 800 });
+  assert.equal(wide.status, 'failed');
+  assert.match(wide.steps[0].error, /Core result budget/);
+  const narrow = await run(budgetRuntime, 'mysql.rows.select', { table: 'narrow', limit: 1000 });
+  assert.equal(narrow.status, 'completed', narrow.steps[0].error);
+  assert.equal(narrow.result.rows.length, 1000);
+  assert.equal(budgetRuntime.describeCapability('mysql.rows.select').description.includes('Core value-node'), true);
+});
 (port ? test : test.skip)('disposable MySQL rejects bad credentials and releases the pool', async () => {
   const provider = createMysqlProvider({ ...connection, password: 'wrong', allowedTables: ['orders'], timeoutMs: 1000 });
   await assert.rejects(() => provider.listTables());

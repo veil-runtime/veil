@@ -96,6 +96,74 @@ test('HTTP adapter exposes only bounded service operations', async () => {
   await new Promise<void>(resolve => server.close(() => resolve()));
 });
 
+test('concurrent admission reserves capacity and request identity before authentication', async () => {
+  let entered = 0;
+  let releaseAuth!: () => void;
+  const authGate = new Promise<void>(resolve => { releaseAuth = resolve; });
+  let adapterCalls = 0;
+  const policy = { async evaluate() { return { decision: 'allow' as const }; } };
+  const service = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 1,
+    authenticate: async () => { entered++; await authGate; return { subject: 'alice' }; },
+  });
+  const plan = { version: '1.0', steps: [{ id: 's', capability: 'x' }] };
+  const first = service.submit({ requestId: 'same', plan } as never);
+  const second = service.submit({ requestId: 'same', plan } as never);
+  const duplicateResultsPending = Promise.allSettled([first, second]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(entered, 1);
+  releaseAuth();
+  const results = await duplicateResultsPending;
+  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal(adapterCalls, 1);
+  const rejected = results.find(result => result.status === 'rejected') as PromiseRejectedResult;
+  assert.equal((rejected.reason as { code?: string }).code === 'DUPLICATE_REQUEST' ||
+    (rejected.reason as { code?: string }).code === 'SERVICE_CAPACITY_EXCEEDED', true);
+
+  let releaseDupAuth!: () => void;
+  const dupGate = new Promise<void>(resolve => { releaseDupAuth = resolve; });
+  let dupEntered = 0;
+  const duplicates = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 2,
+    authenticate: async () => { dupEntered++; await dupGate; return { subject: 'alice' }; },
+  });
+  const dupFirst = duplicates.submit({ requestId: 'dup', plan } as never);
+  const dupSecond = duplicates.submit({ requestId: 'dup', plan } as never);
+  const dupPending = Promise.allSettled([dupFirst, dupSecond]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(dupEntered, 1);
+  releaseDupAuth();
+  const dupResults = await dupPending;
+  assert.equal(dupResults.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal((dupResults.find(result => result.status === 'rejected') as PromiseRejectedResult).reason.code, 'DUPLICATE_REQUEST');
+
+  let releaseSecondAuth!: () => void;
+  const secondGate = new Promise<void>(resolve => { releaseSecondAuth = resolve; });
+  let secondEntered = 0;
+  const capacity = createRuntimeService({
+    adapter: {
+      async submit() { adapterCalls++; return { id: `job-${adapterCalls}`, status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy, maxActiveRequests: 1,
+    authenticate: async () => { secondEntered++; await secondGate; return { subject: 'alice' }; },
+  });
+  const uniqueFirst = capacity.submit({ requestId: 'a', plan } as never);
+  const uniqueSecond = capacity.submit({ requestId: 'b', plan } as never);
+  const capacityPending = Promise.allSettled([uniqueFirst, uniqueSecond]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(secondEntered, 1);
+  releaseSecondAuth();
+  const capacityResults = await capacityPending;
+  assert.equal(capacityResults.filter(result => result.status === 'fulfilled').length, 1);
+  assert.equal((capacityResults.find(result => result.status === 'rejected') as PromiseRejectedResult).reason.code, 'SERVICE_CAPACITY_EXCEEDED');
+});
+
 test('service cancellation and evidence reads enforce active ownership', async () => {
   let entered!: () => void;
   let release!: (value: string) => void;
@@ -119,4 +187,58 @@ test('service cancellation and evidence reads enforce active ownership', async (
   release('late');
   await new Promise(resolve => setImmediate(resolve));
   runtime.dispose();
+});
+
+test('cancel uses deployment visibility and missing owned jobs return NOT_FOUND', async () => {
+  let entered!: () => void;
+  let release!: (value: string) => void;
+  const started = new Promise<void>(resolve => { entered = resolve; });
+  const pending = new Promise<string>(resolve => { release = resolve; });
+  const policy = { async evaluate() { return { decision: 'allow' as const }; } };
+  const runtime = new OperatorRuntime({ state: 'isolated' });
+  const name = 'service.deploy.fixture';
+  runtime.use({ manifest: { name, version: '1', capabilities: [name] }, capabilities: [{
+    name, version: '1', risk: 'read', description: 'deploy', async execute() { entered(); return pending; },
+  }] });
+  const adapter = createRuntimeAdapter(runtime);
+  const service = createRuntimeService({
+    adapter, policy,
+    authenticate: async (request: unknown) => ({
+      subject: (request as { identity?: string }).identity ?? 'alice',
+      metadata: { deployment: (request as { deployment?: string }).deployment ?? 'alpha' },
+    }),
+  });
+  const running = service.submit({
+    requestId: 'deploy-1', plan: { version: '1.0', steps: [{ id: 's', capability: name, input: {} }] },
+    identity: 'alice', deployment: 'alpha',
+  } as never);
+  await started;
+  await assert.rejects(() => service.cancel({ requestId: 'deploy-1', identity: 'alice', deployment: 'beta' } as never),
+    (error: unknown) => error instanceof ServiceError && error.code === 'NOT_FOUND');
+  assert.deepEqual(await service.cancel({ requestId: 'deploy-1', identity: 'alice', deployment: 'alpha' } as never),
+    { requestId: 'deploy-1', cancelled: true });
+  const stopped = await running;
+  assert.equal(stopped.outcome, 'inconclusive');
+  release('late');
+  await new Promise(resolve => setImmediate(resolve));
+  runtime.dispose();
+
+  const missing = createRuntimeService({
+    adapter: {
+      async submit() { return { id: 'owned-missing', status: 'completed', outcome: 'success', steps: [], events: [] }; },
+      async getJob() { return undefined; }, async listJobs() { return []; },
+    }, policy,
+    authenticate: async () => ({ subject: 'alice' }),
+  });
+  await missing.submit({ requestId: 'missing-1', plan: { version: '1.0', steps: [{ id: 's', capability: 'x' }] } } as never);
+  await assert.rejects(() => missing.getJob({ id: 'owned-missing' } as never),
+    (error: unknown) => error instanceof ServiceError && error.code === 'NOT_FOUND' && error.status === 404);
+  const server = createRuntimeHttpServer({ service: missing });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const response = await fetch(`http://127.0.0.1:${address.port}/v1/jobs/owned-missing`);
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: 'NOT_FOUND' });
+  await new Promise<void>(resolve => server.close(() => resolve()));
 });

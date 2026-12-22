@@ -44,6 +44,8 @@ test('package contract, read, metadata, hash and create only write', async t => 
   assert.equal(await fs.readFile(path.join(root, 'copy.txt'), 'utf8'), 'inside');
   assert.equal((await run(runtime, 'file.copy', { source: 'safe.txt', destination: 'copy.txt' })).status, 'failed');
   assert.deepEqual((await run(runtime, 'directory.list', { path: 'sub' })).result, { entries: [] });
+  assert.deepEqual((await run(runtime, 'directory.list', { path: '.' })).result.entries.map(entry => entry.name).sort(),
+    ['copy.txt', 'new.txt', 'safe.txt', 'sub']);
   await runtime.dispose();
 });
 
@@ -65,6 +67,9 @@ test('traversal, links, hard links, oversized files and bad configuration fail',
   assert.equal((await run(runtime, 'file.copy', { source: 'safe.txt', destination: '../outside/copied' })).status, 'failed');
   assert.equal((await run(runtime, 'directory.list', { path: 'dirlink' })).status, 'failed');
   assert.equal((await run(runtime, 'directory.list', { path: 'safe.txt' })).status, 'failed');
+  assert.equal((await run(runtime, 'directory.list', { path: '..' })).status, 'failed');
+  assert.equal((await run(runtime, 'directory.list', { path: '/etc' })).status, 'failed');
+  assert.equal((await run(runtime, 'file.readText', { path: '.' })).status, 'failed');
   await runtime.dispose();
 });
 

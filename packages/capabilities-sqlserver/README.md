@@ -7,7 +7,12 @@ Plans contain no arbitrary SQL. Identifiers are allowlisted or discovered and
 validated; values use `mssql` request parameters. Insert, batch and update
 are `write` risk; delete is `destructive`. The host supplies database permissions,
 authorization and pool lifetime. A `read` label does not prove database
-functions, policies or triggers are side-effect free.
+functions, policies or triggers are side-effect free. Select may request at
+most 1000 rows. The returned `{ rows }` set must also fit Core `maxValueNodes`
+10000, text budget 1048576 and serialized JSON size 1048576. Oversized results
+fail closed and are not truncated. Live SQL Server remains unqualified by
+design; the source and schema use the same joint budget as the other database
+packages.
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');

@@ -2,8 +2,8 @@
 
 const crypto = require('node:crypto');
 
-function assertString(value, name, max = 256) {
-  if (typeof value !== 'string' || value.length === 0 || value.length > max) throw new Error(`Invalid evidence ${name}`);
+function assertString(value, name, max = 256, allowEmpty = false) {
+  if (typeof value !== 'string' || (!allowEmpty && value.length === 0) || value.length > max) throw new Error(`Invalid evidence ${name}`);
   for (let i = 0; i < value.length; i++) {
     const code = value.charCodeAt(i);
     if (code >= 0xd800 && code <= 0xdbff) {
@@ -17,7 +17,7 @@ function assertString(value, name, max = 256) {
 
 function canonical(value) {
   if (value === null || typeof value === 'boolean') return JSON.stringify(value);
-  if (typeof value === 'string') return JSON.stringify(assertString(value, 'string', 1_048_576));
+  if (typeof value === 'string') return JSON.stringify(assertString(value, 'string', 1_048_576, true));
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throw new Error('Evidence contains a non-finite number');
     return Object.is(value, -0) ? '0' : JSON.stringify(value);
@@ -81,6 +81,7 @@ function verifyEvidence(records, options = {}) {
   let predecessor = null;
   let terminalIndex = -1;
   let expectedProfile;
+  let expectedIdentity;
   let index = 0;
   for (const record of records) {
     try {
@@ -88,6 +89,10 @@ function verifyEvidence(records, options = {}) {
       if (record.sequence !== index) throw new Error('Sequence is not contiguous');
       if (expectedProfile === undefined) expectedProfile = record.profile;
       if (record.profile !== expectedProfile) throw new Error('Profile changed');
+      const identity = [record.jobId, record.submissionId, record.producer, record.operationDigest, record.policyDigest];
+      if (identity.some(value => typeof value !== 'string' || value.length === 0)) throw new Error('Chain identity is incomplete');
+      if (expectedIdentity === undefined) expectedIdentity = identity.join('\0');
+      if (identity.join('\0') !== expectedIdentity) throw new Error('Chain identity changed');
       if (record.predecessorHash !== predecessor) throw new Error('Predecessor hash mismatch');
       if (typeof record.payloadDigest !== 'string' || digest(record.payload) !== record.payloadDigest) throw new Error('Payload digest mismatch');
       const { recordHash, ...unsigned } = record;

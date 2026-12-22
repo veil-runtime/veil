@@ -31,6 +31,9 @@ test('module, catalogue and risk labels match eight public operations', () => {
   assert.throws(() => createSqlServerProvider({ ...connection, server: 'remote.example', allowedTables: ['orders'] }), /loopback/);
   assert.throws(() => createSqlServerProvider({ ...connection, server: 'remote.example', encrypt: false,
     trustServerCertificate: false, allowedTables: ['orders'] }), /Unencrypted/);
+  assert.match(moduleDefinition.capabilities.find(item => item.name === 'sqlserver.rows.select').description, /Core value-node/);
+  assert.equal(moduleDefinition.capabilities.find(item => item.name === 'sqlserver.rows.select').inputJsonSchema.properties.limit.maximum, 1000);
+  assert.equal(require('../catalogue.json').capabilities.find(item => item.name === 'sqlserver.rows.select').inputJsonSchema.properties.limit.maximum, 1000);
 });
 test('denial and invalid input prevent provider entry; failures publish no result', async () => {
   for (const [capability, method, input] of cases) {

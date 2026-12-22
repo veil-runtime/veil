@@ -18,6 +18,7 @@
     "office-xml.js",
     "xlsx-inline-reader.js",
     "xlsx-reader.js",
+    "xlsx-reader-worker.js",
     "pdf-reader.js",
     "pdf-reader-worker.js",
     "docx-text-reader.js",

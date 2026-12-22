@@ -245,7 +245,7 @@ const definitions = [
         if (projected > 1048576) throw new Error('Text output limit exceeded');
         offset += search.length;
       }
-      const output = source.replaceAll(search, replacement);
+      const output = source.split(search).join(replacement);
       if (output.length > 1048576) throw new Error('Text output limit exceeded');
       return { text: output };
     }),

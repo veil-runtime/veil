@@ -29,15 +29,32 @@ function createSigner(options) {
   });
 }
 
+function result(fields) {
+  return {
+    valid: fields.currentlyTrusted === true,
+    cryptographicallyValid: fields.cryptographicallyValid === true,
+    historicallyValid: fields.historicallyValid === true,
+    currentlyTrusted: fields.currentlyTrusted === true,
+    status: fields.status,
+    failures: fields.failures,
+  };
+}
+
 function verifySignature(recordHash, envelope, trustAnchors, options = {}) {
   const failures = [];
   if (typeof recordHash !== 'string' || !envelope || typeof envelope !== 'object' || envelope.algorithm !== 'Ed25519' || envelope.recordHash !== recordHash) {
-    return { valid: false, status: 'malformed', failures: ['Malformed signature envelope'] };
+    return result({ status: 'malformed', failures: ['Malformed signature envelope'] });
   }
   const anchor = trustAnchors && trustAnchors[envelope.keyId];
-  if (!anchor || !anchor.publicKey) return { valid: false, status: 'unknown-key', failures: ['Key is not in host trust anchors'] };
-  const signedAt = date(envelope.signedAt, 'signed time');
-  const now = options.now === undefined ? Date.now() : date(options.now, 'verification time');
+  if (!anchor || !anchor.publicKey) return result({ status: 'unknown-key', failures: ['Key is not in host trust anchors'] });
+  let signedAt;
+  let now;
+  try {
+    signedAt = date(envelope.signedAt, 'signed time');
+    now = options.now === undefined ? Date.now() : date(options.now, 'verification time');
+  } catch (error) {
+    return result({ status: 'malformed', failures: [error instanceof Error ? error.message : 'Malformed signature time'] });
+  }
   if (anchor.notBefore && signedAt < date(anchor.notBefore, 'not-before')) failures.push('Signature predates key activation');
   if (anchor.notAfter && signedAt > date(anchor.notAfter, 'not-after')) failures.push('Signature postdates key expiry');
   if (anchor.revokedAt && signedAt >= date(anchor.revokedAt, 'revocation time')) failures.push('Key was revoked at signing time');
@@ -46,12 +63,23 @@ function verifySignature(recordHash, envelope, trustAnchors, options = {}) {
   catch { failures.push('Malformed signature'); }
   if (!cryptographicallyValid) failures.push('Signature verification failed');
   if (failures.some(item => item === 'Key was revoked at signing time' || item === 'Signature predates key activation' || item === 'Signature postdates key expiry')) {
-    return { valid: false, status: failures.includes('Key was revoked at signing time') ? 'revoked-at-issue' : 'invalid-time', failures };
+    return result({
+      cryptographicallyValid, status: failures.includes('Key was revoked at signing time') ? 'revoked-at-issue' : 'invalid-time', failures,
+    });
   }
-  if (anchor.revokedAt && now >= date(anchor.revokedAt, 'revocation time')) return {
-    valid: cryptographicallyValid, status: cryptographicallyValid ? 'valid-historical-currently-revoked' : 'invalid', failures,
-  };
-  return { valid: cryptographicallyValid, status: cryptographicallyValid ? 'valid-current' : 'invalid', failures };
+  const historicallyValid = cryptographicallyValid;
+  const currentlyRevoked = Boolean(anchor.revokedAt && now >= date(anchor.revokedAt, 'revocation time'));
+  const deactivated = Boolean(anchor.notAfter && now > date(anchor.notAfter, 'not-after'));
+  if (!historicallyValid) return result({ cryptographicallyValid, status: 'invalid', failures });
+  if (currentlyRevoked) return result({
+    cryptographicallyValid, historicallyValid, status: 'valid-historical-currently-revoked', failures,
+  });
+  if (deactivated) return result({
+    cryptographicallyValid, historicallyValid, status: 'valid-historical-deactivated', failures,
+  });
+  return result({
+    cryptographicallyValid, historicallyValid, currentlyTrusted: true, status: 'valid-current', failures,
+  });
 }
 
 module.exports = { createSigner, verifySignature };

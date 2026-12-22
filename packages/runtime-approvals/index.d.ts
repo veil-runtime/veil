@@ -9,7 +9,7 @@ export interface ApprovalManager {
   issue(input: Record<string, unknown>): Promise<Record<string, unknown>>;
   consume(input: Record<string, unknown>): Promise<Record<string, unknown>>;
   revoke(id: string, actor: Record<string, unknown>): Promise<Record<string, unknown>>;
-  supersede(id: string, replacementId: string): Promise<Record<string, unknown>>;
+  supersede(id: string, replacementId: string, actor: Record<string, unknown>): Promise<Record<string, unknown>>;
 }
 export declare function createMemoryApprovalStore(): ApprovalStore;
 export declare function createApprovalManager(options: {

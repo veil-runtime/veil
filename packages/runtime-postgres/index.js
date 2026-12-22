@@ -1,7 +1,5 @@
 'use strict';
 
-const crypto = require('node:crypto');
-
 function requiredText(value, name, max = 256) {
   if (typeof value !== 'string' || !value || value.length > max) throw new Error(`Invalid PostgreSQL ${name}`);
   return value;
@@ -46,6 +44,8 @@ function createPostgresPersistence(options) {
   requiredText(options.host, 'host');
   if (!Number.isSafeInteger(options.port) || options.port < 1 || options.port > 65535) throw new Error('Invalid PostgreSQL port');
   requiredText(options.database, 'database'); requiredText(options.user, 'user');
+  if (typeof options.password !== 'string') throw new Error('PostgreSQL password must be an explicit string');
+  const password = () => options.password;
   const timeoutMs = options.timeoutMs ?? 10000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000) throw new Error('Invalid PostgreSQL timeout');
   const maxConnections = options.maxConnections ?? 8;
@@ -54,8 +54,9 @@ function createPostgresPersistence(options) {
     try { return require('pg').Pool; } catch { throw new Error('The PostgreSQL driver is not installed'); }
   })();
   const pool = new Pool({ host: options.host, port: options.port, database: options.database, user: options.user,
-    password: options.password, ssl: options.ssl === true, max: maxConnections,
-    connectionTimeoutMillis: timeoutMs, idleTimeoutMillis: timeoutMs, statement_timeout: timeoutMs, query_timeout: timeoutMs });
+    password, ssl: options.ssl === true, application_name: 'veil-runtime-postgres', client_encoding: 'UTF8',
+    max: maxConnections, connectionTimeoutMillis: timeoutMs, idleTimeoutMillis: timeoutMs,
+    statement_timeout: timeoutMs, query_timeout: timeoutMs });
   const withClient = async operation => {
     const client = await pool.connect();
     try { return await operation(client); } finally { client.release(); }
@@ -91,10 +92,13 @@ function createPostgresPersistence(options) {
       const values = [approvalId, requiredText(approval.operationDigest, 'operation digest'), id(approval.jobId, 'job id'),
         requiredText(approval.callerSubject, 'caller subject'), requiredText(approval.policyDigest, 'policy digest'),
         expiry(approval.expiresAt), state, json(approval, 'approval')];
-      await query(`INSERT INTO veil_runtime_approvals
+      const written = await query(`INSERT INTO veil_runtime_approvals
         (approval_id, operation_digest, job_id, caller_subject, policy_digest, expires_at, state, data)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)
-        ON CONFLICT (approval_id) DO UPDATE SET data = EXCLUDED.data, state = EXCLUDED.state`, values);
+        ON CONFLICT (approval_id) DO UPDATE SET data = EXCLUDED.data, state = EXCLUDED.state
+        WHERE veil_runtime_approvals.state = 'usable'
+        RETURNING approval_id`, values);
+      if (written.rowCount !== 1) throw new Error('Approval is not usable');
     },
     async getApproval(approvalId) {
       const result = await query(`SELECT jsonb_set(data, '{state}', to_jsonb(state), true) AS data
@@ -105,12 +109,16 @@ function createPostgresPersistence(options) {
       const result = await withClient(async client => {
         await client.query('BEGIN');
         try {
+          // Acquire the row lock before evaluating wall-clock expiry. A waiting
+          // UPDATE can otherwise keep a timestamp sampled before the wait.
+          await client.query('SELECT approval_id FROM veil_runtime_approvals WHERE approval_id = $1 FOR UPDATE',
+            [id(approvalId, 'approval id')]);
           const consumed = await client.query(`UPDATE veil_runtime_approvals
             SET state = 'consumed',
                 data = jsonb_set(jsonb_set(data, '{state}', '"consumed"'::jsonb, true),
-                  '{consumedAt}', to_jsonb(CURRENT_TIMESTAMP::text), true)
+                  '{consumedAt}', to_jsonb(clock_timestamp()::text), true)
             WHERE approval_id = $1 AND operation_digest = $2 AND caller_subject = $3 AND policy_digest = $4
-              AND state = 'usable' AND expires_at::timestamptz > CURRENT_TIMESTAMP
+              AND state = 'usable' AND expires_at::timestamptz > clock_timestamp()
             RETURNING data`, [id(approvalId, 'approval id'), requiredText(operationDigest, 'operation digest'),
               requiredText(callerSubject, 'caller subject'), requiredText(policyDigest, 'policy digest')]);
           await client.query('COMMIT');
@@ -121,12 +129,17 @@ function createPostgresPersistence(options) {
     },
     async appendEvidence(jobId, record) {
       if (!record || typeof record !== 'object' || !Number.isSafeInteger(record.sequence) || record.sequence < 0) throw new Error('Invalid evidence sequence');
+      if (typeof record.recordHash !== 'string' || !/^[0-9a-f]{64}$/.test(record.recordHash)) {
+        throw new Error('Evidence recordHash must be the canonical chain hash');
+      }
+      if (!(record.predecessorHash === null || (typeof record.predecessorHash === 'string' && /^[0-9a-f]{64}$/.test(record.predecessorHash)))) {
+        throw new Error('Evidence predecessorHash must be the canonical predecessor hash or null');
+      }
       const recordData = json(record, 'evidence record');
-      const recordDigest = crypto.createHash('sha256').update(recordData).digest('hex');
       await query(`INSERT INTO veil_runtime_evidence
         (job_id, sequence, record_digest, predecessor_digest, data) VALUES ($1,$2,$3,$4,$5::jsonb)`,
-        [id(jobId, 'job id'), record.sequence, recordDigest, record.predecessorDigest ?? null, recordData]);
-      return recordDigest;
+        [id(jobId, 'job id'), record.sequence, record.recordHash, record.predecessorHash, recordData]);
+      return record.recordHash;
     },
     async readEvidence(jobId, after = -1, limit = 100) {
       if (!Number.isSafeInteger(after) || after < -1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error('Invalid evidence page');

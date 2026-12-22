@@ -65,6 +65,33 @@ test('transaction rolls back all rows on a constraint failure', async t => {
   assert.equal(check.prepare('SELECT COUNT(*) AS n FROM orders').get().n, 0);
   check.close();
 });
+test('boolean binds succeed and wide selects fail closed on the Core result budget', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'veil-cap-sqlite-budget-'));
+  const file = path.join(dir, 'data.db');
+  const setup = new Database(file);
+  setup.exec('CREATE TABLE flags (id TEXT PRIMARY KEY, active INTEGER); CREATE TABLE wide (c01,c02,c03,c04,c05,c06,c07,c08,c09,c10,c11,c12,c13); CREATE TABLE narrow (id TEXT)');
+  const insertWide = setup.prepare('INSERT INTO wide VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  const insertNarrow = setup.prepare('INSERT INTO narrow VALUES (?)');
+  const fill = setup.transaction(() => {
+    for (let index = 0; index < 800; index++) insertWide.run(...Array.from({ length: 13 }, (_, column) => `r${index}c${column}`));
+    for (let index = 0; index < 1000; index++) insertNarrow.run(`n${index}`);
+  });
+  fill();
+  setup.close();
+  const provider = createSqliteProvider({ path: file, allowedTables: ['flags', 'wide', 'narrow'] });
+  const runtime = new OperatorRuntime({ state: 'isolated', authorizer: { async authorize() { return { decision: 'allow' }; } } });
+  runtime.use(createSqliteModule(provider));
+  t.after(async () => { await runtime.dispose(); provider.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  assert.deepEqual((await execute(runtime, 'sqlite.rows.insert', { table: 'flags', values: { id: 'a', active: true } })).result, { changes: 1 });
+  assert.deepEqual((await execute(runtime, 'sqlite.rows.select', { table: 'flags', limit: 1 })).result, { rows: [{ id: 'a', active: 1 }] });
+  const wide = await execute(runtime, 'sqlite.rows.select', { table: 'wide', limit: 800 });
+  assert.equal(wide.status, 'failed');
+  assert.match(wide.steps[0].error, /Core result budget/);
+  assert.equal(wide.steps[0].result, undefined);
+  const narrow = await execute(runtime, 'sqlite.rows.select', { table: 'narrow', limit: 1000 });
+  assert.equal(narrow.status, 'completed', narrow.steps[0].error);
+  assert.equal(narrow.result.rows.length, 1000);
+});
 test('every SQLite operation rejects a provider failure without publishing output', async () => {
   const cases = [
     ['sqlite.tables.list', 'listTables', {}],

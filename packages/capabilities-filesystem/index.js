@@ -31,6 +31,33 @@ function partsFor(root, input) {
   return parts;
 }
 
+function listPath(root, input) {
+  if (input === '.') return [];
+  return partsFor(root, input);
+}
+
+async function withListedDirectory(root, input, action) {
+  const parts = listPath(root, input);
+  const handles = [];
+  try {
+    let directory = await fsp.open(root, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | flags);
+    handles.push(directory);
+    if (await fsp.realpath(`/proc/self/fd/${directory.fd}`) !== root) throw new Error('Root changed');
+    for (const part of parts) {
+      const selected = `/proc/self/fd/${directory.fd}/${part}`;
+      const stat = await fsp.lstat(selected);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('Path contains a link or non-directory');
+      directory = await fsp.open(selected, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | flags);
+      handles.push(directory);
+    }
+    return await action(directory, handles);
+  } finally {
+    const results = await Promise.allSettled(handles.map(handle => handle.close()));
+    const rejected = results.find(result => result.status === 'rejected');
+    if (rejected) throw rejected.reason;
+  }
+}
+
 async function withParent(root, input, action) {
   const parts = partsFor(root, input);
   const handles = [];
@@ -152,23 +179,18 @@ function createFilesystemModule(config) {
           return { bytesCopied: bytes.length };
         });
       })),
-    capability('directory.list', 'List at most 1000 entries in a confined directory.', 'read',
+    capability('directory.list', 'List at most 1000 entries in a confined directory. Use path "." for the configured root.', 'read',
       schema({ path: filePath }, ['path']),
       schema({ entries: { type: 'array', maxItems: 1000, items: schema({ name: { type: 'string', minLength: 1 }, kind: { type: 'string', enum: ['file', 'directory', 'link', 'other'] } }, ['name', 'kind']) } }, ['entries']),
-      async (input, context) => withParent(root, input.path, async (selected, handles) => {
+      async (input, context) => withListedDirectory(root, input.path, async directory => {
         if (context?.signal?.aborted) throw new Error('Operation cancelled');
-        const before = await fsp.lstat(selected);
-        if (!before.isDirectory() || before.isSymbolicLink()) throw new Error('Only real directories can be listed');
-        const handle = await fsp.open(selected, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | flags);
-        handles.push(handle);
-        const actual = await handle.stat();
-        if (actual.dev !== before.dev || actual.ino !== before.ino) throw new Error('Directory identity changed');
-        const real = await fsp.realpath(`/proc/self/fd/${handle.fd}`);
+        const real = await fsp.realpath(`/proc/self/fd/${directory.fd}`);
         const relative = path.relative(root, real);
-        if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('Directory escaped configured root');
-        const directory = await fsp.opendir(`/proc/self/fd/${handle.fd}`);
+        if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) throw new Error('Directory escaped configured root');
+        if (input.path === '.' ? real !== root : !relative) throw new Error('Directory escaped configured root');
         const entries = [];
-        for await (const entry of directory) {
+        const listing = await fsp.opendir(`/proc/self/fd/${directory.fd}`);
+        for await (const entry of listing) {
           if (context?.signal?.aborted) throw new Error('Operation cancelled');
           if (entries.length === 1000) throw new Error('Directory entry limit exceeded');
           entries.push({ name: entry.name, kind: entry.isFile() ? 'file' : entry.isDirectory() ? 'directory' : entry.isSymbolicLink() ? 'link' : 'other' });
