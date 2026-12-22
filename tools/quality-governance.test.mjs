@@ -659,21 +659,31 @@ test('complete relevant repository parses and current individual sites classify 
     {
       path: 'packages/capabilities-mysql/index.js',
       kind: 'execute',
-      anchor: 'e34bb75d4a39faf90c341b5e23cfa17ed60c2e68727b8f3bf0761cc872d6faef',
+      anchor: '4e4045170628c49ae2c72b1ba5c1ab7c4071928a9ab292ecea2e7dc6c9a31e19',
       context: 'ecosystem-mysql-v1',
     },
     {
       path: 'packages/capabilities-oracle/index.js',
       kind: 'execute',
-      anchor: '35364dcfdfa3c5dbce7c0281326fd379d702b56fb32c0d12143b0ae1df1d7bf6',
+      anchor: '5880a1aefeace5b0476555dddc238388729e66de3651cefd7573273b26080b4c',
       context: 'ecosystem-oracle-provider-v1',
     },
     {
       path: 'packages/capabilities-oracle/test/oracle.test.js',
       kind: 'execute',
-      anchor: 'beb04788a6c97b467c31fdb9e743ab6026dbc6ca956ee4d64685727e0ae0c6b0',
+      anchor: '05e023bc8c8929d3c233d58978fc1c1efbca3f334771cb9aef58ac1115611e2d',
       context: 'ecosystem-oracle-fixture-v1',
     },
+    ...[
+      '94b14743d1a3fcb073c99dc8ca1a408c9aa7254a46476f6c52a6f2426fcfb5e6',
+      'cfc258ac0f5a20c184ac0cb6f18229d42815d89dd4e62ce944cc9beb7a3eb863',
+      '0cc2e1f348dc1310c246da1f23bb32fd4c24d21802af1a646ee40155b34a96d5',
+      '00212d1e4897b56b402756596fcb8a112a7d1a2815133586cea32a6b587d1363',
+      '33d319962c6956d8dc979c114031798830fb4a6132d77ca68cddd4b9ce7f66cd',
+      '10fb9008d1a1107995bb3230a0a525f627a21e7ceef8ab45373109d029b95a3e',
+      'bbe8810c194b603f84b4ae867a1b8c18a899ee49a93529ff857bc1c9af453424',
+      'd8ff1b38219475eb2504c150c267ece931078040c32977574d0a650b9ade7be8',
+    ].map((anchor) => ({ path: 'packages/capabilities-oracle/test/oracle.test.js', kind: 'execute', anchor, context: 'ecosystem-oracle-fixture-v1' })),
   ];
   const core = approved.filter((site) => site.context === 'core-v1-hardening');
   assert.deepEqual(core.map(key).sort(), expectedCore.map(key).sort());
@@ -683,7 +693,7 @@ test('complete relevant repository parses and current individual sites classify 
   expectedEcosystem.map(({ path, anchor, kind, context }) => `${path}:${anchor}:${kind}:${context}`).sort());
   assert.deepEqual(report.findings.map(key).sort(), [...sites, ...approved].map(key).sort());
   assert.equal(sites.length, 21);
-  assert.equal(approved.length, 29);
+  assert.equal(approved.length, 37);
   assert.equal(approved.filter((site) => site.context === 'ui-showcase-2026-11-13').length, 12);
   assert.ok(![...sites, ...approved].some((site) => site.path.startsWith('src/api/routes/')));
   assert.equal(sites.filter((site) => site.classification === 'LEGACY_BYPASS').length, 0);
@@ -700,8 +710,8 @@ test('complete relevant repository parses and current individual sites classify 
     beforeRaw: file => readFileSync(join(root, file)),
     afterRaw: file => readFileSync(join(root, file)), candidateRoot: root });
   assert.equal(current.status, 0, current.output);
-  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 29);
-  console.log(`Parser compatibility: ${report.files} files; 21 legacy, fourteen Core and twelve UI sites; Node ${process.versions.node}.`);
+  assert.equal((current.output.match(/APPROVED VEIL-GOV-001/g) ?? []).length, 37);
+  console.log(`Parser compatibility: ${report.files} files; 21 legacy, fourteen Core, eleven ecosystem and twelve UI sites; Node ${process.versions.node}.`);
 });
 
 for (const source of [
