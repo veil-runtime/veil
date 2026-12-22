@@ -66,6 +66,14 @@ class ReleaseGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'shared layout'):
             release.content_checks(read, '1.0.0')
 
+    def test_unknown_and_unpublished_candidate_versions_fail_closed(self):
+        with patch.object(release.json, 'loads', return_value={'version': '1.2.0'}):
+            with self.assertRaisesRegex(ValueError, 'Unsupported website release version'):
+                release.version()
+        with patch.object(release.json, 'loads', return_value={'version': '9.9.9'}):
+            with self.assertRaisesRegex(ValueError, 'Unsupported website release version'):
+                release.version()
+
     def test_smoke_retry_is_bounded(self):
         with patch.object(release, 'fetch', side_effect=OSError('delivery failed')) as fetch, patch.object(release.time, 'sleep'):
             with self.assertRaises(OSError):
