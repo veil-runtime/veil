@@ -3,8 +3,10 @@
 Conditional Linux-first process profile for selected execution work. The host
 supplies a fixed absolute executable and arguments; the provider uses no shell,
 projects an explicit environment, bounds one JSON IPC message in each
-direction, applies OS `prlimit` ceilings, and kills the child on cancellation,
-timeout, malformed IPC or output overflow.
+direction, applies OS `prlimit` ceilings, and kills the isolated process group
+on cancellation, timeout, malformed IPC or output overflow. Default
+`prlimit --nproc` is a per-UID task limit on Linux, not a per-process-tree
+limit.
 
 The supported filesystem profile is the selected working directory and the
 default network profile is explicitly `host` (no network-confinement claim).

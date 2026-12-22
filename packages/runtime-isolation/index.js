@@ -56,10 +56,14 @@ function createIsolationProvider(options) {
       if (Buffer.byteLength(body) > maxMessageBytes) throw new Error('Isolation input exceeds message limit');
       const signal = options.signal;
       if (signal?.aborted) throw new Error('Isolation execution cancelled');
-      const child = spawn(spawnCommand, spawnArgs, { cwd, env: environment, shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
+      const child = spawn(spawnCommand, spawnArgs, { cwd, env: environment, shell: false, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
       let output = Buffer.alloc(0); let stderr = Buffer.alloc(0); let timer;
       let settled = false;
-      const stop = () => { if (!settled) child.kill('SIGKILL'); };
+      const stop = () => {
+        if (settled || !child.pid) return;
+        try { process.kill(-child.pid, 'SIGKILL'); }
+        catch { try { child.kill('SIGKILL'); } catch {} }
+      };
       const cancel = () => { stop(); };
       signal?.addEventListener('abort', cancel, { once: true });
       const result = await new Promise((resolve, reject) => {
@@ -81,7 +85,8 @@ function createIsolationProvider(options) {
         child.stdin.on('error', () => reject(new Error('Isolation IPC failed')));
         child.stdin.end(`${body}\n`);
       }).finally(() => {
-        settled = true; clearTimeout(timer); signal?.removeEventListener('abort', cancel); if (!child.killed) child.kill('SIGKILL');
+        settled = true; clearTimeout(timer); signal?.removeEventListener('abort', cancel);
+        if (child.pid) { try { process.kill(-child.pid, 'SIGKILL'); } catch { if (!child.killed) child.kill('SIGKILL'); } }
       });
       return result;
     },
