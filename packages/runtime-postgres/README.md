@@ -13,6 +13,12 @@ record. Recovery records report state and never replay an uncertain external
 effect. Credentials and connection details remain host-owned and are not
 serialized into records.
 
+Evidence index columns `record_digest` and `predecessor_digest` store the
+canonical chain `recordHash` and `predecessorHash`. They are not JSON storage
+digests. `appendEvidence` requires those canonical hashes and returns
+`recordHash`. This is a breaking persistence contract for callers that
+previously omitted chain hashes.
+
 `createPostgresApprovalStore` adapts these operations to
 `@veil-runtime/runtime-approvals`. Multiple approval managers can share the
 provider; consumption remains atomic at the database boundary. Approval

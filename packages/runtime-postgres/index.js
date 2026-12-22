@@ -1,7 +1,5 @@
 'use strict';
 
-const crypto = require('node:crypto');
-
 function requiredText(value, name, max = 256) {
   if (typeof value !== 'string' || !value || value.length > max) throw new Error(`Invalid PostgreSQL ${name}`);
   return value;
@@ -128,12 +126,17 @@ function createPostgresPersistence(options) {
     },
     async appendEvidence(jobId, record) {
       if (!record || typeof record !== 'object' || !Number.isSafeInteger(record.sequence) || record.sequence < 0) throw new Error('Invalid evidence sequence');
+      if (typeof record.recordHash !== 'string' || !/^[0-9a-f]{64}$/.test(record.recordHash)) {
+        throw new Error('Evidence recordHash must be the canonical chain hash');
+      }
+      if (!(record.predecessorHash === null || (typeof record.predecessorHash === 'string' && /^[0-9a-f]{64}$/.test(record.predecessorHash)))) {
+        throw new Error('Evidence predecessorHash must be the canonical predecessor hash or null');
+      }
       const recordData = json(record, 'evidence record');
-      const recordDigest = crypto.createHash('sha256').update(recordData).digest('hex');
       await query(`INSERT INTO veil_runtime_evidence
         (job_id, sequence, record_digest, predecessor_digest, data) VALUES ($1,$2,$3,$4,$5::jsonb)`,
-        [id(jobId, 'job id'), record.sequence, recordDigest, record.predecessorDigest ?? null, recordData]);
-      return recordDigest;
+        [id(jobId, 'job id'), record.sequence, record.recordHash, record.predecessorHash, recordData]);
+      return record.recordHash;
     },
     async readEvidence(jobId, after = -1, limit = 100) {
       if (!Number.isSafeInteger(after) || after < -1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 1000) throw new Error('Invalid evidence page');
