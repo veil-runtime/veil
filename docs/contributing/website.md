@@ -101,7 +101,7 @@ the independent Core/UI/Emergence workstreams.
 
 ## Release switch and local review
 
-`docs/_data/core.json` identifies the documented Core version, now `1.1.0`.
+`docs/_data/core.json` identifies the documented Core version, now `1.2.0`.
 The shared `core-status.md` include tells readers to check npm availability;
 the v1 onboarding guide includes both a version-pinned npm command and local
 artifact evaluation. Publication status must be verified independently.
@@ -109,14 +109,14 @@ No duplicate learning pages are maintained. Historical release evidence remains
 unchanged; the original v1 candidate notes are preserved under `docs/release/`.
 
 The Pages build runs source verification, then `verify-core-release.py publication`.
-When the version is 1.1.0, this fetches the exact npm version and tarball from the
+When the version is 1.2.0, this fetches the exact npm version and tarball from the
 public registry and requires the qualified SHA-256. Missing publication, registry
 failure or a hash mismatch fails the build before upload or deployment. It does
 not require the mutable npm latest tag. Explicit installation pins the artifact.
 Jekyll is followed by local-link and rendered-release validation before upload.
 Tool changes trigger the same workflow. Historical Task 18–37 records retain
-their original digests. The active v1.1.0 gate uses SHA-256
-`fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
+their original digests. The active v1.2.0 gate uses SHA-256
+`b934af59f95af2ba1e9c4a201d931e8afc4088f017f9446b6348ba2bc4ed9b79`.
 
 The repository cannot inspect or change GitHub environment settings. Before a
 real launch, configure the `github-pages` environment with deployment branches
@@ -140,16 +140,16 @@ approved truthful revision if necessary. Do not blindly retry publication.
 
 ## Publication-day order
 
-1. Record the approved v1.1.0 source commit and artifact SHA-256. Run
-   `npm run check`, `npm run quality -- --base 28e779ecf80a259c05a8c7e946d739db2f632e82`,
+1. Record the approved v1.2.0 source commit and artifact SHA-256. Run
+   `npm run check`, `npm run quality -- --base d32a3504be99076d021071edb47b15310552c0e3`,
    source checks, Jekyll and rendered release-state checks on that commit.
-2. Merge the reviewed release PR. The main-push Pages workflow will reject
-   deployment until npm v1.1.0 exists with the exact qualified bytes; a failed
-   prepublication Pages run is expected and must be rerun after publication.
+2. Merge the reviewed release PR. The main-push Pages workflow rejects
+   deployment if npm v1.2.0 is missing or its bytes differ from the qualified
+   artifact.
 3. The authorized maintainer publishes the exact qualified tarball to npm with
    public access. Do not repack after source changes.
-4. Fetch `@veil-runtime/core@1.1.0` metadata and registry bytes independently;
-   require SHA-256 `fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
+4. Fetch `@veil-runtime/core@1.2.0` metadata and registry bytes independently;
+   require SHA-256 `b934af59f95af2ba1e9c4a201d931e8afc4088f017f9446b6348ba2bc4ed9b79`.
    Install that artifact in a clean consumer and repeat ESM/CommonJS, SQLite
    reopen and production-audit checks. Check the intended dist-tags separately.
 5. Run `python3 tools/verify-core-release.py publication`, then rerun the Pages

@@ -3,10 +3,12 @@ title: Releases
 ---
 # Releases
 
-Current published releases are **Core {{ site.data.core.version }}** and **UI 0.5.0 (Developer Preview)**.
-See their separate [Core](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }})
-and [UI](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0)
-package records. The preparation notes below are historical; they do not describe
+Current published packages include **Core {{ site.data.core.version }}**, the 19
+v1.2 capability packages at 0.1.0, and **UI 0.5.0 (Developer Preview)**. See
+the [Core npm package](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }})
+and [UI package](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0).
+The eight v1.2 runtime packages and the coordinated GitHub Release remain
+pending. The preparation notes below are historical; they do not describe
 current publication status.
 
 ## Core v1.0.0 publication

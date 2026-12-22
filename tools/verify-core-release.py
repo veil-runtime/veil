@@ -13,9 +13,9 @@ import time
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
-# Conditional on PR #123 being merged and the final registry tarball remaining
-# byte-identical to the reviewed candidate.
-SHA256 = 'fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9'
+# The published Core 1.2.0 tarball must remain byte-identical to the reviewed
+# release artifact used by the website gate.
+SHA256 = 'b934af59f95af2ba1e9c4a201d931e8afc4088f017f9446b6348ba2bc4ed9b79'
 ROUTES = {'index.html': 'Intelligence can propose',
           'developer.html': 'Veil developer documentation',
           'getting-started/installation.html': 'Installation',
@@ -25,7 +25,7 @@ ROUTES = {'index.html': 'Intelligence can propose',
 
 def version():
     value = json.loads((ROOT / 'docs/_data/core.json').read_text())['version']
-    if value not in ('0.6.0', '1.0.0', '1.1.0'):
+    if value not in ('0.6.0', '1.0.0', '1.1.0', '1.2.0'):
         raise ValueError('Unsupported website release version')
     return value
 
@@ -41,7 +41,7 @@ def fetch(url):
 
 
 def publication(current):
-    if current not in ('1.0.0', '1.1.0'):
+    if current not in ('1.0.0', '1.1.0', '1.2.0'):
         print('PASS: v1 switch remains off; published Core 0.6.0 instructions retained')
         return
     metadata = json.loads(fetch(f'https://registry.npmjs.org/@veil-runtime%2fcore/{current}'))
@@ -68,7 +68,7 @@ def content_checks(read, current):
                         else f'npm install @veil-runtime/core@{current}')
             if expected not in text:
                 raise ValueError(f'{route}: release state/install command mismatch')
-        if route != 'index.html' and current != '1.1.0' and f'Published Core release: v{current}' not in text:
+        if route != 'index.html' and f'Core version: v{current}' not in text and f'Core v{current} is published' not in text:
             raise ValueError(f'{route}: shared layout release mismatch')
         if current == '0.6.0' and 'npm install @veil-runtime/core@1.0.0' in text:
             raise ValueError(f'{route}: prelaunch output contains a v1 npm install command')

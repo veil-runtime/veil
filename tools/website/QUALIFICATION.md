@@ -56,15 +56,15 @@ outside the sandbox for local sockets/subprocesses.
 ## Trace provenance
 
 Source: `examples/website/onboarding.mjs`, copied exactly to the static source
-link `docs/assets/core/onboarding.mjs`. Core 1.1.0 via the public package root.
+link `docs/assets/core/onboarding.mjs`. Core 1.2.0 via the public package root.
 The sample business providers use in-memory data, not real customer systems.
 A barrier proves both checks entered before either returned. Assertions require
 two check entries and a completed Job. The browser projects recorded events; it
 cannot execute a plan or call providers. IDs/timestamps are omitted, with observed
 order explicitly distinguished from a scheduling guarantee.
 
-- Source SHA-256: `68d4733f6cad726099b653e6ecba8c13067ec7c041d3545ecf78c9257d9fa75f`.
-- Trace SHA-256: `4a7bc868cebf05f36fe77e1226e779d0e898463992c4658e5cf5fa7bb18fc208`.
+- Source SHA-256: `630df4e4be8a852582634f34210c33b415f529d90ffcdb583eded8907cdd3627`.
+- Trace SHA-256: `2821dd7e1370b0bac320bcb7eb92dda101a94e615880aaa452198bf9f0855f02`.
 
 ## Claim review evidence
 

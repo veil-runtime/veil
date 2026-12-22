@@ -12,7 +12,7 @@ try {
   const response = await fetch(host.dataset.trace);
   if (!response.ok) throw new Error('Trace unavailable');
   const trace = await response.json();
-  if (trace.coreVersion !== '1.1.0' || !Array.isArray(trace.events) || trace.events.length > 200 ||
+  if (trace.coreVersion !== '1.2.0' || !Array.isArray(trace.events) || trace.events.length > 200 ||
       !trace.events.every(event => typeof event.type === 'string' &&
         (event.stepId === undefined || ['identity', 'eligibility', 'summary'].includes(event.stepId)))) {
     throw new Error('Unsupported trace');

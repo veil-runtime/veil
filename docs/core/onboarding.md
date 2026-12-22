@@ -15,7 +15,7 @@ The two checks can overlap under a host concurrency bound. The summary depends o
 
 ## Watch a real Core trace
 
-The [execution demonstration](execution.html) records two simulated business checks and a dependent summary running through Core 1.1.0. It creates no real account and contacts no external service.
+The [execution demonstration](execution.html) records two simulated business checks and a dependent summary running through Core 1.2.0. It creates no real account and contacts no external service.
 
 ## Adapt the pattern
 
