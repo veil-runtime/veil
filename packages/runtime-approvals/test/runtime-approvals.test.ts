@@ -34,4 +34,24 @@ test('approval rejects mismatches, expiry, revocation and concurrent replay', as
   const second = await manager.issue(input());
   const attempts = await Promise.allSettled([1, 2].map(() => manager.consume({ approvalId: second.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' })));
   assert.equal(attempts.filter(item => item.status === 'fulfilled').length, 1);
+  const expiring = await manager.issue({ ...input(), expiresAt: new Date(Date.now() + 40).toISOString() });
+  await new Promise(resolve => setTimeout(resolve, 60));
+  await assert.rejects(() => manager.consume({ approvalId: expiring.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' }), /not usable/);
+});
+
+test('approval consumption rechecks expiry after policy evaluation', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let holdConsume = false;
+  const policy = { policyDigest: 'policy-1', async evaluate() {
+    if (holdConsume) await gate;
+    return { decision: 'allow', policyDigest: 'policy-1' };
+  } };
+  const manager = createApprovalManager({ store: createMemoryApprovalStore(), policy, async authorizeApprover() { return { decision: 'allow' }; } });
+  const approval = await manager.issue({ ...input(), expiresAt: new Date(Date.now() + 50).toISOString() });
+  holdConsume = true;
+  const pending = manager.consume({ approvalId: approval.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' });
+  await new Promise(resolve => setTimeout(resolve, 80));
+  release();
+  await assert.rejects(() => pending, /not usable/);
 });

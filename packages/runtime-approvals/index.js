@@ -22,6 +22,15 @@ function createMemoryApprovalStore() {
     async create(record) { if (approvals.has(record.approvalId)) throw new Error('Approval already exists'); approvals.set(record.approvalId, { ...record }); return record; },
     async get(approvalId) { const item = approvals.get(approvalId); return item && { ...item }; },
     async update(record) { if (!approvals.has(record.approvalId)) throw new Error('Approval not found'); approvals.set(record.approvalId, { ...record }); return record; },
+    async consume(input) {
+      const item = approvals.get(input.approvalId);
+      if (!item || item.state !== 'usable' || Date.parse(item.expiresAt) <= Date.now()) return undefined;
+      if (item.operationDigest !== input.operationDigest || item.callerSubject !== input.callerSubject ||
+          item.policyDigest !== input.policyDigest) return undefined;
+      const consumed = { ...item, state: 'consumed', consumedAt: new Date().toISOString() };
+      approvals.set(input.approvalId, consumed);
+      return { ...consumed };
+    },
     async list() { return [...approvals.values()].map(item => ({ ...item })); },
   });
 }
@@ -82,9 +91,11 @@ function createApprovalManager(options) {
         try { current = await options.policy.evaluate({ approval: record, caller: targetCaller, job: { id: record.jobId, stepId: record.stepId }, capability: { name: record.capability, risk: record.risk } }); }
         catch { throw new Error('Current policy unavailable'); }
         if (!current || current.decision !== 'allow' || current.policyDigest !== record.policyDigest) throw new Error('Approval is not authorized by current policy');
+        const latest = await options.store.get(approvalId);
+        if (!latest || latest.state !== 'usable' || Date.parse(latest.expiresAt) <= Date.now()) throw new Error('Approval is not usable');
         const consumed = typeof options.store.consume === 'function'
-          ? await options.store.consume({ approvalId, operationDigest: record.operationDigest, callerSubject: record.callerSubject, policyDigest: record.policyDigest })
-          : await options.store.update({ ...record, state: 'consumed', consumedAt: new Date().toISOString() });
+          ? await options.store.consume({ approvalId, operationDigest: latest.operationDigest, callerSubject: latest.callerSubject, policyDigest: latest.policyDigest })
+          : await options.store.update({ ...latest, state: 'consumed', consumedAt: new Date().toISOString() });
         if (!consumed) throw new Error('Approval is not usable');
         return Object.freeze({ approvalId, jobId: record.jobId, stepId: record.stepId, operationDigest: record.operationDigest, policyDigest: record.policyDigest, consumedAt: consumed.consumedAt ?? new Date().toISOString() });
       });

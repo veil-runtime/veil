@@ -105,12 +105,16 @@ function createPostgresPersistence(options) {
       const result = await withClient(async client => {
         await client.query('BEGIN');
         try {
+          // Acquire the row lock before evaluating wall-clock expiry. A waiting
+          // UPDATE can otherwise keep a timestamp sampled before the wait.
+          await client.query('SELECT approval_id FROM veil_runtime_approvals WHERE approval_id = $1 FOR UPDATE',
+            [id(approvalId, 'approval id')]);
           const consumed = await client.query(`UPDATE veil_runtime_approvals
             SET state = 'consumed',
                 data = jsonb_set(jsonb_set(data, '{state}', '"consumed"'::jsonb, true),
-                  '{consumedAt}', to_jsonb(CURRENT_TIMESTAMP::text), true)
+                  '{consumedAt}', to_jsonb(clock_timestamp()::text), true)
             WHERE approval_id = $1 AND operation_digest = $2 AND caller_subject = $3 AND policy_digest = $4
-              AND state = 'usable' AND expires_at::timestamptz > CURRENT_TIMESTAMP
+              AND state = 'usable' AND expires_at::timestamptz > clock_timestamp()
             RETURNING data`, [id(approvalId, 'approval id'), requiredText(operationDigest, 'operation digest'),
               requiredText(callerSubject, 'caller subject'), requiredText(policyDigest, 'policy digest')]);
           await client.query('COMMIT');
