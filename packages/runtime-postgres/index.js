@@ -91,10 +91,13 @@ function createPostgresPersistence(options) {
       const values = [approvalId, requiredText(approval.operationDigest, 'operation digest'), id(approval.jobId, 'job id'),
         requiredText(approval.callerSubject, 'caller subject'), requiredText(approval.policyDigest, 'policy digest'),
         expiry(approval.expiresAt), state, json(approval, 'approval')];
-      await query(`INSERT INTO veil_runtime_approvals
+      const written = await query(`INSERT INTO veil_runtime_approvals
         (approval_id, operation_digest, job_id, caller_subject, policy_digest, expires_at, state, data)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)
-        ON CONFLICT (approval_id) DO UPDATE SET data = EXCLUDED.data, state = EXCLUDED.state`, values);
+        ON CONFLICT (approval_id) DO UPDATE SET data = EXCLUDED.data, state = EXCLUDED.state
+        WHERE veil_runtime_approvals.state = 'usable'
+        RETURNING approval_id`, values);
+      if (written.rowCount !== 1) throw new Error('Approval is not usable');
     },
     async getApproval(approvalId) {
       const result = await query(`SELECT jsonb_set(data, '{state}', to_jsonb(state), true) AS data

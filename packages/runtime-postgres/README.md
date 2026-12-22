@@ -15,6 +15,8 @@ serialized into records.
 
 `createPostgresApprovalStore` adapts these operations to
 `@veil-runtime/runtime-approvals`. Multiple approval managers can share the
-provider; consumption remains atomic at the database boundary. PostgreSQL
+provider; consumption remains atomic at the database boundary. Approval
+updates cannot rewrite a terminal `consumed`, `revoked`, `superseded`,
+`expired` or `invalidated` record. PostgreSQL
 version, role privileges, TLS and deployment profile remain host qualification
 responsibilities.

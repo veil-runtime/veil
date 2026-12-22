@@ -55,3 +55,13 @@ test('approval consumption rechecks expiry after policy evaluation', async () =>
   release();
   await assert.rejects(() => pending, /not usable/);
 });
+
+test('consumed approvals cannot be rewritten by a later revoke', async () => {
+  const store = createMemoryApprovalStore();
+  const manager = createApprovalManager({ store, policy: { async evaluate() { return { decision: 'allow', policyDigest: 'policy-1' }; } },
+    async authorizeApprover() { return { decision: 'allow' }; } });
+  const approval = await manager.issue(input());
+  await manager.consume({ approvalId: approval.approvalId, caller: { subject: 'caller' }, jobId: 'job', stepId: 'step', operationDigest: 'operation', policyDigest: 'policy-1' });
+  await assert.rejects(() => manager.revoke(approval.approvalId, { subject: 'revoker' }), /not usable/);
+  assert.equal((await store.get(approval.approvalId)).state, 'consumed');
+});

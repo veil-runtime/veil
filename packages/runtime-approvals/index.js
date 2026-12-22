@@ -21,7 +21,13 @@ function createMemoryApprovalStore() {
   return Object.freeze({
     async create(record) { if (approvals.has(record.approvalId)) throw new Error('Approval already exists'); approvals.set(record.approvalId, { ...record }); return record; },
     async get(approvalId) { const item = approvals.get(approvalId); return item && { ...item }; },
-    async update(record) { if (!approvals.has(record.approvalId)) throw new Error('Approval not found'); approvals.set(record.approvalId, { ...record }); return record; },
+    async update(record) {
+      const current = approvals.get(record.approvalId);
+      if (!current) throw new Error('Approval not found');
+      if (current.state !== 'usable') throw new Error('Approval is not usable');
+      approvals.set(record.approvalId, { ...record });
+      return record;
+    },
     async consume(input) {
       const item = approvals.get(input.approvalId);
       if (!item || item.state !== 'usable' || Date.parse(item.expiresAt) <= Date.now()) return undefined;
