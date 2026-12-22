@@ -5,7 +5,7 @@ description: Step through authentic Veil Core lifecycle observations from a repr
 ---
 # From a plan to an outcome
 
-This is a **recorded Core 1.1.0 execution**, using simulated business checks. The browser displays recorded events; it does not execute Core. Two independent checks enter before either returns, then a dependent summary runs. The host sets `maxConcurrentSteps: 2`.
+This is a **recorded Core 1.2.0 execution**, using simulated business checks. The browser displays recorded events; it does not execute Core. Two independent checks enter before either returns, then a dependent summary runs. The host sets `maxConcurrentSteps: 2`.
 
 {% include core-dag.html %}
 

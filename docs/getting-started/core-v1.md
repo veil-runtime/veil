@@ -26,30 +26,28 @@ Use Linux x64 with Node 24.18.1 for the qualified platform.
 mkdir veil-v1-demo
 cd veil-v1-demo
 npm init -y
-npm install @veil-runtime/core@1.1.0
+npm install @veil-runtime/core@1.2.0
 npm ls @veil-runtime/core --depth=0
 ```
 
-The installed package must be 1.1.0. Native dependencies may require build tools.
+The installed package must be 1.2.0. Native dependencies may require build tools.
 
 ### Local qualified artifact evaluation
 
-Obtain the maintainer-qualified `veil-runtime-core-1.1.0.tgz` locally. Verify it
-before installation; this is a local candidate, not evidence of publication.
+Obtain the published `veil-runtime-core-1.2.0.tgz` locally if you need a
+reproducible artifact. Verify it before installation.
 
 ```bash
-sha256sum /absolute/path/veil-runtime-core-1.1.0.tgz
+sha256sum /absolute/path/veil-runtime-core-1.2.0.tgz
 mkdir veil-v1-demo
 cd veil-v1-demo
 npm init -y
-npm install /absolute/path/veil-runtime-core-1.1.0.tgz
+npm install /absolute/path/veil-runtime-core-1.2.0.tgz
 npm ls @veil-runtime/core --depth=0
 ```
 
-Expected SHA-256: `fd491bedc103e16a8cdbe35eadee5acf568090907a36cb174482c56bc058abd9`.
-This digest is conditional on the candidate remaining byte-identical through
-publication; it is not evidence of npm publication. Native dependencies may need
-build tools and registry access.
+Expected SHA-256: `b934af59f95af2ba1e9c4a201d931e8afc4088f017f9446b6348ba2bc4ed9b79`.
+Native dependencies may need build tools and registry access.
 
 
 ## 3. Register a capability and execute plans

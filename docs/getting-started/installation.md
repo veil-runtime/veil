@@ -11,8 +11,9 @@ npm install @veil-runtime/core@{{ site.data.core.version }}
 npm ls @veil-runtime/core --depth=0
 ```
 
-See the [npm package](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}) and
-[GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}).
+See the [npm package](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}).
+The coordinated v1.2 GitHub Release will be linked here after the eight runtime
+packages pass the registry gate.
 
 The Core execution platform is **Linux x64**. Core v1 qualification uses Node **24.18.1**; the engine range does not qualify every Node release.
 Windows and macOS filesystem-security CI passed, but full native runtime
@@ -20,7 +21,8 @@ qualification remains outstanding.
 
 ## Build the published source locally
 
-For source-server development or a local build, use the permanent **`v{{ site.data.core.version }}` tag**:
+For source-server development or a local build, use the verified `main` source
+commit until the coordinated **`v{{ site.data.core.version }}` tag** exists:
 
 ```bash
 git clone --branch v{{ site.data.core.version }} https://github.com/veil-runtime/veil.git veil-core

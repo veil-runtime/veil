@@ -5,12 +5,12 @@ description: Independent Veil tools for governed execution and interface composi
 ---
 # Veil ecosystem
 
-The [combined v1.2 source candidate](getting-started/v1.2-candidate.html)
+The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
 adds independently packaged document, spreadsheet, PDF, archive, database and
 external-system capabilities plus optional policy, approval, evidence,
 persistence, service and signing adapters. The matrix distinguishes qualified
-profiles from unverified providers. The published Core and UI status below
-remains unchanged until authorized publication.
+profiles from unverified providers. Core 1.2.0 and the 19 capability packages
+are public; the eight runtime packages remain pending.
 
 Veil is a growing set of independent developer tools. **Core** governs execution of application-defined work. **UI** composes interfaces from bounded definitions and host-controlled actions. An application may use either package alone or connect them in its own integration.
 
@@ -47,4 +47,4 @@ UI's interface definition is bounded data. Its controller validates definitions,
 - **Core:** [install the published package](getting-started/installation.html) and [run a complete plan](getting-started/five-minutes.html).
 - **UI:** [install the published Developer Preview and run an example](ui.html#install-and-run). The neutral interface engine and DOM adapter do not require Core.
 
-Published Core {{ site.data.core.version }} adds cooperative cancellation, optional deadlines and bounded admission and execution capacity. Cancellation does not guarantee that external work stops or rolls back. See the [Core release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}). Future components have no committed release dates or integration contract.
+Published Core {{ site.data.core.version }} adds cooperative cancellation, optional deadlines and bounded admission and execution capacity. Cancellation does not guarantee that external work stops or rolls back. See the [Core release status](release/v1.2.0.html). Future components have no committed release dates or integration contract.

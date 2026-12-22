@@ -70,7 +70,7 @@ are not published Core features.
 Core supports dependency-aware graphs with host-bounded parallel steps. It does
 not provide identity management, compliance certification, security-enforced tenant
 isolation, forced external termination, retries or exactly-once effects.
-Read the [v{{ site.data.core.version }} release notes](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}) and
+Read the [v{{ site.data.core.version }} release status](../release/v1.2.0.html) and
 [trust boundaries](../architecture/trust-boundaries.html) with your technical owner.
 
 ## Continue with a technical evaluation

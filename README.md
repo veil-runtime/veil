@@ -19,9 +19,9 @@ Planners reason. Strategies orchestrate. Routers select strategies. Capabilities
 
 Requires Node.js 24+.
 
-    npm install @veil-runtime/core@1.1.0
+    npm install @veil-runtime/core@1.2.0
 
-This installs the current published package; see [installation](docs/getting-started/installation.md). The combined v1.2 candidate is available from this repository's `develop` branch, not yet from npm.
+This installs the current published Core package; see [installation](docs/getting-started/installation.md). Core 1.2.0 and all 19 capability packages at 0.1.0 are public on npm. The eight runtime packages remain pending maintainer publication, so the coordinated v1.2 release is not complete yet.
 
 The package version is independent of capability versions such as `1.0.0`
 and ExecutionPlan formats `1.0` and `2.0`.
@@ -50,11 +50,11 @@ The default authorizer permits reads and denies write/destructive capabilities. 
 
 ## Status and roadmap
 
-Core v1.1.0 release documentation is [here](docs/release/v1.1.0.md); check [npm](https://www.npmjs.com/package/@veil-runtime/core/v/1.1.0) for publication and verify registry bytes before installation. The prior v1.0.0 [release notes](docs/getting-started/v1.0.0.md) remain available. ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
+Core v1.2.0 release documentation is [here](docs/release/v1.2.0.md); check [npm](https://www.npmjs.com/package/@veil-runtime/core/v/1.2.0) and verify registry bytes before installation. The prior v1.1.0 [release notes](docs/release/v1.1.0.md) remain available. ExecutionPlan V1 remains the default; [V2](docs/reference/execution-plan-v2.md) requires host opt-in. Core contains no UI, Emergence, Caretaker or autonomous repository-task runner.
 
-The combined [v1.2 candidate guide](docs/getting-started/v1.2-candidate.md) covers the expanded capability packages, runtime foundations, qualified profiles and limitations. It describes source on `develop`; it is not a published release claim.
+The combined [v1.2 release-status guide](docs/getting-started/v1.2-candidate.md) covers the expanded capability packages, runtime foundations, qualified profiles and limitations. Core and capabilities are public; runtime packages remain pending, so the coordinated release claim is intentionally incomplete.
 
-The fully qualified execution platform for Core v1.1.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
+The fully qualified execution platform for Core v1.2.0 is Linux x64 with Node 24.18.1. The package declares Node >=24, but other Node 24+ versions are not fully qualified. macOS and Windows passed filesystem-security CI, but full native runtime qualification remains outstanding. See the release notes for limits.
 
 The source-tree development server supports an experimental, opt-in [bounded local planner](docs/guides/local-planning.md). It proposes plans through existing admission and authorization. Its implementation and built-in capabilities are internal source-server infrastructure, not additional npm exports. Models never grant authority. Core supports cooperative cancellation, optional deadlines, dependency-aware execution graphs with trusted host concurrency bounds, isolated SQLite checkpoints, recovery reconciliation, and host-scoped idempotency reservation. It does not guarantee external rollback, hostile-code isolation, automatic retries or exactly-once external effects.
 

@@ -12,9 +12,9 @@ are unqualified.
 ## 1. Check the published release
 
 Use [Core v{{ site.data.core.version }} on npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}).
-The [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }})
-records the published scope. See [installation](installation.html) for prerequisites
-and optional source builds from the permanent `v{{ site.data.core.version }}` tag.
+The coordinated v1.2 GitHub Release is pending the eight runtime package
+publications. See [installation](installation.html) for prerequisites and
+optional source builds from the verified `main` source commit.
 
 ## 2. Install in a small consumer project
 

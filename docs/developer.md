@@ -8,16 +8,17 @@ Start with the [visual Core overview](core/overview.html), explore the [capabili
 
 Veil Core is a governed, capability-driven execution runtime. It separates deciding what should happen from performing it. A human, application, deterministic program, or planner can produce an ExecutionPlan; Core validates and executes that plan through registered capabilities. Veil UI independently composes bounded interfaces and emits host-controlled events.
 
-The [combined v1.2 source candidate](getting-started/v1.2-candidate.html)
+The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
 adds document, spreadsheet, PDF, archive, database and external-system
 capabilities, alongside optional policy, approval, evidence, signing,
-persistence and service packages. Its matrix names qualified profiles and
-limits; the published Core onboarding below remains pinned to the verified
-registry release.
+persistence and service packages. Core 1.2.0 and the 19 capability packages are
+published; the eight runtime packages remain pending. Its matrix names
+qualified profiles and limits; the published Core onboarding below remains
+pinned to the verified registry release.
 
 ## Published products
 
-**Core {{ site.data.core.version }}** is on [npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}), with a [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v{{ site.data.core.version }}). **UI 0.5.0 (Developer Preview)** is on [npm](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0). Read the [UI guide](ui.html) for its independent interface APIs. Core needs no model or UI;
+**Core {{ site.data.core.version }}** is on [npm](https://www.npmjs.com/package/@veil-runtime/core/v/{{ site.data.core.version }}). The coordinated v1.2 GitHub Release remains pending the eight runtime package publications. **UI 0.5.0 (Developer Preview)** is on [npm](https://www.npmjs.com/package/@veil-runtime/ui/v/0.5.0). Read the [UI guide](ui.html) for its independent interface APIs. Core needs no model or UI;
 [local planning](guides/local-planning.html) is optional source-server infrastructure.
 Emergence and autonomous repository-task applications are separate components.
 Linux is the qualified execution platform; Windows and macOS are unqualified.

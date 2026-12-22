@@ -1,5 +1,5 @@
 {
-  "coreVersion": "1.1.0",
+  "coreVersion": "1.2.0",
   "source": "examples/website/onboarding.mjs",
   "note": "Real Core lifecycle events; simulated business checks. IDs and timestamps omitted. Event order is observed, not a scheduling guarantee.",
   "maxConcurrentSteps": 2,

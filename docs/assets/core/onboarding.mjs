@@ -27,7 +27,7 @@ try {
   const job = await runtime.executePlan(plan, { timeoutMs: 5000 });
   assert.equal(job.status, 'completed');
   assert.equal(entered, 2);
-  const trace = { coreVersion: '1.1.0', source: 'examples/website/onboarding.mjs',
+  const trace = { coreVersion: '1.2.0', source: 'examples/website/onboarding.mjs',
     note: 'Real Core lifecycle events; simulated business checks. IDs and timestamps omitted. Event order is observed, not a scheduling guarantee.',
     maxConcurrentSteps: 2, plan, status: job.status, result: job.result, events };
   if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(trace, null, 2) + '\n');
