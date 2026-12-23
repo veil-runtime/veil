@@ -51,10 +51,10 @@ class ReleaseGateTests(unittest.TestCase):
         with patch.object(release, 'ROUTES', {'getting-started/core-v1.html': routes['getting-started/core-v1.html']}):
             def read(route):
                 if route == 'developer.html':
-                    return b'<title>Veil developer documentation</title>Published Core release: v0.6.0<link href="/veil/assets/style.css">'
+                    return b'<title>Veil developer documentation</title>Core version: v0.6.0<link href="/veil/assets/style.css">'
                 if route == 'assets/style.css':
                     return b'body{}'
-                return b'<title>Veil Core v1 onboarding</title>Published Core release: v0.6.0 Core 1.0.0 is qualified but unpublished npm install @veil-runtime/core@1.0.0'
+                return b'<title>Veil Core v1 onboarding</title>Core version: v0.6.0 Core 1.0.0 is qualified but unpublished npm install @veil-runtime/core@1.0.0'
             with self.assertRaisesRegex(ValueError, 'prelaunch output'):
                 release.content_checks(read, '0.6.0')
 
@@ -66,10 +66,9 @@ class ReleaseGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'shared layout'):
             release.content_checks(read, '1.0.0')
 
-    def test_unknown_and_unpublished_candidate_versions_fail_closed(self):
+    def test_published_v1_2_allowed_and_unknown_candidate_fails_closed(self):
         with patch.object(release.json, 'loads', return_value={'version': '1.2.0'}):
-            with self.assertRaisesRegex(ValueError, 'Unsupported website release version'):
-                release.version()
+            self.assertEqual(release.version(), '1.2.0')
         with patch.object(release.json, 'loads', return_value={'version': '9.9.9'}):
             with self.assertRaisesRegex(ValueError, 'Unsupported website release version'):
                 release.version()
