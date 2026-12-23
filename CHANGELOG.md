@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — Candidate on develop (unreleased)
+## 1.2.0 — Published
 
 The combined candidate expands the independently packaged capability ecosystem
 and adds optional runtime policy, approvals, evidence, signing, PostgreSQL
@@ -9,11 +9,9 @@ MySQL 8.4 and Oracle Free live profiles, PostgreSQL 18 persistence and Python
 HTTP interoperability have recorded qualification. SQL Server and C# do not
 have live qualification. External effects are not exactly once; signing does
 not prove execution truth; no shared multi-tenant or general hostile-code
-isolation claim is made. Core source version alignment is authorized;
-promotion, publication and release tagging require separate maintainer
-approval. See the
-[candidate guide](docs/getting-started/v1.2-candidate.md) and
-[release notes](docs/release/v1.2.0.md). The
+isolation claim is made. The 28-package release is published. See the
+[release guide](docs/getting-started/v1.2-candidate.md),
+[release notes](docs/release/v1.2.0.md) and [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.2.0). The
 [release work package](docs/release/v1.2-coordinated-release-work-package.md)
 tracks qualification and promotion decisions.
 

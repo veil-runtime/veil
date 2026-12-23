@@ -1,5 +1,5 @@
 {% if site.data.core.version == '1.2.0' %}
-**Veil Core v1.2.0 is published on npm.** Verify the registry artifact before installing it. The 19 capability packages are also public at 0.1.0; the eight runtime packages remain pending maintainer publication, so the coordinated v1.2 release is not complete.
+**Veil Core v1.2.0 is published on npm.** The 19 capability packages and eight runtime packages are also public at 0.1.0, completing the 28-package v1.2 release. Verify the registry artifact before installing it.
 {% elsif site.data.core.version == '1.1.0' %}
 **Veil Core v1.1.0 is the documented version.** Check npm availability and verify registry bytes before installing `@veil-runtime/core@1.1.0`; use the qualified local artifact for pre-publication evaluation.
 {% else %}
