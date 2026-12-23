@@ -70,6 +70,6 @@ Core map with 19 independent capability packages and eight optional runtime
 packages. It covers bounded document, spreadsheet, PDF and archive operations;
 database and external-system integrations; deterministic policy and human
 approval; durable persistence and recovery; signed evidence; and an authenticated
-service interface. Each profile lists its limits. Core 1.2.0 and the 19
-capability packages are published; the eight runtime packages remain pending
-maintainer publication.
+service interface. Each profile lists its limits. Core 1.2.0, the 19 capability
+packages and the eight runtime packages are published on npm, completing the
+28-package v1.2 release.
