@@ -28,6 +28,8 @@ npm ls @veil-runtime/core --depth=0
 
 The listing should contain `@veil-runtime/core@{{ site.data.core.version }}`. Dependencies may need
 registry access and native build tools if no matching SQLite binary is available.
+After this Core example, continue with [v1.2 developer onboarding](v1.2-onboarding.html)
+to install an official capability package.
 
 ## 3. Save this as `demo.mjs`
 

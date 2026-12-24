@@ -40,6 +40,10 @@ sections:
         url: /getting-started/five-minutes.html
       - title: Installation
         url: /getting-started/installation.html
+      - title: v1.2 Developer Onboarding
+        url: /getting-started/v1.2-onboarding.html
+      - title: Package Directory
+        url: /packages/index.html
       - title: Core v1 Onboarding
         url: /getting-started/core-v1.html
       - title: First Capability
@@ -136,6 +140,8 @@ sections:
         url: /reference/operator-runtime.html
       - title: Capability API
         url: /reference/capability-api.html
+      - title: Capability Operations
+        url: /reference/capability-operations.html
       - title: Authorization API
         url: /reference/authorization-api.html
       - title: Job Model
