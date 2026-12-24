@@ -1,34 +1,61 @@
 # @veil-runtime/capabilities-queue
 
-Four bounded queue operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. The host injects a trusted
-provider, controls credentials and queue selection, and registers the module
-explicitly. The package carries no cloud SDK or credentials.
+Send, receive, acknowledge and inspect messages through a host-provided queue provider.
+
+Published version: `0.1.0`. Requires Node.js 24 or newer and `@veil-runtime/core` `>=1.1.0 <2`.
+The published npm README may lag this source tree until a later package version is published.
+
+## Install
+
+```bash
+npm install @veil-runtime/core@1.2.0 @veil-runtime/capabilities-queue@0.1.0
+```
+
+Peer dependencies: `@veil-runtime/core` `>=1.1.0 <2`.
+This package declares no additional runtime dependencies beyond its peer on Core.
+
+Native or vendor drivers, when present, may need local build tools.
+
+## Register and execute
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');
 const { createQueueModule } = require('@veil-runtime/capabilities-queue');
 const runtime = new OperatorRuntime({ state: 'isolated', authorizer });
-runtime.use(createQueueModule({ provider: hostQueueProvider,
-  allowedQueues: ['approved-notifications'] }));
+runtime.use(createQueueModule({
+  provider: hostQueueProvider,
+  allowedQueues: ['approved-notifications'],
+}));
 const job = await runtime.executePlan({ version: '1.0', steps: [
   { id: 'send', capability: 'queue.message.send',
     input: { queue: 'approved-notifications', body: 'Synthetic message' } },
 ] });
 ```
 
-`send` is `write`, `receive` is `write` because it may change message visibility,
-`acknowledge` is `destructive`, and `inspect` is `read` only if the provider
-honors that contract. The host must authorize all operations. The provider
-manages any service receipt token internally; only a nonsecret message ID may
-enter plans and results. Credentials stay in the provider closure. Providers
-must honor `AbortSignal` where possible. Cancellation, timeouts and failures do
-not undo a remote send, receive or acknowledgment. No automatic retries,
-exactly-once delivery or rollback are promised. Queue names and payloads are
-bounded by schemas; the host supplies approved queue names at construction.
+Register the module with `runtime.use(...)` before submitting a plan. Registration grants no authority.
+The default Core authorizer allows `read` risk and denies `write` and `destructive` risk.
 
-Every operation checks the required host `allowedQueues` list before provider
-invocation. This protects only this module's provider calls; the host must
-still govern authorization and keep provider credentials private.
+## Configuration
 
-Only a controlled in-memory provider is qualified here. AWS, Azure, Google
-Cloud and other external queue compatibility remains unverified.
+`createQueueModule({ provider, allowedQueues })`. The provider implements `send`, `receive`, `acknowledge` and `inspect` as declared in the package types.
+
+Factory: `createQueueModule`.
+
+## Operations
+
+| Operation | Risk | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `queue.message.send` | write | `queue`:string, `body`:string | `messageId`:string |
+| `queue.message.receive` | write | `queue`:string, `maxMessages`:integer | `messages`:object[] |
+| `queue.message.acknowledge` | destructive | `queue`:string, `messageId`:string | `acknowledged`:boolean |
+| `queue.inspect` | read | `queue`:string | `available`:integer |
+
+The authoritative schemas are in [`catalogue.json`](./catalogue.json) and the
+[capability operation reference](https://veil-runtime.github.io/veil/reference/capability-operations.html).
+
+## Security boundaries and limitations
+
+Every operation checks `allowedQueues` before provider invocation. Send and receive are write risk, acknowledge is destructive, and inspect is read only if the provider honors that contract. Only a nonsecret message ID may enter plans and results. Cancellation does not undo a remote send, receive or acknowledgment. Only a controlled in-memory provider is qualified. Cloud queue compatibility is unverified.
+
+Host applications own credentials, allowlists, authorization, provider lifetime and external-service qualification.
+A successful job does not prove exactly-once external effects.

@@ -1,21 +1,22 @@
 # @veil-runtime/capabilities-security
 
-Four bounded pure utilities for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Install with Core and register
-`createSecurityModule()` through `OperatorRuntime.use`. The host still controls
-authorization. All operations are `read` risk and have no external effects.
+Redact known secret-like patterns, verify SHA-256 digests, escape HTML text and validate relative paths.
 
-`security.text.redactKnownPatterns` matches common email addresses, bearer
-tokens and AWS access key identifiers. The host may pass up to 32 exact
-`redactLiterals` to `createSecurityModule`; those values stay in the factory
-closure and do not enter descriptors or catalogue metadata. This is not a
-general secret detector. Do not put secrets in execution plans, descriptors,
-logs, or ordinary results; use trusted host controls to keep them out of those
-surfaces. A plan containing raw sensitive text violates that requirement even
-if this operation later redacts it. Redaction cannot undo prior disclosure.
-`security.html.escapeText` is for HTML text nodes; it is not
-sufficient for URLs, scripts, styles or other contexts. Path validation is lexical
-only and does not establish filesystem confinement. Digest verification checks
-UTF-8 text bytes and returns a boolean; it does not authenticate a source.
+Published version: `0.1.0`. Requires Node.js 24 or newer and `@veil-runtime/core` `>=1.1.0 <2`.
+The published npm README may lag this source tree until a later package version is published.
+
+## Install
+
+```bash
+npm install @veil-runtime/core@1.2.0 @veil-runtime/capabilities-security@0.1.0
+```
+
+Peer dependencies: `@veil-runtime/core` `>=1.1.0 <2`.
+This package declares no additional runtime dependencies beyond its peer on Core.
+
+Native or vendor drivers, when present, may need local build tools.
+
+## Register and execute
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');
@@ -26,3 +27,31 @@ const job = await runtime.executePlan({ version: '1.0', steps: [
   { id: 'escape', capability: 'security.html.escapeText', input: { text: '<title>' } },
 ] });
 ```
+
+Register the module with `runtime.use(...)` before submitting a plan. Registration grants no authority.
+The default Core authorizer allows `read` risk and denies `write` and `destructive` risk.
+
+## Configuration
+
+`createSecurityModule({ redactLiterals? })` accepts up to 32 exact literals that stay in the factory closure.
+
+Factory: `createSecurityModule`.
+
+## Operations
+
+| Operation | Risk | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `security.text.redactKnownPatterns` | read | `text`:string | `text`:string |
+| `security.digest.verifySha256` | read | `text`:string, `expectedSha256`:string | `matches`:boolean |
+| `security.html.escapeText` | read | `text`:string | `text`:string |
+| `security.path.validateRelative` | read | `path`:string | `path`:string |
+
+The authoritative schemas are in [`catalogue.json`](./catalogue.json) and the
+[capability operation reference](https://veil-runtime.github.io/veil/reference/capability-operations.html).
+
+## Security boundaries and limitations
+
+`security.text.redactKnownPatterns` matches common email addresses, bearer tokens and AWS access key identifiers. Redaction is not a general secret detector and cannot undo prior disclosure. HTML escaping is for text nodes only. Path validation is lexical and does not confine a filesystem. Digest verification checks UTF-8 text bytes and does not authenticate a source.
+
+Host applications own credentials, allowlists, authorization, provider lifetime and external-service qualification.
+A successful job does not prove exactly-once external effects.
