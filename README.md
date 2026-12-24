@@ -2,7 +2,7 @@
 
 Veil is a governed, capability-driven execution runtime for software systems. Core runs without an AI model or UI.
 
-**Developer documentation:** [GitHub Pages portal](https://veil-runtime.github.io/veil/developer.html) | [repository docs](docs/developer.md)
+**Developer documentation:** [GitHub Pages portal](https://veil-runtime.github.io/veil/developer.html) | [repository docs](docs/developer.md) | [v1.2 onboarding](docs/getting-started/v1.2-onboarding.md)
 
 ## The idea
 
@@ -21,7 +21,7 @@ Requires Node.js 24+.
 
     npm install @veil-runtime/core@1.2.0
 
-This installs the current published Core package; see [installation](docs/getting-started/installation.md). Veil v1.2.0 is published: Core, all 19 capability packages and all eight runtime packages are available on npm (28 packages total).
+This installs the current published Core package; see [installation](docs/getting-started/installation.md). Veil v1.2.0 is published: Core, all 19 capability packages and all eight runtime packages are available on npm (28 packages total). After installing Core, follow the [v1.2 onboarding journey](docs/getting-started/v1.2-onboarding.md) to install an official capability package, execute a read and authorize a write. Package guides are listed in the [package directory](docs/packages/index.md).
 
 The package version is independent of capability versions such as `1.0.0`
 and ExecutionPlan formats `1.0` and `2.0`.
