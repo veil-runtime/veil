@@ -2,7 +2,7 @@
 
 ## 1.2.0 — Published
 
-The combined candidate expands the independently packaged capability ecosystem
+The published v1.2.0 release expands the independently packaged capability ecosystem
 and adds optional runtime policy, approvals, evidence, signing, PostgreSQL
 persistence, service integration and restricted Linux process execution.
 MySQL 8.4 and Oracle Free live profiles, PostgreSQL 18 persistence and Python
@@ -14,6 +14,12 @@ isolation claim is made. The 28-package release is published. See the
 [release notes](docs/release/v1.2.0.md) and [GitHub Release](https://github.com/veil-runtime/veil/releases/tag/v1.2.0). The
 [release work package](docs/release/v1.2-coordinated-release-work-package.md)
 tracks qualification and promotion decisions.
+
+## 1.1.0 — Published
+
+Core v1.1.0 added bounded dependency-aware graph execution, opt-in MCP
+descriptor resources, additive SDK exports and opt-in lifecycle events.
+See the [v1.1.0 release notes](docs/release/v1.1.0.md).
 
 ## 1.0.0 — Published 2026-12-06
 

@@ -1,8 +1,22 @@
 # @veil-runtime/capabilities-xml
 
-Three bounded XML operations for Veil Core `>=1.1.0 <2`, including the 1.2.0 candidate. Register `createXmlModule()`
-explicitly; the host owns authorization. All operations are deterministic,
-`read` risk, and have no external effects.
+Parse bounded XML into JSON text, select direct-child text and rename elements.
+
+Published version: `0.1.0`. Requires Node.js 24 or newer and `@veil-runtime/core` `>=1.1.0 <2`.
+The published npm README may lag this source tree until a later package version is published.
+
+## Install
+
+```bash
+npm install @veil-runtime/core@1.2.0 @veil-runtime/capabilities-xml@0.1.0
+```
+
+Peer dependencies: `@veil-runtime/core` `>=1.1.0 <2`.
+Package dependencies: `saxes` `6.0.0`.
+
+Native or vendor drivers, when present, may need local build tools.
+
+## Register and execute
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');
@@ -15,16 +29,29 @@ const job = await runtime.executePlan({ version: '1.0', steps: [
 ] });
 ```
 
-Input is limited to 200000 UTF-8 bytes, 2000 elements, depth 32, 20 attributes
-per element and 100000 decoded text characters. DTDs and processing
-instructions other than the XML declaration are rejected. The parser does not
-fetch external entities; rejection of DTDs also blocks custom entity expansion.
-The tree operation returns JSON text to fit arbitrary nested XML data within
-Core's canonical schema subset. `selectText` follows direct-child element names.
-`renameElement` serializes elements, attributes and text, but rejects mixed
-content with non-whitespace parent text because its order cannot be preserved.
-Comments and formatting whitespace are not preserved by transformation.
-Namespaces, schema validation and general XSLT are not claimed.
+Register the module with `runtime.use(...)` before submitting a plan. Registration grants no authority.
+The default Core authorizer allows `read` risk and denies `write` and `destructive` risk.
 
-Dependency: `saxes@6.0.0` (ISC, one runtime dependency `xmlchars`). Local
-`npm audit --omit=dev` reported zero vulnerabilities at qualification time.
+## Configuration
+
+`createXmlModule()` takes no host configuration. All operations are deterministic reads.
+
+Factory: `createXmlModule`.
+
+## Operations
+
+| Operation | Risk | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `data.xml.parseTree` | read | `xml`:string | `json`:string |
+| `data.xml.selectText` | read | `xml`:string, `path`:string | `values`:string[] |
+| `data.xml.renameElement` | read | `xml`:string, `from`:string, `to`:string | `xml`:string |
+
+The authoritative schemas are in [`catalogue.json`](./catalogue.json) and the
+[capability operation reference](https://veil-runtime.github.io/veil/reference/capability-operations.html).
+
+## Security boundaries and limitations
+
+Input is limited to 200000 UTF-8 bytes, 2000 elements, depth 32, 20 attributes per element and 100000 decoded text characters. DTDs are rejected. The tree operation returns JSON text. `selectText` follows direct-child element names. `renameElement` rejects mixed content with non-whitespace parent text. Namespaces, schema validation and general XSLT are not claimed.
+
+Host applications own credentials, allowlists, authorization, provider lifetime and external-service qualification.
+A successful job does not prove exactly-once external effects.

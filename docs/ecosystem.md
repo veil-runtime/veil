@@ -5,7 +5,9 @@ description: Independent Veil tools for governed execution and interface composi
 ---
 # Veil ecosystem
 
-The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
+The [v1.2 developer onboarding journey](getting-started/v1.2-onboarding.html)
+and [package directory](packages/index.html) show how to install the published
+packages. The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
 adds independently packaged document, spreadsheet, PDF, archive, database and
 external-system capabilities plus optional policy, approval, evidence,
 persistence, service and signing adapters. The matrix distinguishes qualified

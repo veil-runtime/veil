@@ -1,44 +1,60 @@
 # @veil-runtime/capabilities-archive
 
-`archive.zip.createText` creates a ZIP archive from at most 100 in-memory
-UTF-8 text entries. `archive.zip.extractText` reads a strict ZIP subset into
-in-memory UTF-8 text entries. Both reject absolute paths, traversal, Windows
-separators, duplicate names and names containing colons. Input ZIP bytes and
-total uncompressed output are capped at 750000 bytes; text entries are capped
-at 100000 characters. The extractor validates the footer, central and local
-headers, entry layout, sizes, CRC-32 and UTF-8. DEFLATE uses Node's hard
-`maxOutputLength` limit even when a ZIP lies about its uncompressed size.
-DEFLATE entries also have a 1000:1 maximum declared expansion ratio.
-`archive.zip.inspectText` reports entry paths, UTF-8 byte lengths and JavaScript
-string lengths after the same bounded decompression and validation. It does not
-inspect arbitrary binary entries or skip decompression.
+Create, inspect and extract bounded ZIP archives. Text operations stay in memory. Filesystem extraction writes under a host-configured Linux root.
 
-Extraction accepts stored and DEFLATE entries with contiguous local records.
-It rejects encryption, data descriptors, ZIP64, extra fields, symbolic links
-and other non-regular Unix entries. It does not write to a filesystem. These
-operations are registered explicitly through `createArchiveModule()`.
+Published version: `0.1.0`. Requires Node.js 24 or newer and `@veil-runtime/core` `>=1.1.0 <2`.
+The published npm README may lag this source tree until a later package version is published.
+
+## Install
+
+```bash
+npm install @veil-runtime/core@1.2.0 @veil-runtime/capabilities-archive@0.1.0
+```
+
+Peer dependencies: `@veil-runtime/core` `>=1.1.0 <2`.
+Package dependencies: `fflate` `0.8.4`, `yauzl` `3.4.0`.
+
+Native or vendor drivers, when present, may need local build tools.
+
+## Register and execute
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');
 const { createArchiveModule } = require('@veil-runtime/capabilities-archive');
-const runtime = new OperatorRuntime({ state: 'isolated', authorizer: hostAuthorizer });
+const runtime = new OperatorRuntime({ state: 'isolated' });
 runtime.use(createArchiveModule());
+const job = await runtime.executePlan({
+  version: '1.0',
+  steps: [{ id: 'zip', capability: 'archive.zip.createText', input: {
+    entries: [{ path: 'readme.txt', text: 'Hello from Veil' }],
+  } }],
+});
 ```
-# Filesystem extraction
 
-`archive.zip.extractFiles` extracts bounded binary ZIP entries under a
-host-configured, existing Linux root. Register it with
-`createArchiveModule({ root: '/host/approved-directory' })` and pass an
-existing relative `destination` directory (or `.` for the root). It accepts
-at most 2 MB compressed input, 100 entries, 8 MB expanded data and 1 MB per
-file. It rejects traversal, links, duplicate names, case collisions, CRC
-mismatches and expansion ratios above 1000:1. New files use mode 0600 and
-new directories use mode 0700; existing files are never overwritten.
+Register the module with `runtime.use(...)` before submitting a plan. Registration grants no authority.
+The default Core authorizer allows `read` risk and denies `write` and `destructive` risk.
 
-The result reports created files and directories. A collision after an
-earlier write returns `status: "partial"` with those paths and an error.
-Preflight errors fail before any write. Cancellation or process termination
-can leave effects even when Core reports an inconclusive job. The configured
-root and its ancestors must be trusted; concurrent hostile renames or mount
-changes are outside the Linux procfs path-containment guarantee. The host
-must inspect partial results and avoid automatic retries.
+## Configuration
+
+`createArchiveModule()` registers the in-memory text operations. `createArchiveModule({ root })` is required for `archive.zip.extractFiles`. The root must be an existing absolute Linux directory. Published types currently declare `createArchiveModule()` with no argument; the runtime accepts the optional `root` used by package tests.
+
+Factory: `createArchiveModule`.
+
+## Operations
+
+| Operation | Risk | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `archive.zip.createText` | read | `entries`:object[] | `zipBase64`:string |
+| `archive.zip.extractText` | read | `zipBase64`:string | `entries`:object[] |
+| `archive.zip.inspectText` | read | `zipBase64`:string | `entries`:object[] |
+| `archive.zip.extractFiles` | write | `zipBase64`:string, `destination`:string | `status`:string, `createdFiles`:string[], `createdDirectories`:string[], `error`:string |
+
+The authoritative schemas are in [`catalogue.json`](./catalogue.json) and the
+[capability operation reference](https://veil-runtime.github.io/veil/reference/capability-operations.html).
+
+## Security boundaries and limitations
+
+`archive.zip.createText` accepts at most 100 UTF-8 text entries. Text ZIP input and total uncompressed output are capped at 750000 bytes; text entries are capped at 100000 characters. Paths reject absolute names, traversal, Windows separators, duplicate names and colon-containing names. `archive.zip.extractText` and `archive.zip.inspectText` accept a strict stored/DEFLATE subset, validate headers, sizes, CRC-32 and UTF-8, and do not write files. They reject encryption, data descriptors, ZIP64, extra fields, symbolic links and other non-regular entries. DEFLATE uses a 1000:1 expansion ceiling. `archive.zip.extractFiles` requires `{ root }`, writes under an existing relative destination, accepts at most 2 MB compressed input, 100 entries, 8 MB expanded data and 1 MB per file, never overwrites, and can return `status: "partial"` after a late collision. Cancellation can leave effects. Published types currently omit the optional `root` argument.
+
+Host applications own credentials, allowlists, authorization, provider lifetime and external-service qualification.
+A successful job does not prove exactly-once external effects.

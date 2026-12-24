@@ -1,32 +1,71 @@
 # @veil-runtime/runtime-postgres
 
-Optional PostgreSQL persistence provider for Enterprise Runtime Foundations.
-It owns a fixed migration and exposes bounded job, transition, approval,
-evidence and recovery-record operations. SQL is internal and parameterized;
-there is no generic query, capability execution or provider escape hatch.
+Persist bounded jobs, transitions, approvals, evidence and recovery records
+in PostgreSQL. SQL is internal and parameterized. There is no generic query,
+capability execution or provider escape hatch.
 
-Approval consumption is an atomic conditional update in a transaction. The
-row is locked first, then expiry is compared with `clock_timestamp()`, so a
-lock wait that crosses wall-clock expiry cannot consume the approval. A
-missing, expired, mismatched, revoked or already-consumed approval returns no
-record. Recovery records report state and never replay an uncertain external
-effect. Credentials and connection details remain host-owned and are not
-serialized into records. `password` is required and must be an explicit
-string. An empty string is permitted only when the host deliberately chooses
-trust or peer authentication. The provider never inherits `PGPASSWORD`,
-`pgpass` or other ambient libpq credential variables. This is a breaking
-configuration contract for callers that previously omitted `password`.
+Published version: `0.1.0`. Requires Node.js 24 or newer and a host-selected
+PostgreSQL service.
+The published npm README may lag this source tree until a later package
+version is published.
 
-Evidence index columns `record_digest` and `predecessor_digest` store the
-canonical chain `recordHash` and `predecessorHash`. They are not JSON storage
-digests. `appendEvidence` requires those canonical hashes and returns
-`recordHash`. This is a breaking persistence contract for callers that
-previously omitted chain hashes.
+## Install
+
+```bash
+npm install @veil-runtime/runtime-postgres@0.1.0
+```
+
+Package dependencies: `pg` `^8.23.1`.
+
+## Public exports
+
+- `createPostgresPersistence(options)`
+- `createPostgresApprovalStore(persistence)`
+- `POSTGRES_MIGRATION`
+- `RuntimePostgresPersistence`, `PostgresApprovalStore`
+
+## Configure and migrate
+
+```js
+const { createPostgresPersistence } = require('@veil-runtime/runtime-postgres');
+
+const persistence = createPostgresPersistence({
+  host: '127.0.0.1',
+  port: 5432,
+  database: 'veil_runtime',
+  user: process.env.VEIL_PG_USER,
+  password: process.env.VEIL_PG_PASSWORD,
+  ssl: true,
+});
+await persistence.migrate();
+```
+
+`password` is required and must be an explicit string. An empty string is
+permitted only when the host deliberately chooses trust or peer
+authentication. The provider never inherits `PGPASSWORD`, `pgpass` or other
+ambient libpq credential variables.
+
+This example needs a disposable local PostgreSQL database. Do not point it at
+a production server. Close the provider with `persistence.close()` after work
+settles.
+
+## How this fits with other runtime packages
 
 `createPostgresApprovalStore` adapts these operations to
-`@veil-runtime/runtime-approvals`. Multiple approval managers can share the
-provider; consumption remains atomic at the database boundary. Approval
+`@veil-runtime/runtime-approvals`. Evidence index columns `record_digest` and
+`predecessor_digest` store the canonical chain `recordHash` and
+`predecessorHash`. `appendEvidence` requires those canonical hashes and
+returns `recordHash`. Recovery records report state and never replay an
+uncertain external effect. Persistence does not replace Core authorization
+or Core's optional SQLite checkpoints.
+
+## Security boundaries and limitations
+
+Approval consumption is an atomic conditional update. A missing, expired,
+mismatched, revoked or already-consumed approval returns no record. Approval
 updates cannot rewrite a terminal `consumed`, `revoked`, `superseded`,
-`expired` or `invalidated` record. PostgreSQL
-version, role privileges, TLS and deployment profile remain host qualification
-responsibilities.
+`expired` or `invalidated` record. Credentials are not serialized into
+records. PostgreSQL version, role privileges, TLS and deployment profile
+remain host qualification responsibilities. The recorded live profile is
+PostgreSQL 18. Production managed-provider, TLS and least-privilege profiles
+remain unclaimed.

@@ -1,9 +1,22 @@
 # @veil-runtime/capabilities-object-storage
 
-Four operations use a host-supplied object store provider scoped to one
-host-selected bucket. The module never receives credentials in a plan. The host
-owns provider construction and authorization. The bucket name appears only in
-factory configuration and is not an input field.
+Read, write, delete and list text objects in one host-selected bucket through a host-supplied provider.
+
+Published version: `0.1.0`. Requires Node.js 24 or newer and `@veil-runtime/core` `>=1.1.0 <2`.
+The published npm README may lag this source tree until a later package version is published.
+
+## Install
+
+```bash
+npm install @veil-runtime/core@1.2.0 @veil-runtime/capabilities-object-storage@0.1.0
+```
+
+Peer dependencies: `@veil-runtime/core` `>=1.1.0 <2`.
+This package declares no additional runtime dependencies beyond its peer on Core.
+
+Native or vendor drivers, when present, may need local build tools.
+
+## Register and execute
 
 ```js
 const { OperatorRuntime } = require('@veil-runtime/core');
@@ -12,14 +25,30 @@ const runtime = new OperatorRuntime({ state: 'isolated', authorizer: hostAuthori
 runtime.use(createObjectStorageModule({ bucket: 'reports', provider: hostScopedProvider }));
 ```
 
-The provider implements `get`, `put`, `delete` and `list` for that bucket. Text
-is bounded to 200000 UTF-16 code units and keys to 512 characters; a real
-provider must also bound bytes and enforce bucket scope. Keys are normalized
-relative slash paths. Reads return `{ found, content }`; missing objects return
-`{ found: false, content: '' }`. Writes and deletes are uncertain after a
-transport failure or cancellation. No retries or rollback are implied.
+Register the module with `runtime.use(...)` before submitting a plan. Registration grants no authority.
+The default Core authorizer allows `read` risk and denies `write` and `destructive` risk.
 
-`npm test` qualifies an in-memory provider only. AWS, Azure and Google Cloud
-compatibility, service authorization and network behavior remain unverified.
-The provider runs as trusted in-process code; package separation is not a
-sandbox. Catalogue entries describe behavior but do not grant authorization.
+## Configuration
+
+`createObjectStorageModule({ bucket, provider })`. The provider implements `get(key, signal)`, `put(key, content, signal)`, `delete(key, signal)` and `list(prefix, limit, signal)`.
+
+Factory: `createObjectStorageModule`.
+
+## Operations
+
+| Operation | Risk | Inputs | Outputs |
+| --- | --- | --- | --- |
+| `object.text.get` | read | `key`:string | `found`:boolean, `content`:string |
+| `object.text.put` | write | `key`:string, `content`:string | `stored`:boolean |
+| `object.delete` | destructive | `key`:string | `deleted`:boolean |
+| `object.keys.list` | read | `prefix`:string, `limit`:integer | `keys`:string[] |
+
+The authoritative schemas are in [`catalogue.json`](./catalogue.json) and the
+[capability operation reference](https://veil-runtime.github.io/veil/reference/capability-operations.html).
+
+## Security boundaries and limitations
+
+The bucket name appears only in factory configuration. Text is bounded to 200000 UTF-16 code units and keys to 512 characters. Keys are normalized relative slash paths. Missing objects return `{ found: false, content: '' }`. Writes and deletes are uncertain after a transport failure or cancellation. Package tests qualify an in-memory provider only. AWS, Azure and Google Cloud compatibility is unverified.
+
+Host applications own credentials, allowlists, authorization, provider lifetime and external-service qualification.
+A successful job does not prove exactly-once external effects.

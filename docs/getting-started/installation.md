@@ -50,7 +50,7 @@ The historical v0.4.0 qualification record is preserved in the tagged
 [integration release evidence](https://github.com/veil-runtime/veil/blob/v0.4.0/docs/release/v0.4.0-integration-evidence.json).
 A local pack is a source build; use npm for the published artifact.
 
-Continue with [Core v1 onboarding](core-v1.html) for successful execution and failure inspection, or [run Core in five minutes](five-minutes.html) for a short example.
+Continue with [v1.2 developer onboarding](v1.2-onboarding.html) to install an official capability package, execute a read and authorize a write. You can also follow [Core v1 onboarding](core-v1.html) for successful execution and failure inspection, or [run Core in five minutes](five-minutes.html) for a short example. See the [package directory](../packages/index.html) and [capability operation reference](../reference/capability-operations.html).
 
 Consumers import only from the root entry point:
 

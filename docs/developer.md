@@ -8,13 +8,14 @@ Start with the [visual Core overview](core/overview.html), explore the [capabili
 
 Veil Core is a governed, capability-driven execution runtime. It separates deciding what should happen from performing it. A human, application, deterministic program, or planner can produce an ExecutionPlan; Core validates and executes that plan through registered capabilities. Veil UI independently composes bounded interfaces and emits host-controlled events.
 
-The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
-adds document, spreadsheet, PDF, archive, database and external-system
-capabilities, alongside optional policy, approval, evidence, signing,
-persistence and service packages. Core 1.2.0, the 19 capability packages and
-the eight runtime packages are published on npm. Its matrix names qualified
-profiles and limits; the published Core onboarding below remains pinned to the
-verified registry release.
+The [v1.2 developer onboarding journey](getting-started/v1.2-onboarding.html)
+installs Core and an official capability package, then executes a governed
+read and an authorized write. The [package directory](packages/index.html)
+and [capability operation reference](reference/capability-operations.html)
+cover all 19 capability packages, 8 runtime packages and 115 static
+operations. The [combined v1.2 release-status guide](getting-started/v1.2-candidate.html)
+records qualified profiles and limits. Core 1.2.0, the 19 capability packages
+and the eight runtime packages are published on npm.
 
 ## Published products
 
@@ -46,11 +47,15 @@ qualification of every Node release or platform.
 2. **Mental model.** Understand [the boundary between a request and permission](#the-mental-model).
 3. **Run in five minutes.** Install `@veil-runtime/core@{{ site.data.core.version }}` from npm and run
    [one complete example](getting-started/five-minutes.html), without a model.
-4. **Core concepts.** Learn [plans, capabilities and authorization](concepts/reasoning-and-execution.html).
-5. **Build.** [Create a capability](guides/build-a-capability.html), compose a module
+4. **Install an official package.** Follow the
+   [v1.2 onboarding journey](getting-started/v1.2-onboarding.html) to register a
+   capability package, observe a denied write and authorize that write.
+5. **Core concepts.** Learn [plans, capabilities and authorization](concepts/reasoning-and-execution.html).
+6. **Build.** [Create a capability](guides/build-a-capability.html), compose a module
    and protect write operations.
-6. **Architecture.** Review [the execution lifecycle and boundaries](architecture/overview.html).
-7. **API reference.** Use [the supported public exports](reference/public-exports.html).
+7. **Architecture.** Review [the execution lifecycle and boundaries](architecture/overview.html).
+8. **API reference.** Use [the supported public exports](reference/public-exports.html)
+   and the [capability operation reference](reference/capability-operations.html).
 
 ## The mental model
 
